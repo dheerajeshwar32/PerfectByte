@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Link } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
 import Home from './Home';
 import BottomDock from './BottomDock';
@@ -26,46 +26,52 @@ function LoadingSpinner() {
   );
 }
 
+const TOOL_ROUTE_PATHS = new Set([
+  '/target-size',
+  '/compress',
+  '/bulk-compress',
+  '/bulk',
+  '/pdf-tools',
+  '/pdf',
+  '/resize',
+  '/convert',
+  '/assistant',
+]);
+
 function MainLayout() {
   const location = useLocation();
   const isMobile = useIsMobile();
   const { isDark, toggleTheme } = useTheme();
-  const isToolRoute =
-    location.pathname !== '/' &&
-    location.pathname !== '/privacy' &&
-    location.pathname !== '/history';
+  const isToolRoute = TOOL_ROUTE_PATHS.has(location.pathname);
 
   return (
     <>
       <Toaster position="bottom-right" theme={isDark ? 'dark' : 'light'} richColors />
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={location.pathname}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.15, ease: 'easeInOut' }}
-        >
-          <Suspense fallback={<LoadingSpinner />}>
-            <Routes location={location}>
-              <Route path="/" element={<Home />} />
-              <Route path="/target-size" element={<TargetCompressor />} />
-              <Route path="/compress" element={<TargetCompressor />} />
-              <Route path="/bulk-compress" element={<BulkCompressor />} />
-              <Route path="/bulk" element={<BulkCompressor />} />
-              <Route path="/assistant" element={<Assistant />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/convert" element={<FormatConverter />} />
-              <Route path="/resize" element={<ImageResizer />} />
-              <Route path="/pdf-tools" element={<PdfTools />} />
-              <Route path="/pdf" element={<PdfTools />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </motion.div>
-      </AnimatePresence>
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.15, ease: 'easeInOut' }}
+      >
+        <Suspense fallback={<LoadingSpinner />}>
+          <Routes location={location}>
+            <Route path="/" element={<Home />} />
+            <Route path="/target-size" element={<TargetCompressor />} />
+            <Route path="/compress" element={<TargetCompressor />} />
+            <Route path="/bulk-compress" element={<BulkCompressor />} />
+            <Route path="/bulk" element={<BulkCompressor />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/history" element={<History />} />
+            <Route path="/convert" element={<FormatConverter />} />
+            <Route path="/resize" element={<ImageResizer />} />
+            <Route path="/pdf-tools" element={<PdfTools />} />
+            <Route path="/pdf" element={<PdfTools />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </motion.div>
 
       {/* Floating Dark Mode Switcher & History Shortcut ONLY on landing / static pages.
           On tool pages, ToolShell provides a unified, collision-free top bar. */}
@@ -105,13 +111,17 @@ function MainLayout() {
   );
 }
 
+const isLocalPreviewHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
 export default function App() {
   return (
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
         <Router>
           <MainLayout />
-          <Analytics />
+          {!isLocalPreviewHost && <Analytics />}
         </Router>
       </MotionConfig>
     </ThemeProvider>

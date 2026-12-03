@@ -13,7 +13,7 @@ export default function Privacy() {
         <Link
           to="/"
           aria-label="Back to Tools"
-          className="text-[#2D325A] dark:text-[#F0F4FF] bg-white dark:bg-[#151A36] border border-[#DCE6FA] dark:border-[#2B3566] hover:border-[#5268FF] px-4 py-1.5 rounded-full text-xs font-semibold shadow-xs transition active:scale-95 flex items-center gap-1.5 w-fit mb-6"
+          className="text-[#2D325A] dark:text-[#F0F4FF] bg-white dark:bg-[#151A36] border border-[#DCE6FA] dark:border-[#2B3566] hover:border-[#5268FF] px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm transition active:scale-95 flex items-center gap-1.5 w-fit mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>BACK TO TOOLS</span>
@@ -21,7 +21,7 @@ export default function Privacy() {
 
         {/* Security Header Badge */}
         <div className="flex flex-col items-start mb-2">
-          <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] dark:bg-[#1E264D] border border-[#C7D4FF] dark:border-[#334185] flex items-center justify-center text-[#5268FF] shrink-0 mb-4 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] dark:bg-[#1E264D] border border-[#C7D4FF] dark:border-[#334185] flex items-center justify-center text-[#5268FF] shrink-0 mb-4 shadow-sm">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <span className="text-[#5268FF] text-xs font-bold tracking-widest uppercase mb-1">
@@ -40,7 +40,7 @@ export default function Privacy() {
           {/* Card 1 */}
           <section className="bg-[#F4F7FF] dark:bg-[#151A36] border border-[#DCE6FA] dark:border-[#252D58] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5268FF]/40">
             <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F0F4FF] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E264D] border border-[#DCE6FA] dark:border-[#334185] flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E264D] border border-[#DCE6FA] dark:border-[#334185] flex items-center justify-center shrink-0 shadow-sm">
                 <Lock className="w-4 h-4 text-[#5268FF]" />
               </div>
               <span>1. Client-Side Sandboxing &amp; Zero Server Ingestion</span>
@@ -53,7 +53,7 @@ export default function Privacy() {
           {/* Card 2 */}
           <section className="bg-[#F4F7FF] dark:bg-[#151A36] border border-[#DCE6FA] dark:border-[#252D58] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5268FF]/40">
             <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F0F4FF] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E264D] border border-[#DCE6FA] dark:border-[#334185] flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E264D] border border-[#DCE6FA] dark:border-[#334185] flex items-center justify-center shrink-0 shadow-sm">
                 <Sparkles className="w-4 h-4 text-[#5268FF]" />
               </div>
               <span>2. Zero-Knowledge AI Assistant Routing</span>
@@ -69,7 +69,7 @@ export default function Privacy() {
           {/* Card 3 */}
           <section className="bg-[#F4F7FF] dark:bg-[#151A36] border border-[#DCE6FA] dark:border-[#252D58] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5268FF]/40">
             <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F0F4FF] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E264D] border border-[#DCE6FA] dark:border-[#334185] flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#1E264D] border border-[#DCE6FA] dark:border-[#334185] flex items-center justify-center shrink-0 shadow-sm">
                 <ShieldCheck className="w-4 h-4 text-[#5268FF]" />
               </div>
               <span>3. Deterministic Metadata Scrubbing &amp; Local Persistence</span>

@@ -7,6 +7,7 @@ import {
   Zap,
   FileText,
   Maximize2,
+  ArrowLeftRight,
   Sparkles,
   History as HistoryIcon,
   Sun,
@@ -39,8 +40,19 @@ const TOOL_TABS = [
   { path: '/bulk-compress', label: 'Bulk', icon: Zap },
   { path: '/pdf-tools', label: 'PDF Studio', icon: FileText },
   { path: '/resize', label: 'Resizer', icon: Maximize2 },
+  { path: '/convert', label: 'Convert', icon: ArrowLeftRight },
   { path: '/assistant', label: 'AI Command', icon: Sparkles },
 ];
+
+const ROUTE_ALIASES: Record<string, string> = {
+  '/compress': '/target-size',
+  '/bulk': '/bulk-compress',
+  '/pdf': '/pdf-tools',
+};
+
+function normalizeToolRoute(pathname: string): string {
+  return ROUTE_ALIASES[pathname] ?? pathname;
+}
 
 export default function ToolShell({
   canvas,
@@ -91,7 +103,7 @@ export default function ToolShell({
             <Link
               to="/"
               aria-label="Back to Home"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#161D33] dark:hover:bg-[#1D2642] text-xs font-semibold text-[#2D325A] dark:text-[#E2E8F8] transition-all border border-[#E2E8F8] dark:border-white/[0.08] shadow-xs shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#161D33] dark:hover:bg-[#1D2642] text-xs font-semibold text-[#2D325A] dark:text-[#E2E8F8] transition-all border border-[#E2E8F8] dark:border-white/[0.08] shadow-sm shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-400" />
               <span>Home</span>
@@ -101,7 +113,7 @@ export default function ToolShell({
 
             <div className="flex items-center gap-1.5 min-w-0">
               <div className={`w-2 h-2 rounded-full ${accentColor} shadow-[0_0_8px_rgba(82,104,255,0.5)] shrink-0`} />
-              <span className="text-xs sm:text-sm font-bold text-[#2D325A] dark:text-[#F0F4FF] tracking-tight uppercase font-mono truncate max-w-[130px] sm:max-w-none">
+              <span className="text-xs sm:text-sm font-bold text-[#2D325A] dark:text-[#F0F4FF] tracking-tight uppercase font-mono truncate max-w-[115px] lg:max-w-none">
                 {title}
               </span>
             </div>
@@ -113,13 +125,13 @@ export default function ToolShell({
             className="hidden md:flex items-center p-1 rounded-full bg-[#EEF2FF] dark:bg-[#12182B] border border-[#E2E8F8] dark:border-white/[0.08] backdrop-blur-xl shadow-inner shrink-0"
           >
             {TOOL_TABS.map((tab) => {
-              const isActive = location.pathname === tab.path;
+              const isActive = normalizeToolRoute(location.pathname) === tab.path;
               const IconComp = tab.icon;
               return (
                 <Link
                   key={tab.path}
                   to={tab.path}
-                  className={`relative px-3 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                  className={`relative px-2 lg:px-3 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                     isActive
                       ? 'text-[#2D325A] dark:text-white font-semibold'
                       : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
@@ -153,7 +165,7 @@ export default function ToolShell({
                 }
               }}
               title="AI Command (⌘J)"
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#161D33] dark:hover:bg-[#1D2642] text-[#5268FF] dark:text-[#7888FF] border border-[#C7D4FF] dark:border-indigo-400/30 text-xs font-semibold font-mono transition-all shadow-xs cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#161D33] dark:hover:bg-[#1D2642] text-[#5268FF] dark:text-[#7888FF] border border-[#C7D4FF] dark:border-indigo-400/30 text-xs font-semibold font-mono transition-all shadow-sm cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#5268FF] dark:text-[#7888FF]" />
               <span>AI</span>
@@ -164,7 +176,7 @@ export default function ToolShell({
             <Link
               to="/history"
               aria-label="View History"
-              className="w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#161D33] dark:hover:bg-[#1D2642] text-xs font-semibold text-[#2D325A] dark:text-[#E2E8F8] border border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-center gap-1.5 transition-all shadow-xs shrink-0"
+              className="w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#161D33] dark:hover:bg-[#1D2642] text-xs font-semibold text-[#2D325A] dark:text-[#E2E8F8] border border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-center gap-1.5 transition-all shadow-sm shrink-0"
             >
               <HistoryIcon className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-400" />
               <span className="hidden sm:inline">History</span>
@@ -174,7 +186,7 @@ export default function ToolShell({
             <button
               onClick={toggleTheme}
               aria-label="Toggle Theme"
-              className="w-8 h-8 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#161D33] dark:hover:bg-[#1D2642] text-[#2D325A] dark:text-[#E2E8F8] border border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-center transition-all shadow-xs cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#161D33] dark:hover:bg-[#1D2642] text-[#2D325A] dark:text-[#E2E8F8] border border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-center transition-all shadow-sm cursor-pointer shrink-0"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-amber-500" />

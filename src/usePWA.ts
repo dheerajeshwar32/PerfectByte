@@ -77,9 +77,9 @@ export function syncThemeColor(isDark: boolean): void {
     genericMeta.name = 'theme-color';
     document.head.appendChild(genericMeta);
   }
-  genericMeta.content = isDark ? '#0B0E1B' : '#FAFAFA';
+  genericMeta.content = isDark ? '#0E1229' : '#F6F8FC';
   
   // Update the media-specific ones too
-  if (lightMeta) (lightMeta as HTMLMetaElement).content = '#FAFAFA';
-  if (darkMeta) (darkMeta as HTMLMetaElement).content = '#0B0E1B';
+  if (lightMeta) (lightMeta as HTMLMetaElement).content = '#F6F8FC';
+  if (darkMeta) (darkMeta as HTMLMetaElement).content = '#0E1229';
 }

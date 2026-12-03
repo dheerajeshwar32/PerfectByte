@@ -97,6 +97,25 @@ export default function Home() {
       svg: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
     },
     {
+      id: 'format-converter',
+      title: 'Format Converter',
+      desc: 'Convert images cleanly between WebP, JPEG, PNG, and AVIF on your device.',
+      path: '/convert',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#E0F2FE_0%,#F0F9FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#123552_0%,#131F36_55%,#11152B_100%)]',
+      cardBorder: 'border-[#BAE6FD] dark:border-[#1E4A70]',
+      iconColor: 'text-[#0284C7] dark:text-[#38BDF8]',
+      glowColor: 'bg-[#0284C7]',
+      badge: {
+        icon: (
+          <svg className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#38BDF8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        ),
+        label: <span className="text-[11px] font-mono font-semibold tracking-wider text-[#2D325A] dark:text-[#F0F4FF] uppercase">MULTI-FORMAT CODECS</span>
+      },
+      svg: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+    },
+    {
       id: 'ai-assistant',
       title: 'AI Command Center',
       desc: 'Type what you want to do in plain English and let AI handle the settings.',
@@ -142,10 +161,11 @@ export default function Home() {
         setIsDragging(false);
         const dropped = e.dataTransfer.files;
         if (!dropped || dropped.length === 0) return;
-        if (dropped.length === 1) {
-          navigate('/target-size');
+        const fileList = Array.from(dropped);
+        if (fileList.length === 1) {
+          navigate('/target-size', { state: { initialFiles: fileList } });
         } else {
-          navigate('/bulk-compress');
+          navigate('/bulk-compress', { state: { initialFiles: fileList } });
         }
       }}
       className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-slate-100 to-white dark:from-[#0B0E1B] dark:via-[#0F1426] dark:to-[#0B0E1B] flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-300 pb-20"

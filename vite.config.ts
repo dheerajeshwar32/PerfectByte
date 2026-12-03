@@ -8,13 +8,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
-      includeAssets: ['favicon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
+      includeAssets: ['favicon.svg', 'pwa-192x192.png', 'pwa-512x512.png', 'og-image.png', 'sw-share-target.js'],
       manifest: {
         name: 'PerfectByte | Zero Compromise Compression',
         short_name: 'PerfectByte',
         description: 'Zero-Server Edge Compute File Compression & AI Assistant',
-        theme_color: '#0B0E1B',
-        background_color: '#0B0E1B',
+        theme_color: '#0E1229',
+        background_color: '#0E1229',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/target-size',
@@ -46,11 +46,15 @@ export default defineConfig({
         }
       },
       workbox: {
+        importScripts: ['/sw-share-target.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,mjs}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
       }
     })
   ],
+  worker: {
+    format: 'es',
+  },
   build: {
     rollupOptions: {
       output: {

@@ -1,10 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import ToolShell from './ToolShell';
 import StudioDropzone from './components/StudioDropzone';
 import { useDocumentTitle } from './useDocumentTitle';
 import { formatBytes } from './utils';
 import { toast } from 'sonner';
-import { PDFDocument } from 'pdf-lib';
+import { mergePDFs, splitPDF, getPdfPageCount, parsePageRange } from './pdfUtils';
 import { haptic } from './usePWA';
 import { FileText, Scissors, SlidersHorizontal, Check } from 'lucide-react';
 
@@ -32,10 +32,36 @@ export default function PdfTools() {
   const [isSplitDragging, setIsSplitDragging] = useState(false);
   const splitFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Compression & Output Options State (Balances Column Height)
+  // Document Options State (wired into pdfUtils.mergePDFs & splitPDF)
   const [stripMetadata, setStripMetadata] = useState(true);
   const [linearize, setLinearize] = useState(true);
   const [preserveVectors, setPreserveVectors] = useState(true);
+
+  const mergedUrlRef = useRef<string>('');
+  const splitUrlRef = useRef<string>('');
+
+  const updateMergedUrl = (next: string) => {
+    if (mergedUrlRef.current && mergedUrlRef.current !== next) {
+      URL.revokeObjectURL(mergedUrlRef.current);
+    }
+    mergedUrlRef.current = next;
+    setMergedPdfUrl(next);
+  };
+
+  const updateSplitUrl = (next: string) => {
+    if (splitUrlRef.current && splitUrlRef.current !== next) {
+      URL.revokeObjectURL(splitUrlRef.current);
+    }
+    splitUrlRef.current = next;
+    setSplitPdfUrl(next);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (mergedUrlRef.current) URL.revokeObjectURL(mergedUrlRef.current);
+      if (splitUrlRef.current) URL.revokeObjectURL(splitUrlRef.current);
+    };
+  }, []);
 
   // ─── Merge Handlers ───
   const addMergeFiles = (files: FileList | File[]) => {
@@ -46,7 +72,7 @@ export default function PdfTools() {
     }
     if (newFiles.length > 0) {
       setMergeFiles((prev) => [...prev, ...newFiles]);
-      setMergedPdfUrl('');
+      updateMergedUrl('');
       haptic(10);
     }
   };
@@ -92,23 +118,19 @@ export default function PdfTools() {
     }
     setIsMerging(true);
     try {
-      const mergedPdf = await PDFDocument.create();
-      for (const file of mergeFiles) {
-        const arrayBuffer = await file.arrayBuffer();
-        const pdfDoc = await PDFDocument.load(arrayBuffer);
-        const copiedPages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
-        copiedPages.forEach((page) => mergedPdf.addPage(page));
-      }
-
-      const pdfBytes = await mergedPdf.save();
+      const pdfBytes = await mergePDFs(mergeFiles, {
+        stripMetadata,
+        linearize,
+        preserveVectors,
+      });
       const blob = new Blob([pdfBytes as BlobPart], { type: 'application/pdf' });
       setMergedSize(blob.size);
-      setMergedPdfUrl(URL.createObjectURL(blob));
+      updateMergedUrl(URL.createObjectURL(blob));
       haptic([12, 40, 20]);
       toast.success(`Successfully merged ${mergeFiles.length} PDF documents!`);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error('Error assembling PDF documents. Please ensure files are not password protected.');
+      toast.error(err instanceof Error ? err.message : 'Error assembling PDF documents.');
     } finally {
       setIsMerging(false);
     }
@@ -121,19 +143,17 @@ export default function PdfTools() {
       return;
     }
     setSplitFile(file);
-    setSplitPdfUrl('');
+    updateSplitUrl('');
     setPageRange('');
 
     try {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(arrayBuffer);
-      const pageCount = pdfDoc.getPageCount();
+      const pageCount = await getPdfPageCount(file);
       setSplitTotalPages(pageCount);
       setPageRange(`1-${Math.min(5, pageCount)}`);
       haptic(10);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error('Error reading PDF document. Verify it is not corrupted or encrypted.');
+      toast.error(err instanceof Error ? err.message : 'Error reading PDF document.');
       setSplitFile(null);
     }
   };
@@ -153,31 +173,6 @@ export default function PdfTools() {
     }
   };
 
-  const parsePageRange = (rangeStr: string, maxPages: number): number[] => {
-    const pages = new Set<number>();
-    const parts = rangeStr.split(',').map((s) => s.trim()).filter(Boolean);
-
-    for (const part of parts) {
-      if (part.includes('-')) {
-        const [start, end] = part.split('-').map((s) => parseInt(s, 10));
-        if (isNaN(start) || isNaN(end) || start > end || start < 1 || end > maxPages) {
-          throw new Error(`Invalid range "${part}". Valid pages are 1 to ${maxPages}.`);
-        }
-        for (let i = start; i <= end; i++) {
-          pages.add(i - 1);
-        }
-      } else {
-        const page = parseInt(part, 10);
-        if (isNaN(page) || page < 1 || page > maxPages) {
-          throw new Error(`Invalid page "${part}". Valid pages are 1 to ${maxPages}.`);
-        }
-        pages.add(page - 1);
-      }
-    }
-
-    return Array.from(pages).sort((a, b) => a - b);
-  };
-
   const splitPdf = async () => {
     if (!splitFile || !pageRange) return;
     setIsSplitting(true);
@@ -188,24 +183,21 @@ export default function PdfTools() {
         throw new Error('No valid pages specified for extraction');
       }
 
-      const arrayBuffer = await splitFile.arrayBuffer();
-      const originalPdf = await PDFDocument.load(arrayBuffer);
-      const newPdf = await PDFDocument.create();
-
-      const copiedPages = await newPdf.copyPages(originalPdf, indicesToCopy);
-      copiedPages.forEach((page) => newPdf.addPage(page));
-
-      const pdfBytes = await newPdf.save();
+      const pdfBytes = await splitPDF(splitFile, indicesToCopy, {
+        stripMetadata,
+        linearize,
+        preserveVectors,
+      });
       const blob = new Blob([pdfBytes as BlobPart], { type: 'application/pdf' });
 
       setSplitSize(blob.size);
       setSplitFinalPages(indicesToCopy.length);
-      setSplitPdfUrl(URL.createObjectURL(blob));
+      updateSplitUrl(URL.createObjectURL(blob));
       haptic([12, 40, 20]);
       toast.success(`Extracted ${indicesToCopy.length} page${indicesToCopy.length > 1 ? 's' : ''} cleanly!`);
     } catch (err: unknown) {
       console.error(err);
-      toast.error((err as Error).message || 'Error extracting pages from PDF');
+      toast.error(err instanceof Error ? err.message : 'Error extracting pages from PDF');
     } finally {
       setIsSplitting(false);
     }
@@ -217,7 +209,6 @@ export default function PdfTools() {
   const canvasContent = (
     <div className="w-full h-full flex flex-col justify-center">
       {activeTab === 'merge' ? (
-        // ─── MERGE TAB ───
         mergeFiles.length === 0 ? (
           <StudioDropzone
             isDragging={isMergeDragging}
@@ -245,7 +236,6 @@ export default function PdfTools() {
             }
           />
         ) : mergedPdfUrl ? (
-          // Merged Success State
           <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#12141C]/80 backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center">
             <div className="w-20 h-20 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 flex items-center justify-center mb-5 shadow-[0_10px_30px_-5px_rgba(16,185,129,0.3)]">
               <Check className="w-10 h-10" />
@@ -254,7 +244,8 @@ export default function PdfTools() {
               Assembly Complete
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">
-              {mergeFiles.length} documents compiled cleanly into a single lossless vector PDF.
+              {mergeFiles.length} documents compiled cleanly into a single{' '}
+              {preserveVectors ? 'lossless vector PDF' : 'flattened raster PDF'}.
             </p>
 
             <div className="inline-flex items-center gap-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 mb-8 font-mono text-xs text-slate-600 dark:text-slate-300">
@@ -275,7 +266,7 @@ export default function PdfTools() {
                 type="button"
                 onClick={() => {
                   setMergeFiles([]);
-                  setMergedPdfUrl('');
+                  updateMergedUrl('');
                 }}
                 className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
               >
@@ -284,10 +275,8 @@ export default function PdfTools() {
             </div>
           </div>
         ) : (
-          // Staged Merge Files Queue
-          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-xs">
+          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
             <div>
-              {/* Header inside canvas */}
               <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F8] dark:border-[#252D58]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-500 flex items-center justify-center font-mono text-xs font-bold">
@@ -320,7 +309,10 @@ export default function PdfTools() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setMergeFiles([])}
+                    onClick={() => {
+                      setMergeFiles([]);
+                      updateMergedUrl('');
+                    }}
                     className="px-2.5 py-1.5 rounded-lg text-xs font-mono text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                   >
                     Clear All
@@ -328,12 +320,11 @@ export default function PdfTools() {
                 </div>
               </div>
 
-              {/* Document Cards List */}
               <div className="mt-4 space-y-2 max-h-[380px] overflow-y-auto pr-1">
                 {mergeFiles.map((file, idx) => (
                   <div
                     key={`${file.name}-${idx}`}
-                    className="group flex items-center justify-between p-3 rounded-xl bg-[#EEF2FF]/50 dark:bg-[#1B2244] hover:bg-white dark:hover:bg-[#232C56] border border-[#E2E8F8] dark:border-[#2B3566] transition-all shadow-xs"
+                    className="group flex items-center justify-between p-3 rounded-xl bg-[#EEF2FF]/50 dark:bg-[#1B2244] hover:bg-white dark:hover:bg-[#232C56] border border-[#E2E8F8] dark:border-[#2B3566] transition-all shadow-sm"
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-2">
                       <span className="w-6 h-6 rounded-md bg-[#5668FF]/15 text-[#5668FF] text-xs font-mono font-bold flex items-center justify-center shrink-0">
@@ -382,18 +373,16 @@ export default function PdfTools() {
               </div>
             </div>
 
-            {/* Bottom Status strip */}
             <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>100% Lossless Vector Stream</span>
+                <span>{preserveVectors ? '100% Lossless Vector Stream' : 'Flattened Raster Stream'}</span>
               </span>
               <span>{mergeFiles.length} file{mergeFiles.length > 1 ? 's' : ''} queued • {formatBytes(totalMergeBytes)}</span>
             </div>
           </div>
         )
       ) : (
-        // ─── SPLIT TAB ───
         !splitFile ? (
           <StudioDropzone
             isDragging={isSplitDragging}
@@ -420,7 +409,6 @@ export default function PdfTools() {
             }
           />
         ) : splitPdfUrl ? (
-          // Split Success State
           <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-[#10131C]/80 backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center">
             <div className="w-20 h-20 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 flex items-center justify-center mb-5 shadow-[0_10px_30px_-5px_rgba(16,185,129,0.3)]">
               <Check className="w-10 h-10" />
@@ -429,7 +417,9 @@ export default function PdfTools() {
               Extracted {splitFinalPages} Page{splitFinalPages > 1 ? 's' : ''}
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">
-              Specified page ranges carved losslessly without re-encoding fonts or vectors.
+              {preserveVectors
+                ? 'Specified page ranges carved losslessly without re-encoding fonts or vectors.'
+                : 'Specified page ranges flattened cleanly into a rasterized PDF.'}
             </p>
 
             <div className="inline-flex items-center gap-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 mb-8 font-mono text-xs text-slate-600 dark:text-slate-300">
@@ -450,7 +440,7 @@ export default function PdfTools() {
                 type="button"
                 onClick={() => {
                   setSplitFile(null);
-                  setSplitPdfUrl('');
+                  updateSplitUrl('');
                   setPageRange('');
                 }}
                 className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
@@ -460,10 +450,8 @@ export default function PdfTools() {
             </div>
           </div>
         ) : (
-          // Active Split Document Stage
-          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl p-6 sm:p-8 flex flex-col justify-between shadow-xs">
+          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
             <div>
-              {/* Document Identity Banner */}
               <div className="p-4 rounded-xl bg-[#EEF2FF]/60 dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center font-bold shrink-0">
@@ -483,6 +471,7 @@ export default function PdfTools() {
                   type="button"
                   onClick={() => {
                     setSplitFile(null);
+                    updateSplitUrl('');
                     setPageRange('');
                   }}
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-[#F0F4FF] bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#232C56] dark:hover:bg-[#2B3566] transition-colors cursor-pointer"
@@ -491,7 +480,6 @@ export default function PdfTools() {
                 </button>
               </div>
 
-              {/* Page Selection Controls */}
               <div className="mt-8 space-y-4">
                 <div>
                   <label className="text-xs font-mono uppercase tracking-wider text-[#5A628A] dark:text-[#9BA6D1] block mb-2 font-semibold">
@@ -541,11 +529,10 @@ export default function PdfTools() {
               </div>
             </div>
 
-            {/* Bottom vector status */}
             <div className="pt-4 mt-6 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>Lossless Vector Carving</span>
+                <span>{preserveVectors ? 'Lossless Vector Carving' : 'Flattened Raster Carving'}</span>
               </span>
               <span>Max Bounds: Page 1 - {splitTotalPages}</span>
             </div>
@@ -555,10 +542,9 @@ export default function PdfTools() {
     </div>
   );
 
-  // ─── 5-Column Right Inspector Console (Balanced Height) ───
+  // ─── 5-Column Right Inspector Console ───
   const inspectorContent = (
     <div className="space-y-4">
-      {/* Segmented Mode Switcher Pill */}
       <div className="p-1 rounded-xl bg-[#EEF2FF] dark:bg-[#151A36] border border-[#E2E8F8] dark:border-[#252D58] grid grid-cols-2 gap-1 shadow-inner">
         <button
           type="button"
@@ -592,8 +578,7 @@ export default function PdfTools() {
         </button>
       </div>
 
-      {/* Summary Bento Tile */}
-      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#151A36] border border-[#E2E8F8] dark:border-[#252D58] space-y-3 shadow-xs">
+      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#151A36] border border-[#E2E8F8] dark:border-[#252D58] space-y-3 shadow-sm">
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] block font-bold">
           SUMMARY
         </span>
@@ -633,8 +618,7 @@ export default function PdfTools() {
         )}
       </div>
 
-      {/* Document Options Card */}
-      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#151A36] border border-[#E2E8F8] dark:border-[#252D58] space-y-3 shadow-xs">
+      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#151A36] border border-[#E2E8F8] dark:border-[#252D58] space-y-3 shadow-sm">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F0F4FF] font-bold block">
             DOCUMENT OPTIONS
@@ -650,10 +634,10 @@ export default function PdfTools() {
           >
             <div className="text-left">
               <div className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">Remove Hidden Data</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">Clears private info to reduce file size</div>
+              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">Clears document info &amp; XMP metadata</div>
             </div>
             <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${stripMetadata ? 'bg-[#5268FF] justify-end' : 'bg-slate-300 dark:bg-zinc-700 justify-start'}`}>
-              <span className="w-3 h-3 rounded-full bg-white shadow-xs" />
+              <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
             </span>
           </button>
 
@@ -663,11 +647,11 @@ export default function PdfTools() {
             className="w-full min-h-[52px] flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] hover:bg-slate-50 dark:hover:bg-[#232C56] transition-colors cursor-pointer"
           >
             <div className="text-left">
-              <div className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">Fast Web Opening</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">Loads pages faster in web browsers</div>
+              <div className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">Compact Object Streams</div>
+              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">Compact Object Streams / Fast Web Structure</div>
             </div>
             <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${linearize ? 'bg-[#5268FF] justify-end' : 'bg-slate-300 dark:bg-zinc-700 justify-start'}`}>
-              <span className="w-3 h-3 rounded-full bg-white shadow-xs" />
+              <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
             </span>
           </button>
 
@@ -678,16 +662,17 @@ export default function PdfTools() {
           >
             <div className="text-left">
               <div className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">Keep Sharp Text &amp; Fonts</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">Keeps text crisp at any zoom level</div>
+              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">
+                {preserveVectors ? 'Vector copy preserves crisp fonts' : 'Flattens & rasterizes pages to JPEG'}
+              </div>
             </div>
             <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${preserveVectors ? 'bg-[#5268FF] justify-end' : 'bg-slate-300 dark:bg-zinc-700 justify-start'}`}>
-              <span className="w-3 h-3 rounded-full bg-white shadow-xs" />
+              <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
             </span>
           </button>
         </div>
       </div>
 
-      {/* Primary Action Button */}
       <div className="space-y-2 pt-1">
         {activeTab === 'merge' ? (
           mergedPdfUrl ? (
@@ -703,7 +688,7 @@ export default function PdfTools() {
                 type="button"
                 onClick={() => {
                   setMergeFiles([]);
-                  setMergedPdfUrl('');
+                  updateMergedUrl('');
                 }}
                 className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:hover:text-white transition-colors text-center cursor-pointer"
               >
@@ -713,7 +698,7 @@ export default function PdfTools() {
           ) : (
             <button
               type="button"
-              onClick={mergePdfs}
+              onClick={() => void mergePdfs()}
               disabled={isMerging || mergeFiles.length < 2}
               className="w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all bg-[#5268FF] hover:bg-[#4256E8] text-white shadow-[0_6px_20px_rgba(82,104,255,0.3)] active:scale-[0.98] disabled:bg-[#E8EEFF] disabled:text-[#5268FF]/70 disabled:border disabled:border-[#C7D4FF] disabled:shadow-none dark:disabled:bg-[#1E264D] dark:disabled:text-[#7C8EE8] dark:disabled:border-[#2E3B75] disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
@@ -740,7 +725,7 @@ export default function PdfTools() {
               type="button"
               onClick={() => {
                 setSplitFile(null);
-                setSplitPdfUrl('');
+                updateSplitUrl('');
                 setPageRange('');
               }}
               className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:hover:text-white transition-colors text-center cursor-pointer"
@@ -751,7 +736,7 @@ export default function PdfTools() {
         ) : (
           <button
             type="button"
-            onClick={splitPdf}
+            onClick={() => void splitPdf()}
             disabled={isSplitting || !splitFile || !pageRange}
             className="w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all bg-[#5268FF] hover:bg-[#4256E8] text-white shadow-[0_6px_20px_rgba(82,104,255,0.3)] active:scale-[0.98] disabled:bg-[#E8EEFF] disabled:text-[#5268FF]/70 disabled:border disabled:border-[#C7D4FF] disabled:shadow-none dark:disabled:bg-[#1E264D] dark:disabled:text-[#7C8EE8] dark:disabled:border-[#2E3B75] disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >

@@ -1,10 +1,11 @@
-import { useState, useRef, type ChangeEvent, type DragEvent } from 'react';
-import { Sparkles, ChevronUp, ChevronDown } from 'lucide-react';
+import { useState, useRef, useEffect, type ChangeEvent, type DragEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Sparkles, ChevronUp, ChevronDown, Search, MoveHorizontal, X } from 'lucide-react';
 import ToolShell from './ToolShell';
 import TargetScrubber from './TargetScrubber';
 import StudioDropzone from './components/StudioDropzone';
-import { compressImageToTarget } from './compressionService';
-import { compressPDF } from './pdfUtils';
+import { compressImageToTarget, type TargetOutputFormat } from './compressionService';
+import { compressPDFToTarget } from './pdfUtils';
 import { addHistoryEntry } from './historyService';
 import { toast } from 'sonner';
 import { useDocumentTitle } from './useDocumentTitle';
@@ -19,11 +20,15 @@ interface CompressionResult {
   compressedSize: number;
   targetBytes: number;
   isPdf: boolean;
+  outputFormat?: TargetOutputFormat;
   isAlreadyUnderTarget?: boolean;
   isOverTarget?: boolean;
   notes?: string;
-  iterations?: number;
+  iterations: number;
 }
+
+const MIN_TARGET_KB = 10;
+const MAX_TARGET_KB = 10000;
 
 function BeforeAfterSlider({ originalUrl, compressedUrl }: { originalUrl: string; compressedUrl: string }) {
   const [position, setPosition] = useState(50);
@@ -55,8 +60,8 @@ function BeforeAfterSlider({ originalUrl, compressedUrl }: { originalUrl: string
       </div>
 
       <div className="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.5)] pointer-events-none" style={{ left: `${position}%` }}>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 bg-white dark:bg-[#12182B] rounded-full shadow-lg flex items-center justify-center text-[#5268FF] text-xs font-bold border border-[#E2E8F8] dark:border-white/10">
-          ↔
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 bg-white dark:bg-[#12182B] rounded-full shadow-lg flex items-center justify-center text-[#5268FF] border border-[#E2E8F8] dark:border-white/10">
+          <MoveHorizontal className="w-3.5 h-3.5" />
         </div>
       </div>
 
@@ -94,11 +99,12 @@ function BeforeAfterSlider({ originalUrl, compressedUrl }: { originalUrl: string
         type="button"
         onClick={() => setShowLoupe(!showLoupe)}
         aria-label="Toggle Magnifier Loupe"
-        className={`hidden sm:block absolute bottom-3 left-3 z-30 px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-colors ${
+        className={`hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 left-3 z-30 px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-colors cursor-pointer ${
           showLoupe ? 'bg-[#5268FF] text-white shadow-md' : 'bg-[#2D325A]/80 text-white hover:bg-[#2D325A]'
         }`}
       >
-        🔍 2.5x Loupe
+        <Search className="w-3 h-3" />
+        <span>2.5x Loupe</span>
       </button>
 
       <span className="absolute top-3 left-3 bg-[#2D325A]/80 backdrop-blur text-white text-[10px] px-2.5 py-1 rounded-md pointer-events-none font-mono">Original</span>
@@ -109,8 +115,11 @@ function BeforeAfterSlider({ originalUrl, compressedUrl }: { originalUrl: string
 
 export default function TargetCompressor() {
   useDocumentTitle('Target Compressor');
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [targetKB, setTargetKB] = useState<number>(200);
+  const [outputFormat, setOutputFormat] = useState<TargetOutputFormat>('jpeg');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [result, setResult] = useState<CompressionResult | null>(null);
@@ -121,12 +130,35 @@ export default function TargetCompressor() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const compressedFileRef = useRef<File | null>(null);
+  const activeUrlsRef = useRef<string[]>([]);
+  const consumedInitialRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const revokeResultUrls = () => {
+    for (const url of activeUrlsRef.current) {
+      URL.revokeObjectURL(url);
+    }
+    activeUrlsRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+      revokeResultUrls();
+    };
+  }, []);
+
+  const handleCancel = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+  };
 
   const processFile = async (file: File) => {
-    if (result) {
-      URL.revokeObjectURL(result.originalUrl);
-      URL.revokeObjectURL(result.compressedUrl);
-    }
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    revokeResultUrls();
     setIsProcessing(true);
     setResult(null);
     setProgressMsg('');
@@ -134,111 +166,149 @@ export default function TargetCompressor() {
 
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     const rawTargetBytes = Math.max(1000, targetKB * 1000);
-    const toastId = toast.loading(isPdf ? 'Calculating precision PDF compression...' : 'Executing two-stage target compression...');
+    const toastId = toast.loading(
+      isPdf
+        ? 'Converging PDF under target ceiling...'
+        : `Executing two-stage ${outputFormat.toUpperCase()} target compression...`
+    );
 
     try {
-      if (file.size <= rawTargetBytes) {
-        const fileUrl = URL.createObjectURL(file);
-        setResult({
-          fileName: file.name,
-          originalUrl: fileUrl,
-          compressedUrl: fileUrl,
-          originalSize: file.size,
-          compressedSize: file.size,
-          targetBytes: rawTargetBytes,
-          isPdf,
-          isAlreadyUnderTarget: true,
-          iterations: 1,
-        });
-        compressedFileRef.current = file;
-        toast.dismiss(toastId);
-        toast.success(`File is already ${formatBytes(file.size)}, strictly under ${targetKB} KB!`);
-        haptic(10);
-        return;
-      }
-
       if (isPdf) {
-        setProgressMsg('Compressing PDF via local WASM...');
-        const compressedBlob = await compressPDF(file, 0.65);
+        setProgressMsg('Analyzing PDF size & pages locally...');
+        const pdfRes = await compressPDFToTarget(
+          file,
+          targetKB,
+          (pass, msg) => {
+            setPassCount(pass);
+            if (msg) setProgressMsg(msg);
+          },
+          controller.signal
+        );
 
-        const originalUrl = URL.createObjectURL(file);
-        const compressedUrl = URL.createObjectURL(compressedBlob);
-        const isOver = compressedBlob.size > rawTargetBytes;
+        const fileUrl = URL.createObjectURL(file);
+        const compressedUrl = pdfRes.isAlreadyUnderTarget
+          ? fileUrl
+          : URL.createObjectURL(pdfRes.blob);
 
+        activeUrlsRef.current = pdfRes.isAlreadyUnderTarget
+          ? [fileUrl]
+          : [fileUrl, compressedUrl];
+
+        const isOver = pdfRes.blob.size > rawTargetBytes;
         const compResult: CompressionResult = {
           fileName: file.name,
-          originalUrl,
+          originalUrl: fileUrl,
           compressedUrl,
           originalSize: file.size,
-          compressedSize: compressedBlob.size,
+          compressedSize: pdfRes.blob.size,
           targetBytes: rawTargetBytes,
           isPdf: true,
+          isAlreadyUnderTarget: pdfRes.isAlreadyUnderTarget,
           isOverTarget: isOver,
-          iterations: 1,
+          notes: pdfRes.isAlreadyUnderTarget
+            ? 'Kept original file untouched'
+            : `Scale: ${Math.round(pdfRes.scale * 100)}% • Quality: ${Math.round(pdfRes.quality * 100)}%`,
+          iterations: pdfRes.passes,
         };
 
         setResult(compResult);
-        compressedFileRef.current = new File([compressedBlob], file.name, { type: 'application/pdf' });
+        compressedFileRef.current = pdfRes.isAlreadyUnderTarget
+          ? file
+          : new File([pdfRes.blob], file.name, { type: 'application/pdf' });
 
-        addHistoryEntry({
-          fileName: file.name,
-          originalSize: file.size,
-          compressedSize: compressedBlob.size,
-        });
+        if (!pdfRes.isAlreadyUnderTarget) {
+          addHistoryEntry({
+            fileName: file.name,
+            originalSize: file.size,
+            compressedSize: pdfRes.blob.size,
+          });
+        }
 
         toast.dismiss(toastId);
-        if (isOver) {
-          toast.warning(`Best effort: ${formatBytes(compressedBlob.size)} (Target: ${targetKB}KB)`);
+        if (pdfRes.isAlreadyUnderTarget) {
+          toast.success(`PDF is already ${formatBytes(file.size)}, strictly under ${targetKB} KB!`);
+        } else if (isOver) {
+          toast.warning(`Best effort after ${pdfRes.passes} passes: ${formatBytes(pdfRes.blob.size)} (Target: ${targetKB}KB)`);
         } else {
-          toast.success(`Converged to ${formatBytes(compressedBlob.size)} (Cap: ${targetKB}KB)`);
+          toast.success(`PDF converged in ${pdfRes.passes} pass${pdfRes.passes === 1 ? '' : 'es'}: ${formatBytes(pdfRes.blob.size)}`);
         }
         haptic([12, 40, 20]);
       } else {
         const originalUrl = URL.createObjectURL(file);
 
-        const compRes = await compressImageToTarget(file, rawTargetBytes, (message: string) => {
-          setProgressMsg(message);
+        const compRes = await compressImageToTarget(file, rawTargetBytes, {
+          outputFormat,
+          strictFormat: outputFormat === 'jpeg',
+          signal: controller.signal,
+          onProgress: (message, pass) => {
+            setProgressMsg(message);
+            setPassCount(pass);
+          },
         });
 
         const isOver = compRes.blob.size > rawTargetBytes;
-        const compressedUrl = URL.createObjectURL(compRes.blob);
+        const compressedUrl = compRes.isAlreadyUnderTarget
+          ? originalUrl
+          : URL.createObjectURL(compRes.blob);
+
+        activeUrlsRef.current = compRes.isAlreadyUnderTarget
+          ? [originalUrl]
+          : [originalUrl, compressedUrl];
+
+        const outFileName = compRes.isAlreadyUnderTarget
+          ? file.name
+          : `${file.name.replace(/\.[^/.]+$/, '')}.${compRes.extension}`;
+
         const compResult: CompressionResult = {
-          fileName: file.name,
+          fileName: outFileName,
           originalUrl,
           compressedUrl,
           originalSize: file.size,
           compressedSize: compRes.blob.size,
           targetBytes: rawTargetBytes,
           isPdf: false,
+          outputFormat,
+          isAlreadyUnderTarget: compRes.isAlreadyUnderTarget,
           isOverTarget: isOver,
-          notes: `Quality: ${compRes.quality}% • Scale: ${(compRes.scale * 100).toFixed(0)}%`,
-          iterations: 1,
+          notes: compRes.isAlreadyUnderTarget
+            ? 'Kept original file untouched'
+            : `${outputFormat.toUpperCase()} • Quality: ${compRes.quality}% • Scale: ${Math.round(compRes.scale * 100)}%`,
+          iterations: compRes.iterations,
         };
 
         setResult(compResult);
-        compressedFileRef.current = new File([compRes.blob], file.name.replace(/\.[^/.]+$/, '') + '.webp', {
-          type: 'image/webp',
-        });
+        compressedFileRef.current = compRes.isAlreadyUnderTarget
+          ? file
+          : new File([compRes.blob], outFileName, { type: compRes.mimeType });
 
-        addHistoryEntry({
-          fileName: file.name,
-          originalSize: file.size,
-          compressedSize: compRes.blob.size,
-        });
+        if (!compRes.isAlreadyUnderTarget) {
+          addHistoryEntry({
+            fileName: file.name,
+            originalSize: file.size,
+            compressedSize: compRes.blob.size,
+          });
+        }
 
         toast.dismiss(toastId);
-        if (isOver) {
-          toast.warning(`Safety floor reached: ${formatBytes(compRes.blob.size)}`);
+        if (compRes.isAlreadyUnderTarget) {
+          toast.success(`File is already ${formatBytes(file.size)}, strictly under ${targetKB} KB!`);
+        } else if (isOver) {
+          toast.warning(`Safety floor reached (${compRes.iterations} passes): ${formatBytes(compRes.blob.size)}`);
         } else {
-          toast.success(`Converged cleanly: ${formatBytes(compRes.blob.size)} (Cap: ${targetKB}KB)`);
+          toast.success(`Converged in ${compRes.iterations} passes: ${formatBytes(compRes.blob.size)} (Cap: ${targetKB}KB)`);
         }
         haptic([12, 40, 20]);
       }
     } catch (err: unknown) {
-      console.error(err);
       toast.dismiss(toastId);
-      toast.error(err instanceof Error ? err.message : 'Compression failed');
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        toast.info('Compression cancelled');
+      } else {
+        console.error(err);
+        toast.error(err instanceof Error ? err.message : 'Compression failed');
+      }
     } finally {
+      abortControllerRef.current = null;
       setIsProcessing(false);
       setProgressMsg('');
     }
@@ -246,25 +316,93 @@ export default function TargetCompressor() {
 
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) processFile(file);
+    if (file) void processFile(file);
+    e.target.value = '';
   };
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
-    if (file) processFile(file);
+    if (file) void processFile(file);
   };
+
+  useEffect(() => {
+    const state = location.state as { initialFiles?: File[] } | null;
+    const initialFile = state?.initialFiles?.[0];
+    if (!initialFile || consumedInitialRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      if (consumedInitialRef.current) return;
+      consumedInitialRef.current = true;
+      navigate(location.pathname, { replace: true, state: null });
+      void processFile(initialFile);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state, location.pathname, navigate]);
+
+  // Retrieve file intercepted via PWA share_target POST (/target-size?shared=1)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('shared') !== '1' || consumedInitialRef.current || typeof caches === 'undefined') {
+      return;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const cache = await caches.open('perfectbyte-share-target-v1');
+        const response = await cache.match('/_shared_target_file');
+        if (!response || cancelled) return;
+
+        await cache.delete('/_shared_target_file');
+        const blob = await response.blob();
+        const encodedName = response.headers.get('X-Shared-Filename');
+        const filename = encodedName ? decodeURIComponent(encodedName) : 'shared-file';
+        const sharedFile = new File([blob], filename, {
+          type: response.headers.get('Content-Type') || blob.type || 'application/octet-stream',
+        });
+
+        consumedInitialRef.current = true;
+        navigate(location.pathname, { replace: true });
+        void processFile(sharedFile);
+      } catch (err) {
+        console.warn('Unable to read shared PWA payload:', err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search, location.pathname, navigate]);
 
   const handleAiCommandSubmit = () => {
     if (!aiPrompt.trim()) return;
-    const match = aiPrompt.match(/(\d+)\s*(kb|mb|k|m)?/i);
+    const match = aiPrompt.match(/(\d+(?:\.\d+)?)\s*(kb|mb|k|m)?/i);
     if (match) {
-      let num = parseInt(match[1], 10);
+      let num = parseFloat(match[1]);
       const unit = (match[2] || 'kb').toLowerCase();
       if (unit.startsWith('m')) num *= 1000;
-      setTargetKB(num);
-      toast.success(`AI Command: Set target ceiling to ${num} KB`);
+      const rounded = Math.round(num);
+      const clamped = Math.max(MIN_TARGET_KB, Math.min(MAX_TARGET_KB, rounded));
+
+      if (/ssc|upsc|govt|government|exam|passport|jpg|jpeg/i.test(aiPrompt)) {
+        setOutputFormat('jpeg');
+      } else if (/webp/i.test(aiPrompt)) {
+        setOutputFormat('webp');
+      }
+
+      setTargetKB(clamped);
+      if (clamped !== rounded) {
+        toast.info(
+          `Adjusted ${rounded.toLocaleString()} KB to ${clamped.toLocaleString()} KB (valid range ${MIN_TARGET_KB}–${MAX_TARGET_KB.toLocaleString()} KB)`
+        );
+      } else {
+        toast.success(`AI Command: Set target ceiling to ${clamped} KB`);
+      }
       setAiPrompt('');
       haptic(10);
     } else {
@@ -276,12 +414,12 @@ export default function TargetCompressor() {
   const canvasContent = (
     <div className="flex flex-col w-full h-auto md:h-full md:min-h-[460px] justify-center items-center gap-4">
       {result && (
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06] font-mono text-xs border border-slate-200 dark:border-white/10 shadow-xs animate-fade-in">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06] font-mono text-xs border border-slate-200 dark:border-white/10 shadow-sm animate-fade-in">
           <span className="text-slate-400 line-through">{formatBytes(result.originalSize)}</span>
           <span className="text-blue-500 font-bold">→</span>
           <span className="text-emerald-500 font-bold">{formatBytes(result.compressedSize)}</span>
           <span className="text-slate-400 text-[10px]">
-            (-{Math.max(0, ((result.originalSize - result.compressedSize) / result.originalSize * 100)).toFixed(0)}%)
+            (-{result.originalSize > 0 ? Math.max(0, ((result.originalSize - result.compressedSize) / result.originalSize) * 100).toFixed(0) : 0}%)
           </span>
         </div>
       )}
@@ -306,7 +444,7 @@ export default function TargetCompressor() {
               disabled={isProcessing}
               aria-label="Upload file to compress"
               ref={fileInputRef}
-              className="absolute inset-0 z-10 w-full h-full opacity-0 cursor-pointer"
+              className="hidden"
             />
           }
         />
@@ -322,8 +460,10 @@ export default function TargetCompressor() {
                 </svg>
               </div>
               <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 mb-1">{result.fileName}</h3>
-              <p className="text-xs text-slate-400 max-w-sm">
-                PDF rasterized &amp; recompressed to exact byte budget with zero metadata leakage.
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+                {result.isAlreadyUnderTarget
+                  ? `Already under ${Math.round(result.targetBytes / 1000)} KB — original PDF preserved untouched without rasterization.`
+                  : `PDF rasterized & recompressed across ${result.iterations} pass${result.iterations === 1 ? '' : 'es'} with metadata stripped.`}
               </p>
             </div>
           )}
@@ -334,6 +474,15 @@ export default function TargetCompressor() {
         <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs font-mono text-blue-500">
           <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
           <span>{progressMsg || `Running convergence search (Pass ${passCount})...`}</span>
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 font-bold cursor-pointer transition-colors"
+            aria-label="Cancel compression"
+          >
+            <X className="w-3 h-3" />
+            <span>Cancel</span>
+          </button>
         </div>
       )}
     </div>
@@ -341,13 +490,58 @@ export default function TargetCompressor() {
 
   // ─── Right Precision Inspector Console (5 Columns) ───
   const inspectorContent = (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {!result ? (
-        <TargetScrubber
-          value={targetKB}
-          onChange={setTargetKB}
-          disabled={isProcessing}
-        />
+        <>
+          <TargetScrubber
+            value={targetKB}
+            onChange={setTargetKB}
+            onPresetSelect={(label) => {
+              if (label === 'Govt Portal' || label === 'Strict Portal') {
+                setOutputFormat('jpeg');
+              }
+            }}
+            disabled={isProcessing}
+          />
+
+          {/* Image Portal Output Format Selector */}
+          <div className="p-3.5 rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] flex items-center justify-between gap-3 shadow-sm">
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F0F4FF] font-bold block">
+                IMAGE OUTPUT FORMAT
+              </span>
+              <span className="text-[11px] font-mono text-[#5A628A] dark:text-[#9BA6D1]">
+                {outputFormat === 'jpeg' ? 'Best for Govt & Exam Portals' : 'Smallest WebP encoding'}
+              </span>
+            </div>
+            <div className="flex p-1 rounded-xl bg-[#EEF2FF] dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] shrink-0">
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => { setOutputFormat('jpeg'); haptic(8); }}
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  outputFormat === 'jpeg'
+                    ? 'bg-[#5268FF] text-white shadow-sm'
+                    : 'text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-white'
+                }`}
+              >
+                .JPG
+              </button>
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => { setOutputFormat('webp'); haptic(8); }}
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  outputFormat === 'webp'
+                    ? 'bg-[#5268FF] text-white shadow-sm'
+                    : 'text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-white'
+                }`}
+              >
+                .WEBP
+              </button>
+            </div>
+          </div>
+        </>
       ) : (
         <div className="space-y-5">
           <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl shadow-[0_10px_35px_-10px_rgba(45,50,90,0.06)] space-y-4">
@@ -359,20 +553,23 @@ export default function TargetCompressor() {
                 <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-[#1B2244] text-[#5268FF] dark:text-[#7888FF] border border-[#C7D4FF] dark:border-[#2B3566] text-[9px] font-mono font-bold">
                   UNTOUCHED
                 </span>
+              ) : result.isOverTarget ? (
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[9px] font-mono font-bold">
+                  {result.iterations} PASSES • FLOOR
+                </span>
               ) : (
                 <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-[#1B2244] text-[#5268FF] dark:text-[#7888FF] border border-[#C7D4FF] dark:border-[#2B3566] text-[9px] font-mono font-bold">
-                  PASS {result.iterations || 1} CONVERGED
+                  {result.iterations} {result.iterations === 1 ? 'PASS' : 'PASSES'} CONVERGED
                 </span>
               )}
             </div>
 
-            {/* Reduction Callout */}
             <div className="flex items-baseline justify-between">
               <div>
                 <span className="text-[10px] font-mono text-[#848DB3] block font-bold">REDUCTION</span>
                 <span className="text-5xl font-black font-mono tabular-nums text-[#2D325A] dark:text-[#F0F4FF]">
                   {result.originalSize > 0
-                    ? `-${Math.max(0, ((result.originalSize - result.compressedSize) / result.originalSize * 100)).toFixed(0)}%`
+                    ? `-${Math.max(0, ((result.originalSize - result.compressedSize) / result.originalSize) * 100).toFixed(0)}%`
                     : '0%'}
                 </span>
               </div>
@@ -384,7 +581,6 @@ export default function TargetCompressor() {
               </div>
             </div>
 
-            {/* Stats Grid */}
             <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums pt-2 border-t border-[#E2E8F8] dark:border-[#252D58]">
               <div className="p-3 rounded-xl bg-[#EEF2FF] dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566]">
                 <span className="text-[#848DB3] text-[10px] block font-bold">ORIGINAL</span>
@@ -398,7 +594,12 @@ export default function TargetCompressor() {
               </div>
             </div>
 
-            {/* Quota Meter */}
+            {result.notes && (
+              <div className="text-[11px] font-mono text-[#5A628A] dark:text-[#9BA6D1] bg-[#EEF2FF]/60 dark:bg-[#1B2244] px-3 py-1.5 rounded-lg border border-[#E2E8F8] dark:border-[#2B3566]">
+                {result.notes}
+              </div>
+            )}
+
             <div className="space-y-1.5 pt-1">
               <div className="flex justify-between text-[11px] font-mono">
                 <span className="text-[#848DB3] font-semibold">Target Ceiling</span>
@@ -418,16 +619,16 @@ export default function TargetCompressor() {
             </div>
           </div>
 
-          {/* Primary Action Button */}
           <div className="space-y-2">
             <button
+              type="button"
               onClick={async () => {
                 if (compressedFileRef.current && result) {
                   await shareOrDownload(compressedFileRef.current, result.compressedUrl);
-                } else {
+                } else if (result) {
                   const a = document.createElement('a');
-                  a.href = result!.compressedUrl;
-                  a.download = result!.fileName;
+                  a.href = result.compressedUrl;
+                  a.download = result.fileName;
                   a.click();
                 }
               }}
@@ -440,11 +641,9 @@ export default function TargetCompressor() {
             </button>
 
             <button
+              type="button"
               onClick={() => {
-                if (result) {
-                  URL.revokeObjectURL(result.originalUrl);
-                  URL.revokeObjectURL(result.compressedUrl);
-                }
+                revokeResultUrls();
                 compressedFileRef.current = null;
                 setResult(null);
               }}
@@ -493,13 +692,13 @@ export default function TargetCompressor() {
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') handleAiCommandSubmit(); }}
-              placeholder="e.g. Fit SSC photo 50KB or shrink 80%"
+              placeholder="e.g. Fit SSC photo 50KB or 1MB"
               className="flex-1 px-3 py-1.5 text-xs font-mono rounded-lg outline-none border border-[#C7D4FF] dark:border-[#2B3566] bg-white dark:bg-[#1B2244] focus:border-[#5268FF] text-[#2D325A] dark:text-[#F0F4FF]"
             />
             <button
               type="button"
               onClick={handleAiCommandSubmit}
-              className="px-3 py-1.5 text-xs font-mono font-bold bg-[#5268FF] hover:bg-[#4256E8] text-white rounded-lg transition-colors shadow-xs"
+              className="px-3 py-1.5 text-xs font-mono font-bold bg-[#5268FF] hover:bg-[#4256E8] text-white rounded-lg transition-colors shadow-sm"
             >
               Set
             </button>
@@ -507,15 +706,16 @@ export default function TargetCompressor() {
 
           <div className="flex flex-wrap gap-1.5">
             {[
-              { label: 'SSC Signature (20KB)', kb: 20 },
-              { label: 'UPSC Photo (50KB)', kb: 50 },
-              { label: 'Email Safe (1MB)', kb: 1000 },
+              { label: 'SSC Signature (20KB)', kb: 20, fmt: 'jpeg' as TargetOutputFormat },
+              { label: 'UPSC Photo (50KB)', kb: 50, fmt: 'jpeg' as TargetOutputFormat },
+              { label: 'Email Safe (1MB)', kb: 1000, fmt: 'webp' as TargetOutputFormat },
             ].map((c) => (
               <button
                 key={c.label}
                 type="button"
                 onClick={() => {
                   setTargetKB(c.kb);
+                  setOutputFormat(c.fmt);
                   toast.success(`Loaded ${c.label}`);
                 }}
                 className="px-2 py-1 text-[10px] font-mono bg-white dark:bg-[#1B2244] text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-[#F0F4FF] dark:hover:bg-[#232C56] rounded-md border border-[#E2E8F8] dark:border-[#2B3566] hover:border-[#5268FF] transition-colors"

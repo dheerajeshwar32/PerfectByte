@@ -1,11 +1,13 @@
-// Shared utility functions — single source of truth (#15: Deduplicate formatBytes)
+// Shared utility functions — decimal (1000-based) units matching portal KB limits
 
 export const formatBytes = (bytes: number): string => {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1) return '< 1 B';
+
+  const k = 1000;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 };
 
 export interface ImageMeta {
@@ -19,15 +21,17 @@ export interface ImageMeta {
 /** Extract basic metadata from an image file (dimensions, size, type). */
 export async function getImageMeta(file: File): Promise<ImageMeta> {
   const bitmap = await createImageBitmap(file);
-  const meta: ImageMeta = {
-    width: bitmap.width,
-    height: bitmap.height,
-    fileSize: file.size,
-    fileType: file.type || 'unknown',
-    fileName: file.name,
-  };
-  bitmap.close();
-  return meta;
+  try {
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      fileSize: file.size,
+      fileType: file.type || 'unknown',
+      fileName: file.name,
+    };
+  } finally {
+    bitmap.close();
+  }
 }
 
 /** Get raw ImageData from any image file via canvas. */
@@ -37,11 +41,18 @@ export async function getImageData(file: File): Promise<ImageData> {
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas context failed');
-  ctx.drawImage(bitmap, 0, 0);
-  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  canvas.width = 0; canvas.height = 0;
-  bitmap.close();
-  return imageData;
+  if (!ctx) {
+    canvas.width = 0;
+    canvas.height = 0;
+    bitmap.close();
+    throw new Error('Canvas context failed');
+  }
+  try {
+    ctx.drawImage(bitmap, 0, 0);
+    return ctx.getImageData(0, 0, canvas.width, canvas.height);
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+    bitmap.close();
+  }
 }
-

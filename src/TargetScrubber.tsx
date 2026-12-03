@@ -13,6 +13,7 @@ import {
 interface TargetScrubberProps {
   value: number; // in KB
   onChange: (kb: number) => void;
+  onPresetSelect?: (label: string, kb: number) => void;
   min?: number;
   max?: number;
   disabled?: boolean;
@@ -27,7 +28,7 @@ const DETENTS = [
   { kb: 1000, label: '1M' },
   { kb: 2000, label: '2M' },
   { kb: 5000, label: '5M' },
-  { kb: 10240, label: '10M' },
+  { kb: 10000, label: '10M' },
 ];
 
 const PRESETS = [
@@ -56,8 +57,9 @@ function percentToKb(pct: number, min: number, max: number): number {
 export default function TargetScrubber({
   value,
   onChange,
+  onPresetSelect,
   min = 10,
-  max = 10240,
+  max = 10000,
   disabled = false,
 }: TargetScrubberProps) {
   const [isEditing, setIsEditing] = useState(false);
@@ -287,20 +289,22 @@ export default function TargetScrubber({
               <button
                 key={p.label}
                 type="button"
+                disabled={disabled}
                 onClick={() => {
                   onChange(p.kb);
+                  onPresetSelect?.(p.label, p.kb);
                   haptic(10);
                 }}
                 className={`p-2.5 rounded-xl text-left transition-all border flex items-center gap-2.5 cursor-pointer ${
                   isCurrent
-                    ? 'bg-[#EEF2FF] dark:bg-[#232C56] border-[#5268FF] shadow-xs'
+                    ? 'bg-[#EEF2FF] dark:bg-[#232C56] border-[#5268FF] shadow-sm'
                     : 'bg-white dark:bg-[#1B2244] border-[#E2E8F8] dark:border-[#2B3566] hover:border-[#5268FF]/50 dark:hover:bg-[#232C56] hover:bg-[#F6F8FC]'
                 }`}
               >
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                     isCurrent
-                      ? 'bg-[#5268FF] text-white shadow-xs'
+                      ? 'bg-[#5268FF] text-white shadow-sm'
                       : 'bg-[#EEF2FF] dark:bg-[#151A36] text-[#5268FF]'
                   }`}
                 >

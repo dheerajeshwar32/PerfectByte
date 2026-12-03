@@ -23,12 +23,12 @@
     --pb-dot: rgba(0, 0, 0, 0.07);
 
     /* Theme color for meta tag sync */
-    --pb-theme-color: #FAFAFA;
+    --pb-theme-color: #F6F8FC;
   }
 
   .dark {
     /* Dark Mode Surfaces — Aesthetic Deep Cosmic Obsidian Midnight (Never Stark Black) */
-    --pb-canvas: #0B0E1B;
+    --pb-canvas: #0E1229;
     --pb-surface: #12182B;
     --pb-control: #192038;
     --pb-control-hover: #222B4A;
@@ -41,7 +41,7 @@
     --pb-dot: rgba(99, 102, 241, 0.12);
 
     /* Theme color for meta tag sync */
-    --pb-theme-color: #0B0E1B;
+    --pb-theme-color: #0E1229;
   }
 }
 
@@ -56,7 +56,7 @@ html, body {
 }
 
 .dark, .dark body {
-  background-color: #0B0E1B;
+  background-color: #0E1229;
   color: #FAFAFA;
 }
 

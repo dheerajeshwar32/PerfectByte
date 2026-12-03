@@ -39,10 +39,14 @@ export default function StudioDropzone({
       onDrop={onDrop}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
-      onClick={onClick}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).tagName === 'INPUT') return;
+        onClick?.();
+      }}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
+        if ((e.target as HTMLElement).tagName === 'INPUT') return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onClick?.();
@@ -70,7 +74,7 @@ export default function StudioDropzone({
           {formats.map((fmt) => (
             <span
               key={fmt}
-              className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-white/90 dark:bg-[#1A2142] text-[#5A628A] dark:text-[#9BA6D1] border border-[#E2E8F8] dark:border-[#2E3A72] shadow-xs"
+              className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-white/90 dark:bg-[#1A2142] text-[#5A628A] dark:text-[#9BA6D1] border border-[#E2E8F8] dark:border-[#2E3A72] shadow-sm"
             >
               {fmt}
             </span>
@@ -105,7 +109,7 @@ export default function StudioDropzone({
         {/* Action pills: native button on mobile, keycaps on desktop */}
         <div className="flex items-center gap-2">
           {/* ⌘V Paste (desktop only) */}
-          <div className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-[#1A2142] border border-[#E2E8F8] dark:border-[#2E3A72] shadow-xs text-xs font-mono text-[#5A628A] dark:text-[#9BA6D1]">
+          <div className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-[#1A2142] border border-[#E2E8F8] dark:border-[#2E3A72] shadow-sm text-xs font-mono text-[#5A628A] dark:text-[#9BA6D1]">
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 rounded bg-[#EEF2FF] dark:bg-[#232C56] text-[10px] font-bold text-[#2D325A] dark:text-[#F0F4FF]">⌘V</kbd>
               <span className="text-[11px]">Paste</span>
