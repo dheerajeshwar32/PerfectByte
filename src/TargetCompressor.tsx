@@ -59,8 +59,8 @@ function BeforeAfterSlider({ originalUrl, compressedUrl }: { originalUrl: string
         <img src={originalUrl} alt="Original input" draggable={false} className="absolute inset-0 w-full h-full object-contain" />
       </div>
 
-      <div className="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.5)] pointer-events-none" style={{ left: `${position}%` }}>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 bg-white dark:bg-[#12182B] rounded-full shadow-lg flex items-center justify-center text-[#5268FF] border border-[#E2E8F8] dark:border-white/10">
+      <div className="absolute top-0 bottom-0 w-0.5 bg-gradient-to-b from-[#00E5FF] via-white to-[#FF2E93] shadow-[0_0_12px_rgba(86,104,255,0.65)] pointer-events-none" style={{ left: `${position}%` }}>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 bg-white dark:bg-[#171C30] rounded-full shadow-[0_2px_10px_rgba(86,104,255,0.45)] flex items-center justify-center text-[#5668FF] dark:text-[#00E5FF] border border-[#E2E8F8] dark:border-white/15">
           <MoveHorizontal className="w-3.5 h-3.5" />
         </div>
       </div>
@@ -100,15 +100,15 @@ function BeforeAfterSlider({ originalUrl, compressedUrl }: { originalUrl: string
         onClick={() => setShowLoupe(!showLoupe)}
         aria-label="Toggle Magnifier Loupe"
         className={`hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 left-3 z-30 px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-colors cursor-pointer ${
-          showLoupe ? 'bg-[#5268FF] text-white shadow-md' : 'bg-[#2D325A]/80 text-white hover:bg-[#2D325A]'
+          showLoupe ? 'pb-prism-btn text-white' : 'bg-[#2D325A]/85 dark:bg-[#0B0E1A]/90 text-white hover:bg-[#2D325A] dark:hover:bg-[#171C30] border border-white/10'
         }`}
       >
         <Search className="w-3 h-3" />
         <span>2.5x Loupe</span>
       </button>
 
-      <span className="absolute top-3 left-3 bg-[#2D325A]/80 backdrop-blur text-white text-[10px] px-2.5 py-1 rounded-md pointer-events-none font-mono">Original</span>
-      <span className="absolute top-3 right-3 bg-[#2D325A]/80 backdrop-blur text-white text-[10px] px-2.5 py-1 rounded-md pointer-events-none font-mono">Compressed</span>
+      <span className="absolute top-3 left-3 bg-[#2D325A]/85 dark:bg-[#0B0E1A]/90 backdrop-blur text-white text-[10px] px-2.5 py-1 rounded-md pointer-events-none font-mono border border-white/10">Original</span>
+      <span className="absolute top-3 right-3 bg-[#2D325A]/85 dark:bg-[#0B0E1A]/90 backdrop-blur text-white text-[10px] px-2.5 py-1 rounded-md pointer-events-none font-mono border border-white/10">Compressed</span>
     </div>
   );
 }
@@ -414,11 +414,11 @@ export default function TargetCompressor() {
   const canvasContent = (
     <div className="flex flex-col w-full h-auto md:h-full md:min-h-[460px] justify-center items-center gap-4">
       {result && (
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06] font-mono text-xs border border-slate-200 dark:border-white/10 shadow-sm animate-fade-in">
-          <span className="text-slate-400 line-through">{formatBytes(result.originalSize)}</span>
-          <span className="text-blue-500 font-bold">→</span>
-          <span className="text-emerald-500 font-bold">{formatBytes(result.compressedSize)}</span>
-          <span className="text-slate-400 text-[10px]">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EEF2FF]/80 dark:bg-[#171C30] font-mono text-xs border border-[#DCE6FA] dark:border-white/10 shadow-sm animate-fade-in">
+          <span className="text-[#848DB3] dark:text-slate-400 line-through">{formatBytes(result.originalSize)}</span>
+          <span className="pb-prism-text font-bold">→</span>
+          <span className="text-[#5668FF] dark:text-[#00E5FF] font-bold">{formatBytes(result.compressedSize)}</span>
+          <span className="text-[#848DB3] dark:text-slate-400 text-[10px]">
             (-{result.originalSize > 0 ? Math.max(0, ((result.originalSize - result.compressedSize) / result.originalSize) * 100).toFixed(0) : 0}%)
           </span>
         </div>
@@ -453,14 +453,14 @@ export default function TargetCompressor() {
           {!result.isPdf ? (
             <BeforeAfterSlider originalUrl={result.originalUrl} compressedUrl={result.compressedUrl} />
           ) : (
-            <div className="w-full aspect-[4/3] max-h-[46dvh] rounded-2xl p-6 flex flex-col items-center justify-center text-center bg-slate-100/60 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 shadow-sm">
-              <div className="w-16 h-16 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center mb-3">
+            <div className="w-full aspect-[4/3] max-h-[46dvh] rounded-2xl p-6 flex flex-col items-center justify-center text-center bg-[#F6F8FC] dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00E5FF]/15 via-[#5668FF]/15 to-[#FF2E93]/15 text-[#5668FF] dark:text-[#00E5FF] border border-[#5668FF]/25 flex items-center justify-center mb-3">
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
               </div>
-              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 mb-1">{result.fileName}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+              <h3 className="font-bold text-sm text-[#2D325A] dark:text-[#F8FAFC] mb-1">{result.fileName}</h3>
+              <p className="text-xs text-[#5A628A] dark:text-slate-400 max-w-sm">
                 {result.isAlreadyUnderTarget
                   ? `Already under ${Math.round(result.targetBytes / 1000)} KB — original PDF preserved untouched without rasterization.`
                   : `PDF rasterized & recompressed across ${result.iterations} pass${result.iterations === 1 ? '' : 'es'} with metadata stripped.`}
@@ -505,24 +505,24 @@ export default function TargetCompressor() {
           />
 
           {/* Image Portal Output Format Selector */}
-          <div className="p-3.5 rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] flex items-center justify-between gap-3 shadow-sm">
+          <div className="p-3.5 rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] flex items-center justify-between gap-3 shadow-sm">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F0F4FF] font-bold block">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] font-bold block">
                 IMAGE OUTPUT FORMAT
               </span>
-              <span className="text-[11px] font-mono text-[#5A628A] dark:text-[#9BA6D1]">
+              <span className="text-[11px] font-mono text-[#5A628A] dark:text-slate-400">
                 {outputFormat === 'jpeg' ? 'Best for Govt & Exam Portals' : 'Smallest WebP encoding'}
               </span>
             </div>
-            <div className="flex p-1 rounded-xl bg-[#EEF2FF] dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] shrink-0">
+            <div className="flex p-1 rounded-xl bg-[#EEF2FF] dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08] shrink-0">
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={() => { setOutputFormat('jpeg'); haptic(8); }}
-                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                   outputFormat === 'jpeg'
-                    ? 'bg-[#5268FF] text-white shadow-sm'
-                    : 'text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-white'
+                    ? 'pb-prism-btn text-white'
+                    : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
                 }`}
               >
                 .JPG
@@ -531,10 +531,10 @@ export default function TargetCompressor() {
                 type="button"
                 disabled={isProcessing}
                 onClick={() => { setOutputFormat('webp'); haptic(8); }}
-                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                   outputFormat === 'webp'
-                    ? 'bg-[#5268FF] text-white shadow-sm'
-                    : 'text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-white'
+                    ? 'pb-prism-btn text-white'
+                    : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
                 }`}
               >
                 .WEBP
@@ -544,13 +544,13 @@ export default function TargetCompressor() {
         </>
       ) : (
         <div className="space-y-5">
-          <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl shadow-[0_10px_35px_-10px_rgba(45,50,90,0.06)] space-y-4">
+          <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl shadow-[0_10px_35px_-10px_rgba(45,50,90,0.06)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] font-bold">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 font-bold">
                 CONVERGENCE TELEMETRY
               </span>
               {result.isAlreadyUnderTarget ? (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-[#1B2244] text-[#5268FF] dark:text-[#7888FF] border border-[#C7D4FF] dark:border-[#2B3566] text-[9px] font-mono font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-[#171C30] text-[#5668FF] dark:text-[#00E5FF] border border-[#C7D4FF] dark:border-[#00E5FF]/30 text-[9px] font-mono font-bold">
                   UNTOUCHED
                 </span>
               ) : result.isOverTarget ? (
@@ -558,7 +558,7 @@ export default function TargetCompressor() {
                   {result.iterations} PASSES • FLOOR
                 </span>
               ) : (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-[#1B2244] text-[#5268FF] dark:text-[#7888FF] border border-[#C7D4FF] dark:border-[#2B3566] text-[9px] font-mono font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#00E5FF]/15 via-[#5668FF]/15 to-[#FF2E93]/15 dark:from-[#00E5FF]/20 dark:via-[#5668FF]/20 dark:to-[#FF2E93]/20 text-[#5668FF] dark:text-[#C7D4FF] border border-[#5668FF]/30 dark:border-[#00E5FF]/30 text-[9px] font-mono font-bold">
                   {result.iterations} {result.iterations === 1 ? 'PASS' : 'PASSES'} CONVERGED
                 </span>
               )}
@@ -566,54 +566,54 @@ export default function TargetCompressor() {
 
             <div className="flex items-baseline justify-between">
               <div>
-                <span className="text-[10px] font-mono text-[#848DB3] block font-bold">REDUCTION</span>
-                <span className="text-5xl font-black font-mono tabular-nums text-[#2D325A] dark:text-[#F0F4FF]">
+                <span className="text-[10px] font-mono text-[#848DB3] dark:text-slate-400 block font-bold">REDUCTION</span>
+                <span className="text-5xl font-black font-mono tabular-nums chromatic-accent">
                   {result.originalSize > 0
                     ? `-${Math.max(0, ((result.originalSize - result.compressedSize) / result.originalSize) * 100).toFixed(0)}%`
                     : '0%'}
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-mono text-[#848DB3] block font-bold">SPACE FREED</span>
-                <span className="text-xl font-bold font-mono text-[#5268FF]">
+                <span className="text-[10px] font-mono text-[#848DB3] dark:text-slate-400 block font-bold">SPACE FREED</span>
+                <span className="text-xl font-bold font-mono pb-prism-text">
                   {formatBytes(Math.max(0, result.originalSize - result.compressedSize))}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums pt-2 border-t border-[#E2E8F8] dark:border-[#252D58]">
-              <div className="p-3 rounded-xl bg-[#EEF2FF] dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566]">
-                <span className="text-[#848DB3] text-[10px] block font-bold">ORIGINAL</span>
-                <span className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">{formatBytes(result.originalSize)}</span>
-                <span className="text-[10px] text-[#848DB3] block">{result.originalSize.toLocaleString()} B</span>
+            <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums pt-2 border-t border-[#E2E8F8] dark:border-white/[0.08]">
+              <div className="p-3 rounded-xl bg-[#EEF2FF] dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08]">
+                <span className="text-[#848DB3] dark:text-slate-400 text-[10px] block font-bold">ORIGINAL</span>
+                <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">{formatBytes(result.originalSize)}</span>
+                <span className="text-[10px] text-[#848DB3] dark:text-slate-400 block">{result.originalSize.toLocaleString()} B</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#EEF2FF] dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] text-right">
-                <span className="text-[#848DB3] text-[10px] block font-bold">OUTPUT</span>
-                <span className="font-bold text-[#5268FF]">{formatBytes(result.compressedSize)}</span>
-                <span className="text-[10px] text-[#848DB3] block">{result.compressedSize.toLocaleString()} B</span>
+              <div className="p-3 rounded-xl bg-[#EEF2FF] dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08] text-right">
+                <span className="text-[#848DB3] dark:text-slate-400 text-[10px] block font-bold">OUTPUT</span>
+                <span className="font-bold text-[#5668FF] dark:text-[#00E5FF]">{formatBytes(result.compressedSize)}</span>
+                <span className="text-[10px] text-[#848DB3] dark:text-slate-400 block">{result.compressedSize.toLocaleString()} B</span>
               </div>
             </div>
 
             {result.notes && (
-              <div className="text-[11px] font-mono text-[#5A628A] dark:text-[#9BA6D1] bg-[#EEF2FF]/60 dark:bg-[#1B2244] px-3 py-1.5 rounded-lg border border-[#E2E8F8] dark:border-[#2B3566]">
+              <div className="text-[11px] font-mono text-[#5A628A] dark:text-slate-300 bg-[#EEF2FF]/60 dark:bg-[#171C30] px-3 py-1.5 rounded-lg border border-[#E2E8F8] dark:border-white/[0.08]">
                 {result.notes}
               </div>
             )}
 
             <div className="space-y-1.5 pt-1">
               <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-[#848DB3] font-semibold">Target Ceiling</span>
-                <span className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">
+                <span className="text-[#848DB3] dark:text-slate-400 font-semibold">Target Ceiling</span>
+                <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">
                   {result.compressedSize.toLocaleString()} / {result.targetBytes.toLocaleString()} B
                 </span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#E2E8F8] dark:bg-[#1B2244] overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-[#E2E8F8] dark:bg-[#171C30] overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all duration-500 bg-[#5268FF]"
+                  className="h-full rounded-full transition-all duration-500 pb-prism-bar"
                   style={{ width: `${Math.min(100, (result.compressedSize / result.targetBytes) * 100)}%` }}
                 />
               </div>
-              <div className="text-[10px] font-mono text-right text-[#848DB3]">
+              <div className="text-[10px] font-mono text-right text-[#848DB3] dark:text-slate-400">
                 {((result.compressedSize / result.targetBytes) * 100).toFixed(1)}% of maximum budget used
               </div>
             </div>
@@ -632,7 +632,7 @@ export default function TargetCompressor() {
                   a.click();
                 }
               }}
-              className="w-full py-3.5 rounded-xl font-bold text-sm transition-all bg-[#5268FF] hover:bg-[#4256E8] text-white shadow-[0_6px_20px_rgba(82,104,255,0.28)] active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 rounded-xl font-bold text-sm transition-all pb-prism-btn active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -647,7 +647,7 @@ export default function TargetCompressor() {
                 compressedFileRef.current = null;
                 setResult(null);
               }}
-              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-[#9BA6D1] dark:hover:text-[#F0F4FF] transition-colors rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#1B2244] dark:hover:bg-[#232C56] border border-[#E2E8F8] dark:border-[#2B3566] text-center cursor-pointer"
+              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/[0.08] text-center cursor-pointer"
             >
               ← Compress Another File
             </button>
@@ -659,14 +659,14 @@ export default function TargetCompressor() {
 
   // ─── Collapsible AI Assistant Command Drawer ───
   const aiDrawerContent = (
-    <div className="space-y-2 rounded-xl p-3 bg-[#EEF2FF] dark:bg-[#151A36] border border-[#C7D4FF] dark:border-[#252D58] mb-4 md:mb-0">
+    <div className="space-y-2 rounded-xl p-3 bg-gradient-to-r from-[#EEF2FF] via-[#F3E8FF]/70 to-[#FCE7F3]/50 dark:bg-none dark:bg-[#111524] border border-[#D8B4FE]/60 dark:border-[#A855F7]/30 mb-4 md:mb-0">
       <button
         type="button"
         onClick={() => setIsAiDrawerOpen(!isAiDrawerOpen)}
-        className="w-full flex items-center justify-between text-xs font-mono font-bold text-[#2D325A] dark:text-[#F0F4FF] hover:text-[#5268FF] transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between text-xs font-mono font-bold text-[#2D325A] dark:text-[#F8FAFC] hover:text-[#7C3AED] dark:hover:text-[#E879F9] transition-colors cursor-pointer"
       >
         <span className="flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-[#5268FF]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6] dark:text-[#E879F9]" />
           <span>AI ASSISTANT COMMAND DRAWER</span>
         </span>
         <span className="text-[10px] text-[#848DB3] flex items-center gap-1">
@@ -693,12 +693,12 @@ export default function TargetCompressor() {
               onChange={(e) => setAiPrompt(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') handleAiCommandSubmit(); }}
               placeholder="e.g. Fit SSC photo 50KB or 1MB"
-              className="flex-1 px-3 py-1.5 text-xs font-mono rounded-lg outline-none border border-[#C7D4FF] dark:border-[#2B3566] bg-white dark:bg-[#1B2244] focus:border-[#5268FF] text-[#2D325A] dark:text-[#F0F4FF]"
+              className="flex-1 px-3 py-1.5 text-xs font-mono rounded-lg outline-none border border-[#D8B4FE]/60 dark:border-white/[0.12] bg-white dark:bg-[#171C30] focus:border-[#8B5CF6] text-[#2D325A] dark:text-[#F8FAFC]"
             />
             <button
               type="button"
               onClick={handleAiCommandSubmit}
-              className="px-3 py-1.5 text-xs font-mono font-bold bg-[#5268FF] hover:bg-[#4256E8] text-white rounded-lg transition-colors shadow-sm"
+              className="px-3 py-1.5 text-xs font-mono font-bold pb-prism-btn rounded-lg transition-colors"
             >
               Set
             </button>
@@ -718,7 +718,7 @@ export default function TargetCompressor() {
                   setOutputFormat(c.fmt);
                   toast.success(`Loaded ${c.label}`);
                 }}
-                className="px-2 py-1 text-[10px] font-mono bg-white dark:bg-[#1B2244] text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-[#F0F4FF] dark:hover:bg-[#232C56] rounded-md border border-[#E2E8F8] dark:border-[#2B3566] hover:border-[#5268FF] transition-colors"
+                className="px-2 py-1 text-[10px] font-mono bg-white dark:bg-[#171C30] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white dark:hover:bg-[#1F2640] rounded-md border border-[#E2E8F8] dark:border-white/[0.08] hover:border-[#8B5CF6] transition-colors"
               >
                 {c.label}
               </button>

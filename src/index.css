@@ -27,21 +27,22 @@
   }
 
   .dark {
-    /* Dark Mode Surfaces — Aesthetic Deep Cosmic Obsidian Midnight (Never Stark Black) */
-    --pb-canvas: #0E1229;
-    --pb-surface: #12182B;
-    --pb-control: #192038;
-    --pb-control-hover: #222B4A;
+    /* Dark Mode Surfaces — 4-Tier OG Cosmic Obsidian Hierarchy (Zero Stark Black) */
+    --pb-canvas: #070912;
+    --pb-surface: #0B0E1A;
+    --pb-card: #111524;
+    --pb-control: #171C30;
+    --pb-control-hover: #1F2640;
 
-    /* Dark Specular Border with Subtle Indigo Luminance */
-    --pb-border: rgba(99, 102, 241, 0.16);
-    --pb-specular: rgba(129, 140, 248, 0.22);
+    /* Dark Specular Border with Crisp Obsidian Rim Luminance */
+    --pb-border: rgba(148, 163, 255, 0.14);
+    --pb-specular: rgba(255, 255, 255, 0.07);
 
     /* Dark Dot-Matrix */
-    --pb-dot: rgba(99, 102, 241, 0.12);
+    --pb-dot: rgba(130, 145, 255, 0.10);
 
     /* Theme color for meta tag sync */
-    --pb-theme-color: #0E1229;
+    --pb-theme-color: #070912;
   }
 }
 
@@ -56,17 +57,75 @@ html, body {
 }
 
 .dark, .dark body {
-  background-color: #0E1229;
-  color: #FAFAFA;
+  background-color: #070912;
+  color: #F8FAFC;
 }
 
 /* ═══════════════════════════════════════════════════
-   Chromatic RGB Split Accent ("Zero compromises.")
+   Logo-Inspired Chromatic Prism & Glitter Tokens
+   (#00E5FF Cyan <-> #5668FF Periwinkle <-> #FF2E93 Magenta)
    ═══════════════════════════════════════════════════ */
 
 .chromatic-accent {
-  color: #5268FF;
-  text-shadow: -1.2px 0px 0px rgba(0, 229, 255, 0.75), 1.2px 0px 0px rgba(255, 46, 147, 0.65);
+  color: #5668FF;
+  text-shadow: -1.3px 0px 0px rgba(0, 229, 255, 0.78), 1.3px 0px 0px rgba(255, 46, 147, 0.68);
+}
+
+.dark .chromatic-accent {
+  color: #7D8BFF;
+  text-shadow: -1.4px 0px 0px rgba(0, 229, 255, 0.85), 1.4px 0px 0px rgba(255, 46, 147, 0.78);
+}
+
+.pb-prism-text {
+  background: linear-gradient(95deg, #00D2FF 0%, #5668FF 48%, #FF2E93 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .pb-prism-text {
+  background: linear-gradient(95deg, #22E5FF 0%, #7C8EFF 48%, #FF55AC 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pb-prism-bar {
+  background: linear-gradient(90deg, #00E5FF 0%, #5668FF 52%, #FF2E93 100%);
+  box-shadow: 0 0 12px rgba(86, 104, 255, 0.42);
+}
+
+.pb-prism-btn {
+  background: linear-gradient(135deg, #5668FF 0%, #685CFF 54%, #9333EA 100%);
+  color: #FFFFFF;
+  box-shadow:
+    0 8px 24px -4px rgba(86, 104, 255, 0.44),
+    -4px 4px 16px -6px rgba(0, 229, 255, 0.24),
+    4px 4px 16px -6px rgba(255, 46, 147, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.pb-prism-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4B5EFF 0%, #5C4EFF 54%, #A855F7 100%);
+  box-shadow:
+    0 10px 28px -4px rgba(86, 104, 255, 0.56),
+    -5px 5px 18px -5px rgba(0, 229, 255, 0.36),
+    5px 5px 18px -5px rgba(255, 46, 147, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.dark .pb-prism-btn:disabled,
+.pb-prism-btn:disabled {
+  background: #E8EEFF;
+  color: rgba(86, 104, 255, 0.72);
+  border: 1px solid #C7D4FF;
+  box-shadow: none;
+}
+
+.dark .pb-prism-btn:disabled {
+  background: #171C30;
+  color: #7D89B0;
+  border: 1px solid rgba(148, 163, 255, 0.16);
 }
 
 /* Re-allow selectable text inside user-facing content & inputs */
@@ -183,7 +242,7 @@ textarea,
   background-size: 16px 16px;
 }
 .dark .bg-checkerboard {
-  background-image: conic-gradient(#18181C 90deg, #0F0F12 90deg 180deg, #18181C 180deg 270deg, #0F0F12 270deg);
+  background-image: conic-gradient(#171C30 90deg, #0D101B 90deg 180deg, #171C30 180deg 270deg, #0D101B 270deg);
   background-size: 16px 16px;
 }
 

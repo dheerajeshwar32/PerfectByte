@@ -32,7 +32,7 @@ export default function BottomDock() {
 
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-50 flex md:hidden items-center justify-around bg-white/90 dark:bg-[#11152B]/92 backdrop-blur-2xl backdrop-saturate-150 border-t border-[#DCE6FA] dark:border-[#252D58] px-1 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(45,50,90,0.08)]"
+      className="fixed bottom-0 inset-x-0 z-50 flex md:hidden items-center justify-around bg-white/90 dark:bg-[#0B0E1A]/92 backdrop-blur-2xl backdrop-saturate-150 border-t border-[#DCE6FA] dark:border-white/[0.08] px-1 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(45,50,90,0.08)]"
       aria-label="Mobile Studio Dock"
     >
       {TABS.map((tab) => {
@@ -44,8 +44,8 @@ export default function BottomDock() {
             to={tab.path}
             className={`flex flex-col items-center justify-center gap-1 py-1 px-0.5 transition-transform active:scale-95 ${
               isActive
-                ? 'text-[#5268FF] font-bold'
-                : 'text-[#848DB3] dark:text-[#6E78A3] font-medium hover:text-[#5268FF]'
+                ? 'text-[#5668FF] dark:text-[#7D8BFF] font-bold'
+                : 'text-[#848DB3] dark:text-slate-400 font-medium hover:text-[#5668FF] dark:hover:text-white'
             }`}
             aria-label={tab.label}
             aria-current={isActive ? 'page' : undefined}
@@ -53,7 +53,7 @@ export default function BottomDock() {
             <div
               className={`flex items-center justify-center transition-colors ${
                 isActive
-                  ? 'bg-[#EEF2FF] dark:bg-[#1E264D] px-2.5 py-0.5 rounded-full text-[#5268FF]'
+                  ? 'bg-gradient-to-r from-[#00E5FF]/15 via-[#5668FF]/20 to-[#FF2E93]/15 dark:from-[#00E5FF]/20 dark:via-[#5668FF]/25 dark:to-[#FF2E93]/20 border border-[#5668FF]/30 px-2.5 py-0.5 rounded-full text-[#5668FF] dark:text-[#818DFF]'
                   : 'p-0.5'
               }`}
             >

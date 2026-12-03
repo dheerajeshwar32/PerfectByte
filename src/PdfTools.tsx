@@ -236,29 +236,29 @@ export default function PdfTools() {
             }
           />
         ) : mergedPdfUrl ? (
-          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-[#12141C]/80 backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center">
-            <div className="w-20 h-20 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 flex items-center justify-center mb-5 shadow-[0_10px_30px_-5px_rgba(16,185,129,0.3)]">
+          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center shadow-sm">
+            <div className="w-20 h-20 rounded-2xl bg-[#00E5FF]/10 dark:bg-[#00E5FF]/15 text-[#5668FF] dark:text-[#00E5FF] border border-[#00E5FF]/25 flex items-center justify-center mb-5 shadow-[0_10px_30px_-5px_rgba(0,229,255,0.22)]">
               <Check className="w-10 h-10" />
             </div>
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight mb-2">
+            <h3 className="text-2xl font-bold text-[#2D325A] dark:text-[#F8FAFC] tracking-tight mb-2">
               Assembly Complete
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">
+            <p className="text-sm text-[#5A628A] dark:text-slate-400 max-w-sm mb-6">
               {mergeFiles.length} documents compiled cleanly into a single{' '}
               {preserveVectors ? 'lossless vector PDF' : 'flattened raster PDF'}.
             </p>
 
-            <div className="inline-flex items-center gap-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 mb-8 font-mono text-xs text-slate-600 dark:text-slate-300">
-              <span>Source: <strong className="text-slate-900 dark:text-white">{formatBytes(totalMergeBytes)}</strong></span>
+            <div className="inline-flex items-center gap-4 px-4 py-2 rounded-xl bg-[#EEF2FF]/70 dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/10 mb-8 font-mono text-xs text-[#5A628A] dark:text-slate-300">
+              <span>Source: <strong className="text-[#2D325A] dark:text-white">{formatBytes(totalMergeBytes)}</strong></span>
               <span>•</span>
-              <span>Compiled: <strong className="text-emerald-600 dark:text-emerald-400">{formatBytes(mergedSize)}</strong></span>
+              <span>Compiled: <strong className="text-[#5668FF] dark:text-[#00E5FF]">{formatBytes(mergedSize)}</strong></span>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md">
               <a
                 href={mergedPdfUrl}
                 download="perfectbyte_assembled.pdf"
-                className="w-full py-3.5 px-6 rounded-xl font-bold text-sm text-center transition-all bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-[0_8px_24px_-4px_rgba(37,99,235,0.45),inset_0_1px_0_rgba(255,255,255,0.25)]"
+                className="w-full py-3.5 px-6 rounded-xl font-bold text-sm text-center transition-all pb-prism-btn"
               >
                 Download Assembled PDF
               </a>
@@ -268,23 +268,23 @@ export default function PdfTools() {
                   setMergeFiles([]);
                   updateMergedUrl('');
                 }}
-                className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+                className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white bg-[#EEF2FF] dark:bg-[#171C30] hover:bg-[#E0E7FF] dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/10 transition-colors cursor-pointer"
               >
                 Start Over
               </button>
             </div>
           </div>
         ) : (
-          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
+          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F8] dark:border-[#252D58]">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F8] dark:border-white/[0.08]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-500 flex items-center justify-center font-mono text-xs font-bold">
+                  <div className="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-500 flex items-center justify-center font-mono text-xs font-bold border border-orange-500/20">
                     PDF
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#2D325A] dark:text-[#F0F4FF]">Assembly Queue</h3>
-                    <p className="text-[11px] font-mono text-[#5A628A] dark:text-[#9BA6D1]">
+                    <h3 className="text-sm font-bold text-[#2D325A] dark:text-[#F8FAFC]">Assembly Queue</h3>
+                    <p className="text-[11px] font-mono text-[#5A628A] dark:text-slate-400">
                       Drag or shift files to adjust final page sequence
                     </p>
                   </div>
@@ -303,7 +303,7 @@ export default function PdfTools() {
                   <button
                     type="button"
                     onClick={() => mergeFileInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#1B2244] dark:hover:bg-[#232C56] text-[#2D325A] dark:text-[#F0F4FF] border border-[#E2E8F8] dark:border-[#2B3566] transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E2E8F8] dark:border-white/[0.08] transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>+ Add More</span>
                   </button>
@@ -313,7 +313,7 @@ export default function PdfTools() {
                       setMergeFiles([]);
                       updateMergedUrl('');
                     }}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-mono text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-mono text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                   >
                     Clear All
                   </button>
@@ -324,17 +324,17 @@ export default function PdfTools() {
                 {mergeFiles.map((file, idx) => (
                   <div
                     key={`${file.name}-${idx}`}
-                    className="group flex items-center justify-between p-3 rounded-xl bg-[#EEF2FF]/50 dark:bg-[#1B2244] hover:bg-white dark:hover:bg-[#232C56] border border-[#E2E8F8] dark:border-[#2B3566] transition-all shadow-sm"
+                    className="group flex items-center justify-between p-3 rounded-xl bg-[#EEF2FF]/50 dark:bg-[#171C30] hover:bg-white dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/[0.08] transition-all shadow-sm"
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <span className="w-6 h-6 rounded-md bg-[#5668FF]/15 text-[#5668FF] text-xs font-mono font-bold flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-md bg-[#5668FF]/15 text-[#5668FF] dark:text-[#00E5FF] text-xs font-mono font-bold flex items-center justify-center shrink-0 border border-[#5668FF]/20">
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-[#2D325A] dark:text-[#F0F4FF] truncate">
+                        <p className="text-xs font-medium text-[#2D325A] dark:text-[#F8FAFC] truncate">
                           {file.name}
                         </p>
-                        <p className="text-[10px] font-mono text-[#5A628A] dark:text-[#9BA6D1]">
+                        <p className="text-[10px] font-mono text-[#5A628A] dark:text-slate-400">
                           {formatBytes(file.size)}
                         </p>
                       </div>
@@ -409,30 +409,30 @@ export default function PdfTools() {
             }
           />
         ) : splitPdfUrl ? (
-          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-[#10131C]/80 backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center">
-            <div className="w-20 h-20 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 flex items-center justify-center mb-5 shadow-[0_10px_30px_-5px_rgba(16,185,129,0.3)]">
+          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center shadow-sm">
+            <div className="w-20 h-20 rounded-2xl bg-[#00E5FF]/10 dark:bg-[#00E5FF]/15 text-[#5668FF] dark:text-[#00E5FF] border border-[#00E5FF]/25 flex items-center justify-center mb-5 shadow-[0_10px_30px_-5px_rgba(0,229,255,0.22)]">
               <Check className="w-10 h-10" />
             </div>
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight mb-2">
+            <h3 className="text-2xl font-bold text-[#2D325A] dark:text-[#F8FAFC] tracking-tight mb-2">
               Extracted {splitFinalPages} Page{splitFinalPages > 1 ? 's' : ''}
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">
+            <p className="text-sm text-[#5A628A] dark:text-slate-400 max-w-sm mb-6">
               {preserveVectors
                 ? 'Specified page ranges carved losslessly without re-encoding fonts or vectors.'
                 : 'Specified page ranges flattened cleanly into a rasterized PDF.'}
             </p>
 
-            <div className="inline-flex items-center gap-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 mb-8 font-mono text-xs text-slate-600 dark:text-slate-300">
-              <span>Source: <strong className="text-slate-900 dark:text-white">{splitTotalPages} pgs ({formatBytes(splitFile.size)})</strong></span>
+            <div className="inline-flex items-center gap-4 px-4 py-2 rounded-xl bg-[#EEF2FF]/70 dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/10 mb-8 font-mono text-xs text-[#5A628A] dark:text-slate-300">
+              <span>Source: <strong className="text-[#2D325A] dark:text-white">{splitTotalPages} pgs ({formatBytes(splitFile.size)})</strong></span>
               <span>•</span>
-              <span>Extracted: <strong className="text-emerald-600 dark:text-emerald-400">{formatBytes(splitSize)}</strong></span>
+              <span>Extracted: <strong className="text-[#5668FF] dark:text-[#00E5FF]">{formatBytes(splitSize)}</strong></span>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md">
               <a
                 href={splitPdfUrl}
                 download={`extracted_${splitFile.name}`}
-                className="w-full py-3.5 px-6 rounded-xl font-bold text-sm text-center transition-all bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-[0_8px_24px_-4px_rgba(37,99,235,0.45),inset_0_1px_0_rgba(255,255,255,0.25)]"
+                className="w-full py-3.5 px-6 rounded-xl font-bold text-sm text-center transition-all pb-prism-btn"
               >
                 Download Extracted PDF
               </a>
@@ -443,25 +443,25 @@ export default function PdfTools() {
                   updateSplitUrl('');
                   setPageRange('');
                 }}
-                className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+                className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white bg-[#EEF2FF] dark:bg-[#171C30] hover:bg-[#E0E7FF] dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/10 transition-colors cursor-pointer"
               >
                 Split Another
               </button>
             </div>
           </div>
         ) : (
-          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+          <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
             <div>
-              <div className="p-4 rounded-xl bg-[#EEF2FF]/60 dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-[#EEF2FF]/60 dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center font-bold shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center font-bold shrink-0 border border-orange-500/20">
                     <FileText className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-[#2D325A] dark:text-[#F0F4FF] truncate">
+                    <h4 className="text-sm font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
                       {splitFile.name}
                     </h4>
-                    <p className="text-xs font-mono text-[#5A628A] dark:text-[#9BA6D1]">
+                    <p className="text-xs font-mono text-[#5A628A] dark:text-slate-400">
                       {splitTotalPages} total pages • {formatBytes(splitFile.size)}
                     </p>
                   </div>
@@ -474,7 +474,7 @@ export default function PdfTools() {
                     updateSplitUrl('');
                     setPageRange('');
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-[#F0F4FF] bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#232C56] dark:hover:bg-[#2B3566] transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#1F2640] dark:hover:bg-[#283152] transition-colors cursor-pointer"
                 >
                   Change File
                 </button>
@@ -482,7 +482,7 @@ export default function PdfTools() {
 
               <div className="mt-8 space-y-4">
                 <div>
-                  <label className="text-xs font-mono uppercase tracking-wider text-[#5A628A] dark:text-[#9BA6D1] block mb-2 font-semibold">
+                  <label className="text-xs font-mono uppercase tracking-wider text-[#5A628A] dark:text-slate-400 block mb-2 font-semibold">
                     Page Selection Range
                   </label>
                   <input
@@ -491,15 +491,15 @@ export default function PdfTools() {
                     onChange={(e) => setPageRange(e.target.value)}
                     placeholder="e.g. 1-3, 5, 7-10"
                     aria-label="Pages to extract (comma-separated or ranges)"
-                    className="w-full px-4 py-3 rounded-xl text-base font-mono bg-white dark:bg-[#1B2244] text-[#2D325A] dark:text-[#F0F4FF] border border-[#E2E8F8] dark:border-[#2B3566] focus:border-[#5268FF] focus:ring-2 focus:ring-[#5268FF]/20 outline-none transition-all shadow-inner"
+                    className="w-full px-4 py-3 rounded-xl text-base font-mono bg-white dark:bg-[#171C30] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E2E8F8] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner"
                   />
-                  <p className="text-[11px] font-mono text-[#848DB3] dark:text-[#6E78A3] mt-1.5">
+                  <p className="text-[11px] font-mono text-[#848DB3] dark:text-slate-400 mt-1.5">
                     Enter individual page numbers or ranges separated by commas (valid 1 to {splitTotalPages}).
                   </p>
                 </div>
 
                 <div>
-                  <span className="text-[11px] font-mono text-[#848DB3] dark:text-[#6E78A3] block mb-2 font-semibold">
+                  <span className="text-[11px] font-mono text-[#848DB3] dark:text-slate-400 block mb-2 font-semibold">
                     QUICK PRESETS
                   </span>
                   <div className="flex gap-2 flex-wrap">
@@ -517,8 +517,8 @@ export default function PdfTools() {
                         }}
                         className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all border cursor-pointer ${
                           pageRange === r.val
-                            ? 'bg-[#5268FF]/15 border-[#5268FF] text-[#5268FF] font-bold'
-                            : 'bg-white dark:bg-[#1B2244] border-[#E2E8F8] dark:border-[#2B3566] text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-[#F0F4FF] dark:hover:bg-[#232C56]'
+                            ? 'pb-prism-btn text-white border-transparent font-bold'
+                            : 'bg-white dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white dark:hover:bg-[#1F2640]'
                         }`}
                       >
                         {r.label}
@@ -531,7 +531,7 @@ export default function PdfTools() {
 
             <div className="pt-4 mt-6 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
                 <span>{preserveVectors ? 'Lossless Vector Carving' : 'Flattened Raster Carving'}</span>
               </span>
               <span>Max Bounds: Page 1 - {splitTotalPages}</span>
@@ -545,7 +545,7 @@ export default function PdfTools() {
   // ─── 5-Column Right Inspector Console ───
   const inspectorContent = (
     <div className="space-y-4">
-      <div className="p-1 rounded-xl bg-[#EEF2FF] dark:bg-[#151A36] border border-[#E2E8F8] dark:border-[#252D58] grid grid-cols-2 gap-1 shadow-inner">
+      <div className="p-1 rounded-xl bg-[#EEF2FF] dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] grid grid-cols-2 gap-1 shadow-inner">
         <button
           type="button"
           onClick={() => {
@@ -554,8 +554,8 @@ export default function PdfTools() {
           }}
           className={`min-h-[40px] py-2 px-3 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'merge'
-              ? 'bg-white dark:bg-[#232C56] text-[#2D325A] dark:text-[#F0F4FF] shadow-sm font-bold border border-[#E2E8F8] dark:border-[#2B3566]'
-              : 'text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-[#F0F4FF]'
+              ? 'bg-white dark:bg-[#171C30] text-[#2D325A] dark:text-white shadow-[0_2px_10px_rgba(86,104,255,0.2)] font-bold border border-[#E2E8F8] dark:border-white/15'
+              : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
@@ -569,8 +569,8 @@ export default function PdfTools() {
           }}
           className={`min-h-[40px] py-2 px-3 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'split'
-              ? 'bg-white dark:bg-[#232C56] text-[#2D325A] dark:text-[#F0F4FF] shadow-sm font-bold border border-[#E2E8F8] dark:border-[#2B3566]'
-              : 'text-[#5A628A] dark:text-[#9BA6D1] hover:text-[#2D325A] dark:hover:text-[#F0F4FF]'
+              ? 'bg-white dark:bg-[#171C30] text-[#2D325A] dark:text-white shadow-[0_2px_10px_rgba(86,104,255,0.2)] font-bold border border-[#E2E8F8] dark:border-white/15'
+              : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
           }`}
         >
           <Scissors className="w-3.5 h-3.5" />
@@ -578,39 +578,39 @@ export default function PdfTools() {
         </button>
       </div>
 
-      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#151A36] border border-[#E2E8F8] dark:border-[#252D58] space-y-3 shadow-sm">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] block font-bold">
+      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] space-y-3 shadow-sm">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 block font-bold">
           SUMMARY
         </span>
 
         {activeTab === 'merge' ? (
           <div className="space-y-2 text-xs font-mono">
-            <div className="flex justify-between items-center text-[#5A628A] dark:text-[#9BA6D1]">
+            <div className="flex justify-between items-center text-[#5A628A] dark:text-slate-400">
               <span>Files Selected</span>
-              <span className="font-semibold text-[#2D325A] dark:text-[#F0F4FF]">{mergeFiles.length} files</span>
+              <span className="font-semibold text-[#2D325A] dark:text-[#F8FAFC]">{mergeFiles.length} files</span>
             </div>
-            <div className="flex justify-between items-center text-[#5A628A] dark:text-[#9BA6D1]">
+            <div className="flex justify-between items-center text-[#5A628A] dark:text-slate-400">
               <span>Total Size</span>
-              <span className="font-semibold text-[#2D325A] dark:text-[#F0F4FF]">{formatBytes(totalMergeBytes)}</span>
+              <span className="font-semibold text-[#2D325A] dark:text-[#F8FAFC]">{formatBytes(totalMergeBytes)}</span>
             </div>
           </div>
         ) : (
           <div className="space-y-2 text-xs font-mono">
-            <div className="flex justify-between items-center text-[#5A628A] dark:text-[#9BA6D1]">
+            <div className="flex justify-between items-center text-[#5A628A] dark:text-slate-400">
               <span>Active Document</span>
-              <span className="font-semibold text-[#2D325A] dark:text-[#F0F4FF] truncate max-w-[140px]">
+              <span className="font-semibold text-[#2D325A] dark:text-[#F8FAFC] truncate max-w-[140px]">
                 {splitFile ? splitFile.name : 'None selected'}
               </span>
             </div>
-            <div className="flex justify-between items-center text-[#5A628A] dark:text-[#9BA6D1]">
+            <div className="flex justify-between items-center text-[#5A628A] dark:text-slate-400">
               <span>Total Pages</span>
-              <span className="font-semibold text-[#2D325A] dark:text-[#F0F4FF]">
+              <span className="font-semibold text-[#2D325A] dark:text-[#F8FAFC]">
                 {splitFile ? `${splitTotalPages} pages` : '—'}
               </span>
             </div>
-            <div className="flex justify-between items-center text-[#5A628A] dark:text-[#9BA6D1]">
+            <div className="flex justify-between items-center text-[#5A628A] dark:text-slate-400">
               <span>Pages to Keep</span>
-              <span className="font-semibold text-[#5268FF]">
+              <span className="font-semibold text-[#5668FF] dark:text-[#00E5FF]">
                 {pageRange || '—'}
               </span>
             </div>
@@ -618,25 +618,25 @@ export default function PdfTools() {
         )}
       </div>
 
-      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#151A36] border border-[#E2E8F8] dark:border-[#252D58] space-y-3 shadow-sm">
+      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] space-y-3 shadow-sm">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F0F4FF] font-bold block">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] font-bold block">
             DOCUMENT OPTIONS
           </span>
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#5A628A] dark:text-[#9BA6D1]" />
+          <SlidersHorizontal className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-400" />
         </div>
 
         <div className="space-y-2 text-xs font-mono">
           <button
             type="button"
             onClick={() => { setStripMetadata(!stripMetadata); haptic(8); }}
-            className="w-full min-h-[52px] flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] hover:bg-slate-50 dark:hover:bg-[#232C56] transition-colors cursor-pointer"
+            className="w-full min-h-[52px] flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#1F2640] transition-colors cursor-pointer"
           >
             <div className="text-left">
-              <div className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">Remove Hidden Data</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">Clears document info &amp; XMP metadata</div>
+              <div className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">Remove Hidden Data</div>
+              <div className="text-[10px] text-[#848DB3] dark:text-slate-400">Clears document info &amp; XMP metadata</div>
             </div>
-            <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${stripMetadata ? 'bg-[#5268FF] justify-end' : 'bg-slate-300 dark:bg-zinc-700 justify-start'}`}>
+            <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${stripMetadata ? 'pb-prism-bar justify-end' : 'bg-slate-300 dark:bg-white/15 justify-start'}`}>
               <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
             </span>
           </button>
@@ -644,13 +644,13 @@ export default function PdfTools() {
           <button
             type="button"
             onClick={() => { setLinearize(!linearize); haptic(8); }}
-            className="w-full min-h-[52px] flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] hover:bg-slate-50 dark:hover:bg-[#232C56] transition-colors cursor-pointer"
+            className="w-full min-h-[52px] flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#1F2640] transition-colors cursor-pointer"
           >
             <div className="text-left">
-              <div className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">Compact Object Streams</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">Compact Object Streams / Fast Web Structure</div>
+              <div className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">Compact Object Streams</div>
+              <div className="text-[10px] text-[#848DB3] dark:text-slate-400">Compact Object Streams / Fast Web Structure</div>
             </div>
-            <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${linearize ? 'bg-[#5268FF] justify-end' : 'bg-slate-300 dark:bg-zinc-700 justify-start'}`}>
+            <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${linearize ? 'pb-prism-bar justify-end' : 'bg-slate-300 dark:bg-white/15 justify-start'}`}>
               <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
             </span>
           </button>
@@ -658,15 +658,15 @@ export default function PdfTools() {
           <button
             type="button"
             onClick={() => { setPreserveVectors(!preserveVectors); haptic(8); }}
-            className="w-full min-h-[52px] flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] hover:bg-slate-50 dark:hover:bg-[#232C56] transition-colors cursor-pointer"
+            className="w-full min-h-[52px] flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#1F2640] transition-colors cursor-pointer"
           >
             <div className="text-left">
-              <div className="font-bold text-[#2D325A] dark:text-[#F0F4FF]">Keep Sharp Text &amp; Fonts</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">
+              <div className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">Keep Sharp Text &amp; Fonts</div>
+              <div className="text-[10px] text-[#848DB3] dark:text-slate-400">
                 {preserveVectors ? 'Vector copy preserves crisp fonts' : 'Flattens & rasterizes pages to JPEG'}
               </div>
             </div>
-            <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${preserveVectors ? 'bg-[#5268FF] justify-end' : 'bg-slate-300 dark:bg-zinc-700 justify-start'}`}>
+            <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${preserveVectors ? 'pb-prism-bar justify-end' : 'bg-slate-300 dark:bg-white/15 justify-start'}`}>
               <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
             </span>
           </button>
@@ -680,7 +680,7 @@ export default function PdfTools() {
               <a
                 href={mergedPdfUrl}
                 download="perfectbyte_assembled.pdf"
-                className="w-full h-12 md:h-11 rounded-xl font-bold text-sm text-center flex items-center justify-center transition-all bg-[#5268FF] hover:bg-[#4256E8] text-white shadow-[0_6px_20px_rgba(82,104,255,0.28)]"
+                className="w-full h-12 md:h-11 rounded-xl font-bold text-sm text-center flex items-center justify-center transition-all pb-prism-btn"
               >
                 Download Combined PDF
               </a>
@@ -690,7 +690,7 @@ export default function PdfTools() {
                   setMergeFiles([]);
                   updateMergedUrl('');
                 }}
-                className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:hover:text-white transition-colors text-center cursor-pointer"
+                className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/[0.08] text-center cursor-pointer"
               >
                 ← Combine More Files
               </button>
@@ -700,7 +700,7 @@ export default function PdfTools() {
               type="button"
               onClick={() => void mergePdfs()}
               disabled={isMerging || mergeFiles.length < 2}
-              className="w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all bg-[#5268FF] hover:bg-[#4256E8] text-white shadow-[0_6px_20px_rgba(82,104,255,0.3)] active:scale-[0.98] disabled:bg-[#E8EEFF] disabled:text-[#5268FF]/70 disabled:border disabled:border-[#C7D4FF] disabled:shadow-none dark:disabled:bg-[#1E264D] dark:disabled:text-[#7C8EE8] dark:disabled:border-[#2E3B75] disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all pb-prism-btn active:scale-[0.98] disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
               {isMerging ? (
                 <>
@@ -717,7 +717,7 @@ export default function PdfTools() {
             <a
               href={splitPdfUrl}
               download={`extracted_${splitFile?.name || 'document'}`}
-              className="w-full py-4 rounded-xl font-bold text-sm text-center block transition-all bg-[#5268FF] hover:bg-[#4256E8] text-white shadow-[0_6px_20px_rgba(82,104,255,0.28)]"
+              className="w-full py-4 rounded-xl font-bold text-sm text-center block transition-all pb-prism-btn"
             >
               Download Extracted PDF
             </a>
@@ -728,7 +728,7 @@ export default function PdfTools() {
                 updateSplitUrl('');
                 setPageRange('');
               }}
-              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:hover:text-white transition-colors text-center cursor-pointer"
+              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/[0.08] text-center cursor-pointer"
             >
               ← Split Another PDF
             </button>
@@ -738,7 +738,7 @@ export default function PdfTools() {
             type="button"
             onClick={() => void splitPdf()}
             disabled={isSplitting || !splitFile || !pageRange}
-            className="w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all bg-[#5268FF] hover:bg-[#4256E8] text-white shadow-[0_6px_20px_rgba(82,104,255,0.3)] active:scale-[0.98] disabled:bg-[#E8EEFF] disabled:text-[#5268FF]/70 disabled:border disabled:border-[#C7D4FF] disabled:shadow-none dark:disabled:bg-[#1E264D] dark:disabled:text-[#7C8EE8] dark:disabled:border-[#2E3B75] disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all pb-prism-btn active:scale-[0.98] disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             {isSplitting ? (
               <>

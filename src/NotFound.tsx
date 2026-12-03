@@ -14,7 +14,7 @@ export default function NotFound() {
         className="flex-1 flex flex-col items-center justify-center pb-panel p-8 md:p-14 rounded-3xl max-w-xl w-[calc(100%-2rem)] mx-auto text-center relative z-10 mt-6 mb-16 border border-[var(--pb-border)]"
         style={{ boxShadow: 'inset 0 1px 0 0 var(--pb-specular)' }}
       >
-        <span className="text-7xl md:text-8xl font-black font-mono text-[#5668FF] leading-none mb-3">
+        <span className="text-7xl md:text-8xl font-black font-mono chromatic-accent leading-none mb-3">
           404
         </span>
         <h1 className="text-xl md:text-2xl font-black text-zinc-900 dark:text-white mb-2">
@@ -26,7 +26,7 @@ export default function NotFound() {
 
         <Link
           to="/"
-          className="px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider bg-[#5668FF] hover:bg-[#4858E0] text-white shadow-[0_4px_16px_rgba(86,104,255,0.4)] transition-all"
+          className="px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider pb-prism-btn transition-all"
         >
           Return to Tools
         </Link>

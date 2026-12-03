@@ -113,9 +113,12 @@ export default function TargetScrubber({
   const isAtDetent = DETENTS.some((d) => d.kb === value);
 
   return (
-    <div className="space-y-3 md:space-y-4 rounded-2xl p-3.5 sm:p-5 border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-xl shadow-[0_10px_35px_-10px_rgba(45,50,90,0.06)]">
+    <div className="space-y-3 md:space-y-4 rounded-2xl p-3.5 sm:p-5 border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl shadow-[0_10px_35px_-10px_rgba(45,50,90,0.06)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
       {/* ─── Digital Byte Readout Hardware Card ─── */}
-      <div className="relative overflow-hidden rounded-2xl p-3.5 md:p-6 bg-gradient-to-br from-[#343A68] via-[#2D325A] to-[#222647] text-white shadow-[0_14px_32px_-8px_rgba(45,50,90,0.28)] border border-[#5268FF]/30">
+      <div className="relative overflow-hidden rounded-2xl p-3.5 md:p-6 bg-gradient-to-br from-[#343A68] via-[#2D325A] to-[#202442] dark:from-[#171C30] dark:via-[#111524] dark:to-[#0B0E1A] text-white shadow-[0_14px_32px_-8px_rgba(45,50,90,0.28)] dark:shadow-[0_16px_36px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.08)] border border-[#5668FF]/35 dark:border-white/[0.1]">
+        {/* Subtle Cyan + Magenta Chromatic Corner Sparks */}
+        <div className="absolute -top-12 -left-12 w-36 h-36 rounded-full bg-[#00E5FF]/15 blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-12 -right-12 w-36 h-36 rounded-full bg-[#FF2E93]/15 blur-2xl pointer-events-none" />
         {/* Subtle grid mesh background */}
         <div className="absolute inset-0 pb-dot-matrix opacity-20 pointer-events-none" />
 
@@ -126,7 +129,7 @@ export default function TargetScrubber({
 
           {isAtDetent && (
             <span className="text-[10px] sm:text-[11px] font-mono text-[#C7D2FE] font-bold flex items-center gap-1 shrink-0">
-              <Zap className="w-3 h-3 text-[#5268FF]" />
+              <Zap className="w-3 h-3 text-[#00E5FF]" />
               <span>Guaranteed Under Limit</span>
             </span>
           )}
@@ -135,7 +138,7 @@ export default function TargetScrubber({
         {/* Center Readout */}
         <div className="relative z-10 flex flex-col items-center justify-center py-1">
           {isEditing ? (
-            <div className="flex items-baseline gap-2 px-4 py-1.5 rounded-xl bg-white/10 border border-[#5268FF] shadow-[0_0_20px_rgba(82,104,255,0.3)]">
+            <div className="flex items-baseline gap-2 px-4 py-1.5 rounded-xl bg-white/10 border border-[#5668FF] shadow-[0_0_20px_rgba(86,104,255,0.3)]">
               <input
                 ref={inputRef}
                 type="number"
@@ -188,17 +191,17 @@ export default function TargetScrubber({
       {/* ─── Unified Tactile Ruler Scrubber Track ─── */}
       <div className="space-y-1.5 pt-0.5">
         <div className="relative py-2 flex items-center">
-          {/* Single unified custom slider track */}
-          <div className="relative h-2 w-full rounded-full bg-[#E2E8F8] dark:bg-[#1B2244] overflow-hidden">
+          {/* Single unified custom slider track with Logo Prism fill */}
+          <div className="relative h-2 w-full rounded-full bg-[#E2E8F8] dark:bg-[#171C30] overflow-hidden">
             <div
-              className="absolute left-0 top-0 h-full rounded-full bg-[#5268FF]"
+              className="absolute left-0 top-0 h-full rounded-full pb-prism-bar"
               style={{ width: `${sliderPercent}%` }}
             />
           </div>
 
           {/* Active Thumb centered vertically on track */}
           <div
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 md:w-5 md:h-5 rounded-full bg-white dark:bg-[#1B2244] border-2 border-[#5268FF] shadow-[0_2px_8px_rgba(82,104,255,0.45)] z-10 transition-transform active:scale-110"
+            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 md:w-5 md:h-5 rounded-full bg-white dark:bg-[#171C30] border-2 border-[#5668FF] shadow-[0_2px_10px_rgba(86,104,255,0.5),-2px_0_8px_rgba(0,229,255,0.35),2px_0_8px_rgba(255,46,147,0.3)] z-10 transition-transform active:scale-110"
             style={{ left: `calc(10px + (${sliderPercent} / 100) * (100% - 20px))` }}
           />
 
@@ -216,9 +219,9 @@ export default function TargetScrubber({
           />
         </div>
 
-        {/* SVG Ruler Tick Marks & Graduations with px-2 horizontal padding */}
-        <div className="relative w-full h-8 px-2 select-none">
-          <svg className="w-full h-full select-none" viewBox="0 0 1000 32" preserveAspectRatio="none">
+        {/* SVG Ruler Tick Marks & Crisp Unstretched Graduations */}
+        <div className="relative w-full px-2.5 select-none">
+          <svg className="w-full h-3.5 select-none" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true">
             {Array.from({ length: 41 }, (_, i) => {
               const x = (i / 40) * 1000;
               return (
@@ -227,10 +230,10 @@ export default function TargetScrubber({
                   x1={x}
                   y1={0}
                   x2={x}
-                  y2={i % 4 === 0 ? 8 : 4}
+                  y2={i % 4 === 0 ? 7 : 3.5}
                   stroke="currentColor"
                   strokeWidth="1"
-                  className="text-[#C7D4FF]"
+                  className="text-[#C7D4FF] dark:text-white/15"
                 />
               );
             })}
@@ -242,37 +245,50 @@ export default function TargetScrubber({
               const isMajor = ['50K', '200K', '1M', '10M'].includes(d.label);
 
               return (
-                <g
+                <line
+                  key={`tick-${d.label}`}
+                  x1={x}
+                  y1={0}
+                  x2={x}
+                  y2={isSelected ? 14 : 9}
+                  stroke={isSelected ? '#5668FF' : '#94A3B8'}
+                  strokeWidth={isSelected ? '3' : '1.5'}
+                  className={isMajor ? '' : 'hidden md:block'}
+                />
+              );
+            })}
+          </svg>
+
+          <div className="relative w-full h-4 mt-0.5">
+            {DETENTS.map((d) => {
+              const pct = kbToPercent(d.kb, min, max);
+              const isSelected = d.kb === value;
+              const isMajor = ['50K', '200K', '1M', '10M'].includes(d.label);
+              const alignClass =
+                d.kb >= max ? '-translate-x-full' : d.kb <= min ? 'translate-x-0' : '-translate-x-1/2';
+
+              return (
+                <button
                   key={d.label}
+                  type="button"
                   onClick={() => {
                     onChange(d.kb);
                     haptic(10);
                   }}
-                  className={`cursor-pointer ${isMajor ? '' : 'hidden md:block'}`}
+                  style={{ left: `${pct}%` }}
+                  className={`absolute top-0 ${alignClass} text-[10px] leading-none font-mono cursor-pointer transition-colors ${
+                    isMajor ? 'block' : 'hidden md:block'
+                  } ${
+                    isSelected
+                      ? 'font-bold text-[#5668FF] dark:text-[#00E5FF]'
+                      : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
+                  }`}
                 >
-                  <line
-                    x1={x}
-                    y1={0}
-                    x2={x}
-                    y2={isSelected ? 16 : 10}
-                    stroke={isSelected ? '#5268FF' : '#A0AEC0'}
-                    strokeWidth={isSelected ? '2.5' : '1.5'}
-                  />
-                  <text
-                    x={x}
-                    y={28}
-                    textAnchor="middle"
-                    fontSize="9.5"
-                    fontWeight={isSelected ? 'bold' : 'normal'}
-                    fill={isSelected ? '#5268FF' : '#5A628A'}
-                    fontFamily="ui-monospace, monospace"
-                  >
-                    {d.label}
-                  </text>
-                </g>
+                  {d.label}
+                </button>
               );
             })}
-          </svg>
+          </div>
         </div>
       </div>
 
@@ -297,24 +313,24 @@ export default function TargetScrubber({
                 }}
                 className={`p-2.5 rounded-xl text-left transition-all border flex items-center gap-2.5 cursor-pointer ${
                   isCurrent
-                    ? 'bg-[#EEF2FF] dark:bg-[#232C56] border-[#5268FF] shadow-sm'
-                    : 'bg-white dark:bg-[#1B2244] border-[#E2E8F8] dark:border-[#2B3566] hover:border-[#5268FF]/50 dark:hover:bg-[#232C56] hover:bg-[#F6F8FC]'
+                    ? 'bg-gradient-to-r from-[#EEF2FF] via-[#EEF2FF] to-[#FCE7F3]/50 dark:bg-none dark:bg-[#171C30] border-[#5668FF] shadow-[0_4px_14px_-4px_rgba(86,104,255,0.28)] dark:shadow-[0_0_16px_-4px_rgba(86,104,255,0.35)]'
+                    : 'bg-white dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] hover:border-[#5668FF]/50 dark:hover:bg-[#1F2640] hover:bg-[#F6F8FC]'
                 }`}
               >
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                     isCurrent
-                      ? 'bg-[#5268FF] text-white shadow-sm'
-                      : 'bg-[#EEF2FF] dark:bg-[#151A36] text-[#5268FF]'
+                      ? 'pb-prism-btn text-white shadow-sm'
+                      : 'bg-[#EEF2FF] dark:bg-[#111524] text-[#5668FF] dark:text-[#7D8BFF] border border-transparent dark:border-white/[0.06]'
                   }`}
                 >
                   <IconComp className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-[#2D325A] dark:text-[#F0F4FF] truncate">
+                  <div className="text-xs font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
                     {p.label}
                   </div>
-                  <div className="text-[10px] font-mono text-[#5A628A] dark:text-[#9BA6D1] font-medium">
+                  <div className="text-[10px] font-mono text-[#5A628A] dark:text-slate-400 font-medium">
                     {p.sub}
                   </div>
                 </div>

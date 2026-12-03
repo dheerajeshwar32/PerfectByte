@@ -7,13 +7,13 @@ export default function Footer() {
   return (
     <footer className="w-full mt-auto z-40 relative">
       {/* Gradient fade from page → footer */}
-      <div className="h-24 md:h-32 bg-gradient-to-b from-transparent to-slate-50/80 dark:to-[#0B0E1B] pointer-events-none"></div>
+      <div className="h-24 md:h-32 bg-gradient-to-b from-transparent to-slate-50/80 dark:to-[#070912] pointer-events-none"></div>
 
       {/* Main footer body */}
-      <div className="bg-slate-50/80 dark:bg-[#0B0E1B] border-t border-slate-200/80 dark:border-white/[0.06] relative overflow-hidden transition-colors duration-300">
-        {/* Subtle ambient glow */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-[#5668FF]/5 blur-[120px] pointer-events-none"></div>
-        <div className="absolute bottom-0 right-1/4 w-64 h-64 rounded-full bg-purple-500/5 blur-[100px] pointer-events-none"></div>
+      <div className="bg-slate-50/80 dark:bg-[#070912] border-t border-slate-200/80 dark:border-white/[0.06] relative overflow-hidden transition-colors duration-300">
+        {/* Subtle ambient prism glow */}
+        <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-[#00E5FF]/[0.05] dark:bg-[#00E5FF]/[0.06] blur-[120px] pointer-events-none"></div>
+        <div className="absolute bottom-0 right-1/4 w-64 h-64 rounded-full bg-[#FF2E93]/[0.05] dark:bg-[#FF2E93]/[0.06] blur-[100px] pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-16 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8">

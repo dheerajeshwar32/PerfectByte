@@ -655,8 +655,8 @@ export default function Assistant() {
       onDrop={handleDrop}
       className={`flex flex-col min-h-[480px] md:h-[600px] w-full rounded-2xl border transition-all overflow-hidden relative shadow-sm ${
         isDragging
-          ? 'border-purple-500 ring-2 ring-purple-500/30 bg-purple-500/5'
-          : 'border-[#E2E8F8] dark:border-[#262E5A] bg-white/60 dark:bg-[#151A36]/90 backdrop-blur-md'
+          ? 'border-[#FF2E93] ring-2 ring-[#A855F7]/30 bg-purple-500/5'
+          : 'border-[#E2E8F8] dark:border-white/[0.08] bg-white/80 dark:bg-[#111524]/95 backdrop-blur-md'
       }`}
     >
       <input
@@ -670,14 +670,14 @@ export default function Assistant() {
       />
 
       {/* ─── Integrated Context Bar at Top of Console ─── */}
-      <div className="px-4 py-3 border-b border-[#E2E8F8] dark:border-[#252D58] bg-[#EEF2FF]/60 dark:bg-[#11152B]/90 flex items-center justify-between gap-3 text-xs font-mono">
+      <div className="px-4 py-3 border-b border-[#E2E8F8] dark:border-white/[0.08] bg-[#EEF2FF]/60 dark:bg-[#0B0E1A]/90 flex items-center justify-between gap-3 text-xs font-mono">
         {files.length > 0 ? (
           <div className="flex items-center gap-2 truncate">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span className="font-bold text-[#2D325A] dark:text-[#F0F4FF] truncate">
+            <span className="w-2 h-2 rounded-full bg-[#00E5FF] shrink-0" />
+            <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
               {files.length === 1 ? files[0].name : `${files.length} files mounted (${files[0].name}...)`}
             </span>
-            <span className="text-[11px] text-[#5A628A] dark:text-[#9BA6D1]">
+            <span className="text-[11px] text-[#5A628A] dark:text-slate-400">
               ({formatBytes(files.reduce((acc, f) => acc + f.size, 0))})
             </span>
             <button
@@ -694,14 +694,14 @@ export default function Assistant() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 text-[#5268FF] hover:text-[#4256E8] font-semibold cursor-pointer"
+            className="flex items-center gap-2 text-[#5668FF] dark:text-[#00E5FF] hover:opacity-80 font-semibold cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Attach file(s) for AI editing</span>
           </button>
         )}
 
-        <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-[#5268FF] bg-[#EEF2FF] dark:bg-[#1E264D] px-2.5 py-0.5 rounded-full">
+        <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-[#7C3AED] dark:text-[#E879F9] bg-gradient-to-r from-[#EEF2FF] via-[#F3E8FF] to-[#FCE7F3] dark:bg-none dark:bg-[#171C30] border border-[#D8B4FE]/60 dark:border-[#A855F7]/30 px-2.5 py-0.5 rounded-full">
           <ShieldCheck className="w-3.5 h-3.5" />
           <span>Private AI Assistant</span>
         </div>
@@ -712,13 +712,13 @@ export default function Assistant() {
         {messages.length === 0 ? (
           <div className="flex flex-col pt-5 pb-4 px-4 md:p-8 gap-4">
             <div className="text-center mb-2">
-              <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] dark:bg-[#1B2244] text-[#5268FF] border border-[#C7D4FF] dark:border-[#2B3566] flex items-center justify-center mx-auto mb-3 shadow-sm">
-                <Sparkles className="w-6 h-6 text-[#5268FF]" />
+              <div className="relative w-12 h-12 rounded-2xl bg-[#EEF2FF] dark:bg-[#171C30] text-[#7C3AED] dark:text-[#E879F9] border border-[#D8B4FE]/60 dark:border-white/[0.1] flex items-center justify-center mx-auto mb-3 shadow-[0_8px_22px_rgba(139,92,246,0.22),-3px_0_12px_rgba(0,229,255,0.16),3px_0_12px_rgba(255,46,147,0.16)]">
+                <Sparkles className="w-6 h-6" />
               </div>
-              <h4 className="text-lg md:text-xl font-bold text-[#2D325A] dark:text-[#F0F4FF] text-center mb-1">
+              <h4 className="text-lg md:text-xl font-bold text-[#2D325A] dark:text-[#F8FAFC] text-center mb-1">
                 Tell PerfectByte what you need
               </h4>
-              <p className="text-xs md:text-sm text-[#5A628A] dark:text-[#9BA6D1] text-center max-w-sm mx-auto">
+              <p className="text-xs md:text-sm text-[#5A628A] dark:text-slate-400 text-center max-w-sm mx-auto">
                 Pick a quick action below or type what you want in plain English.
               </p>
             </div>
@@ -731,21 +731,21 @@ export default function Assistant() {
                     key={intent.title}
                     type="button"
                     onClick={() => void executeCommand(intent.prompt)}
-                    className="p-3.5 rounded-xl border border-[#E2E8F8] dark:border-[#2B3566] bg-white/80 dark:bg-[#1B2244] hover:border-[#5268FF]/50 hover:bg-[#EEF2FF]/40 dark:hover:bg-[#232C56] transition-all text-left flex flex-col justify-between group shadow-sm cursor-pointer"
+                    className="p-3.5 rounded-xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/85 dark:bg-[#171C30] hover:border-[#8B5CF6]/60 hover:bg-[#F3E8FF]/40 dark:hover:bg-[#1F2640] transition-all text-left flex flex-col justify-between group shadow-sm cursor-pointer"
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] dark:bg-[#151A36] text-[#5268FF] flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] dark:bg-[#111524] text-[#5668FF] dark:text-[#00E5FF] flex items-center justify-center border border-transparent dark:border-white/[0.06]">
                         <IconComp className="w-4 h-4" />
                       </div>
-                      <span className="text-[#5268FF] text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                      <span className="pb-prism-text text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
                         <span>Run</span>
-                        <ArrowRight className="w-3 h-3" />
+                        <ArrowRight className="w-3 h-3 text-[#FF2E93]" />
                       </span>
                     </div>
-                    <div className="font-bold text-xs text-[#2D325A] dark:text-[#F0F4FF] mb-1">
+                    <div className="font-bold text-xs text-[#2D325A] dark:text-[#F8FAFC] mb-1">
                       {intent.title}
                     </div>
-                    <div className="text-[11px] text-[#848DB3] dark:text-[#6E78A3] leading-tight">
+                    <div className="text-[11px] text-[#848DB3] dark:text-slate-400 leading-tight">
                       {intent.desc}
                     </div>
                   </button>
@@ -758,16 +758,16 @@ export default function Assistant() {
             {messages.map((msg, i) =>
               msg.role === 'user' ? (
                 <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
-                  <div className="max-w-[80%] bg-[#5268FF] text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-xs sm:text-sm font-medium leading-relaxed shadow-sm">
+                  <div className="max-w-[80%] pb-prism-btn rounded-2xl rounded-tr-sm px-4 py-2.5 text-xs sm:text-sm font-medium leading-relaxed">
                     {msg.text}
                   </div>
                 </motion.div>
               ) : (
                 <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 items-start max-w-[85%]">
-                  <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D4FF] text-[#5268FF] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                  <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-[#171C30] border border-[#D8B4FE]/60 dark:border-[#A855F7]/30 text-[#7C3AED] dark:text-[#E879F9] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
-                  <div className="text-xs sm:text-sm font-medium leading-relaxed text-[#2D325A] dark:text-slate-300 pt-0.5">
+                  <div className="text-xs sm:text-sm font-medium leading-relaxed text-[#2D325A] dark:text-slate-200 pt-0.5">
                     {msg.text}
                   </div>
                 </motion.div>
@@ -776,44 +776,44 @@ export default function Assistant() {
 
             {isBusy && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3 items-center">
-                <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#5268FF] flex items-center justify-center text-xs">
+                <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-[#171C30] text-[#7C3AED] dark:text-[#E879F9] flex items-center justify-center text-xs">
                   <Sparkles className="w-3.5 h-3.5 animate-spin" />
                 </div>
                 <div className="flex gap-1">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#5268FF] animate-bounce" />
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#5268FF] animate-bounce [animation-delay:150ms]" />
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#5268FF] animate-bounce [animation-delay:300ms]" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-bounce" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#5668FF] animate-bounce [animation-delay:150ms]" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#FF2E93] animate-bounce [animation-delay:300ms]" />
                 </div>
               </motion.div>
             )}
 
             {downloadUrl && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-10 my-2">
-                <div className="p-4 rounded-xl border border-[#E2E8F8] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] space-y-3 max-w-sm shadow-md">
+                <div className="p-4 rounded-xl border border-[#E2E8F8] dark:border-white/10 bg-white/85 dark:bg-[#171C30] space-y-3 max-w-sm shadow-md">
                   {hasSizes && (
                     <div className="flex items-baseline justify-between">
                       <div>
-                        <span className="text-[10px] font-mono text-[#848DB3] font-bold">REDUCTION</span>
-                        <span className="text-3xl font-black font-mono tabular-nums text-[#5268FF] block">
+                        <span className="text-[10px] font-mono text-[#848DB3] dark:text-slate-400 font-bold">REDUCTION</span>
+                        <span className="text-3xl font-black font-mono tabular-nums chromatic-accent block">
                           -{reductionPercent}%
                         </span>
                       </div>
                       <div className="text-right font-mono text-xs">
-                        <span className="text-[#848DB3] line-through block">{formatBytes(downloadUrl.originalSize!)}</span>
-                        <span className="font-bold text-emerald-500">{formatBytes(downloadUrl.compressedSize!)}</span>
+                        <span className="text-[#848DB3] dark:text-slate-400 line-through block">{formatBytes(downloadUrl.originalSize!)}</span>
+                        <span className="font-bold text-[#5668FF] dark:text-[#00E5FF]">{formatBytes(downloadUrl.compressedSize!)}</span>
                       </div>
                     </div>
                   )}
 
                   {lastTargetKB !== null && (
                     <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-[#E2E8F8] dark:border-white/10">
-                      <span className="text-[#848DB3]">Stepper:</span>
+                      <span className="text-[#848DB3] dark:text-slate-400">Stepper:</span>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => void handleNudgeTarget(Math.max(10, lastTargetKB - 25))}
                           disabled={isBusy}
-                          className="px-2 py-0.5 rounded bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-white/10 text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#1F2640] text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
                         >
                           -25K
                         </button>
@@ -821,7 +821,7 @@ export default function Assistant() {
                           type="button"
                           onClick={() => void handleNudgeTarget(Math.min(10000, lastTargetKB + 25))}
                           disabled={isBusy}
-                          className="px-2 py-0.5 rounded bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-white/10 text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#1F2640] text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
                         >
                           +25K
                         </button>
@@ -832,7 +832,7 @@ export default function Assistant() {
                   <a
                     href={downloadUrl.url}
                     download={downloadUrl.name}
-                    className="w-full py-2.5 bg-[#5268FF] hover:bg-[#4256E8] text-white font-mono font-bold text-xs rounded-lg text-center block shadow-sm transition-all"
+                    className="w-full py-2.5 pb-prism-btn font-mono font-bold text-xs rounded-lg text-center block transition-all"
                   >
                     Download {downloadUrl.name}
                   </a>
@@ -846,7 +846,7 @@ export default function Assistant() {
       </div>
 
       {/* ─── Floating Command Input Dock ─── */}
-      <form onSubmit={handleSubmit} className="p-3 border-t border-[#E2E8F8] dark:border-[#252D58] bg-slate-100/70 dark:bg-[#11152B]/90 w-full">
+      <form onSubmit={handleSubmit} className="p-3 border-t border-[#E2E8F8] dark:border-white/[0.08] bg-slate-100/70 dark:bg-[#0B0E1A]/90 w-full">
         <div className="flex items-center gap-2 w-full">
           <input
             ref={commandInputRef}
@@ -855,12 +855,12 @@ export default function Assistant() {
             onChange={(e) => setInput(e.target.value)}
             disabled={isBusy}
             placeholder='Type a command (e.g. "compress to 100KB")...'
-            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-mono rounded-xl border border-[#DCE6FA] dark:border-[#2B3566] bg-white dark:bg-[#1B2244] text-[#2D325A] dark:text-[#F0F4FF] focus:border-[#5268FF] focus:ring-2 focus:ring-[#5268FF]/20 outline-none transition-all shadow-inner"
+            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-mono rounded-xl border border-[#DCE6FA] dark:border-white/[0.1] bg-white dark:bg-[#171C30] text-[#2D325A] dark:text-[#F8FAFC] focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 outline-none transition-all shadow-inner"
           />
           <button
             type="submit"
             disabled={isBusy || !input.trim()}
-            className="h-11 px-4 shrink-0 rounded-xl bg-[#5268FF] hover:bg-[#4256E8] text-white font-semibold text-sm transition-all shadow-[0_6px_20px_rgba(82,104,255,0.3)] disabled:bg-[#E8EEFF] disabled:text-[#5268FF]/70 disabled:border disabled:border-[#C7D4FF] disabled:shadow-none dark:disabled:bg-[#1E264D] dark:disabled:text-[#7C8EE8] dark:disabled:border-[#2E3B75] disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
+            className="h-11 px-4 shrink-0 rounded-xl pb-prism-btn font-semibold text-sm transition-all disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
           >
             Run ↵
           </button>
@@ -872,14 +872,14 @@ export default function Assistant() {
   // ─── Right Precision Inspector ───
   const inspectorContent = (
     <div className="flex flex-col justify-between h-full space-y-4">
-      <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] backdrop-blur-md shadow-sm space-y-3">
+      <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-md shadow-sm space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] font-bold block">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 font-bold block">
             SELECTED FILE
           </span>
           {files.length > 0 && (
-            <span className="flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-500">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="flex items-center gap-1 text-[10px] font-mono font-semibold text-[#00B4D8] dark:text-[#00E5FF]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
               READY
             </span>
           )}
@@ -887,22 +887,22 @@ export default function Assistant() {
 
         {files.length > 0 ? (
           <div className="space-y-2 text-xs font-mono">
-            <div className="p-3 rounded-xl bg-[#EEF2FF]/60 dark:bg-[#1B2244] border border-[#E2E8F8] dark:border-[#2B3566] space-y-1.5">
+            <div className="p-3 rounded-xl bg-[#EEF2FF]/60 dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08] space-y-1.5">
               <div className="flex justify-between items-center">
-                <span className="text-[#848DB3]">File{files.length > 1 ? 's' : ''}</span>
-                <span className="font-bold text-[#2D325A] dark:text-[#F0F4FF] truncate max-w-[150px]">
+                <span className="text-[#848DB3] dark:text-slate-400">File{files.length > 1 ? 's' : ''}</span>
+                <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate max-w-[150px]">
                   {files.length === 1 ? files[0].name : `${files.length} items`}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#848DB3]">Total Size</span>
-                <span className="font-semibold text-[#5A628A] dark:text-[#9BA6D1]">
+                <span className="text-[#848DB3] dark:text-slate-400">Total Size</span>
+                <span className="font-semibold text-[#5A628A] dark:text-slate-300">
                   {formatBytes(files.reduce((acc, f) => acc + f.size, 0))}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#848DB3]">Primary Format</span>
-                <span className="font-semibold text-[#5A628A] dark:text-[#9BA6D1]">
+                <span className="text-[#848DB3] dark:text-slate-400">Primary Format</span>
+                <span className="font-semibold text-[#5A628A] dark:text-slate-300">
                   {files[0].type || 'Binary Document'}
                 </span>
               </div>
@@ -920,21 +920,21 @@ export default function Assistant() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-full py-8 px-4 rounded-xl border-2 border-dashed border-[#C7D4FF] dark:border-[#334185] hover:border-[#5268FF] text-xs font-mono text-[#5268FF] bg-[#EEF2FF]/40 hover:bg-[#EEF2FF] dark:bg-[#1B2244] dark:hover:bg-[#232C56] transition-colors flex flex-col items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-8 px-4 rounded-xl border-2 border-dashed border-[#C7D4FF] dark:border-white/[0.14] hover:border-[#8B5CF6] text-xs font-mono text-[#7C3AED] dark:text-[#E879F9] bg-[#EEF2FF]/40 hover:bg-[#F3E8FF]/60 dark:bg-[#171C30] dark:hover:bg-[#1F2640] transition-colors flex flex-col items-center justify-center gap-2 cursor-pointer"
           >
-            <Upload className="w-5 h-5 text-[#5268FF]" />
+            <Upload className="w-5 h-5 text-[#7C3AED] dark:text-[#00E5FF]" />
             <span className="font-bold">Drop or click to attach files</span>
-            <span className="text-[10px] text-[#848DB3] dark:text-[#6E78A3]">PDF, PNG, JPEG, WebP, AVIF</span>
+            <span className="text-[10px] text-[#848DB3] dark:text-slate-400">PDF, PNG, JPEG, WebP, AVIF</span>
           </button>
         )}
       </div>
 
-      <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-[#252D58] bg-white/95 dark:bg-[#151A36] shadow-sm space-y-3">
+      <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] shadow-sm space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F0F4FF] font-bold block">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] font-bold block">
             EXAMPLE COMMANDS
           </span>
-          <Terminal className="w-3.5 h-3.5 text-[#5A628A] dark:text-[#9BA6D1]" />
+          <Terminal className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-400" />
         </div>
 
         <div className="space-y-1.5">
@@ -947,10 +947,10 @@ export default function Assistant() {
                 commandInputRef.current?.focus();
                 haptic(8);
               }}
-              className="w-full text-left p-2.5 rounded-xl bg-[#EEF2FF]/50 hover:bg-[#EEF2FF] dark:bg-[#1B2244] dark:hover:bg-[#232C56] dark:hover:border-[#5268FF]/30 text-xs font-mono transition-all flex items-center justify-between border border-[#E2E8F8] dark:border-[#2B3566] group cursor-pointer"
+              className="w-full text-left p-2.5 rounded-xl bg-[#EEF2FF]/50 hover:bg-[#F3E8FF]/60 dark:bg-[#171C30] dark:hover:bg-[#1F2640] dark:hover:border-[#8B5CF6]/40 text-xs font-mono transition-all flex items-center justify-between border border-[#E2E8F8] dark:border-white/[0.08] group cursor-pointer"
             >
               <div>
-                <span className="font-bold text-[#2D325A] dark:text-[#F0F4FF] group-hover:text-[#5268FF] block">
+                <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] group-hover:text-[#7C3AED] dark:group-hover:text-[#E879F9] block">
                   &quot;{item.label}&quot;
                 </span>
                 <span className="text-[10px] text-[#848DB3] dark:text-[#6E78A3] block">{item.desc}</span>

@@ -20,8 +20,8 @@ const NotFound = lazy(() => import('./NotFound'));
 
 function LoadingSpinner() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#F6F8FC] dark:bg-[#0E1229] transition-colors">
-      <div className="w-8 h-8 border-4 border-slate-300 dark:border-slate-700 border-t-[#5268FF] rounded-full animate-spin" />
+    <div className="min-h-screen w-full flex items-center justify-center bg-[#F6F8FC] dark:bg-[#070912] transition-colors">
+      <div className="w-8 h-8 border-4 border-slate-300 dark:border-white/10 border-t-[#5668FF] rounded-full animate-spin" />
     </div>
   );
 }
@@ -80,7 +80,7 @@ function MainLayout() {
           <Link
             to="/history"
             aria-label="History"
-            className="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-[#12182B]/80 backdrop-blur-xl border border-slate-200/60 dark:border-white/10 shadow-sm flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:scale-105 active:scale-95 transition-all"
+            className="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#111524]/85 backdrop-blur-xl border border-slate-200/70 dark:border-white/10 shadow-sm flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#5668FF]/50 hover:scale-105 active:scale-95 transition-all"
           >
             <svg className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -89,7 +89,7 @@ function MainLayout() {
           </Link>
           <button
             onClick={toggleTheme}
-            className="p-1.5 sm:p-2 rounded-full bg-white/70 dark:bg-[#12182B]/80 backdrop-blur-xl border border-slate-200/60 dark:border-white/10 shadow-sm text-slate-700 dark:text-slate-300 hover:scale-105 active:scale-95 transition-all"
+            className="p-1.5 sm:p-2 rounded-full bg-white/80 dark:bg-[#111524]/85 backdrop-blur-xl border border-slate-200/70 dark:border-white/10 shadow-sm text-slate-700 dark:text-slate-200 hover:border-[#5668FF]/50 hover:scale-105 active:scale-95 transition-all"
             aria-label="Toggle Dark Mode"
           >
             {isDark ? (
