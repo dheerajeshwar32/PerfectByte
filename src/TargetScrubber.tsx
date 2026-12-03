@@ -311,17 +311,15 @@ export default function TargetScrubber({
                   onPresetSelect?.(p.label, p.kb);
                   haptic(10);
                 }}
-                className={`p-2.5 rounded-xl text-left transition-all border flex items-center gap-2.5 cursor-pointer ${
-                  isCurrent
-                    ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF] shadow-[0_4px_14px_-4px_rgba(86,104,255,0.22)] dark:shadow-[0_0_16px_-4px_rgba(86,104,255,0.35)]'
-                    : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] hover:border-[#5668FF]/50 dark:hover:bg-[#212842] hover:bg-[#F1F4FA]'
+                className={`p-2.5 rounded-xl text-left flex items-center gap-2.5 cursor-pointer ${
+                  isCurrent ? 'pb-tile-active' : 'pb-tile-idle'
                 }`}
               >
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                     isCurrent
-                      ? 'pb-prism-btn text-white shadow-sm'
-                      : 'bg-white dark:bg-[#131726] text-[#5668FF] dark:text-[#818EFF] border border-[#E4E7F2] dark:border-white/[0.06]'
+                      ? 'pb-chip-active border-transparent'
+                      : 'bg-white dark:bg-[#131726] text-[#5668FF] dark:text-[#818EFF] border border-[#DCE4F2] dark:border-white/[0.08] shadow-sm'
                   }`}
                 >
                   <IconComp className="w-4 h-4" />

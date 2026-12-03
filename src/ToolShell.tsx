@@ -115,9 +115,9 @@ export default function ToolShell({
             <Link
               to="/"
               aria-label="Back to Home"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-xs font-semibold text-[#2D325A] dark:text-[#F8FAFC] transition-all border border-[#E4E7F2] dark:border-white/[0.08] shadow-sm shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full pb-btn-secondary text-xs font-semibold shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-400" />
+              <ArrowLeft className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-300" />
               <span>Home</span>
             </Link>
 
@@ -188,9 +188,9 @@ export default function ToolShell({
             <Link
               to="/history"
               aria-label="View History"
-              className="w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-xs font-semibold text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center gap-1.5 transition-all shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1 rounded-full pb-btn-secondary text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0"
             >
-              <HistoryIcon className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-400" />
+              <HistoryIcon className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-300" />
               <span className="hidden sm:inline">History</span>
             </Link>
 
@@ -198,7 +198,7 @@ export default function ToolShell({
             <button
               onClick={toggleTheme}
               aria-label="Toggle Theme"
-              className="w-8 h-8 rounded-full bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center transition-all shadow-sm cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full pb-btn-secondary flex items-center justify-center cursor-pointer shrink-0"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-amber-400" />

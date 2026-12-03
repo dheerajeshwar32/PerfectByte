@@ -282,7 +282,7 @@ export default function ImageResizer() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] transition-all cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold pb-btn-secondary cursor-pointer"
                 >
                   Change Image
                 </button>
@@ -312,7 +312,7 @@ export default function ImageResizer() {
               </div>
 
               {resultBlob && (
-                <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg pb-prism-btn font-mono text-[10px] font-bold border border-white/20 shadow-md">
+                <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg pb-chip-active font-mono text-[10px] font-bold pointer-events-none shadow-md">
                   Size: {formatBytes(resultBlob.size)}
                 </div>
               )}
@@ -348,15 +348,13 @@ export default function ImageResizer() {
           <button
             type="button"
             onClick={handleToggleLock}
-            className={`text-xs font-mono font-semibold px-2.5 py-1 rounded-lg transition-all border flex items-center gap-1.5 cursor-pointer ${
-              lockRatio
-                ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF]/50 text-[#5668FF] dark:text-[#00E5FF] shadow-sm'
-                : 'bg-[#F4F6FA] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] hover:text-[#2D325A] dark:text-slate-400 dark:hover:text-white'
+            className={`text-xs font-mono font-semibold px-3 py-1 rounded-lg flex items-center gap-1.5 cursor-pointer ${
+              lockRatio ? 'pb-chip-active' : 'pb-chip-idle'
             }`}
           >
             {lockRatio ? (
               <>
-                <Lock className="w-3.5 h-3.5 text-[#5668FF] dark:text-[#00E5FF]" />
+                <Lock className="w-3.5 h-3.5 text-[#00E5FF]" />
                 <span>Locked {sourceAspectRatio}</span>
               </>
             ) : (
@@ -431,10 +429,8 @@ export default function ImageResizer() {
                 key={p.label}
                 type="button"
                 onClick={() => handlePresetClick(p)}
-                className={`p-2.5 md:p-3 rounded-xl text-left transition-all border flex flex-col justify-between cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF] shadow-[0_4px_12px_-4px_rgba(86,104,255,0.22)]'
-                    : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] hover:border-[#5668FF]/40 hover:bg-[#F1F4FA] dark:hover:bg-[#212842]'
+                className={`p-2.5 md:p-3 rounded-xl text-left flex flex-col justify-between cursor-pointer ${
+                  isSelected ? 'pb-tile-active' : 'pb-tile-idle'
                 }`}
               >
                 <div className="text-[12px] font-semibold leading-tight text-[#2D325A] dark:text-[#F8FAFC] mb-1">
@@ -470,7 +466,7 @@ export default function ImageResizer() {
                 clearResultUrl();
                 setResultBlob(null);
               }}
-              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer"
+              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
             >
               ← Resize Another Image
             </button>
@@ -480,9 +476,9 @@ export default function ImageResizer() {
             type="button"
             onClick={isProcessing ? handleCancel : () => void processImage()}
             disabled={!isProcessing && (!file || !width || !height)}
-            className={`w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer ${
+            className={`w-full h-12 md:h-11 rounded-xl font-bold text-sm disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer ${
               isProcessing
-                ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-[0_6px_20px_rgba(244,63,94,0.32)]'
+                ? 'bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white border border-rose-400/50 shadow-[0_8px_22px_-4px_rgba(244,63,94,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all'
                 : 'pb-prism-btn'
             }`}
           >

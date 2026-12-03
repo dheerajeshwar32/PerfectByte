@@ -290,7 +290,7 @@ export default function BulkCompressor() {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isProcessing}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] transition-all cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold pb-btn-secondary cursor-pointer"
                 >
                   + Add More
                 </button>
@@ -302,7 +302,7 @@ export default function BulkCompressor() {
                     setCompressedFiles([]);
                   }}
                   disabled={isProcessing}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-mono text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold pb-btn-danger cursor-pointer"
                 >
                   Clear
                 </button>
@@ -465,10 +465,8 @@ export default function BulkCompressor() {
                 type="button"
                 disabled={isProcessing}
                 onClick={() => { setTargetFormat(fmt); haptic(8); }}
-                className={`min-h-[40px] py-2 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center justify-center ${
-                  targetFormat === fmt
-                    ? 'pb-prism-btn text-white border-transparent'
-                    : 'bg-[#F4F6FA] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white'
+                className={`min-h-[40px] py-2 rounded-lg text-xs font-mono font-bold cursor-pointer flex items-center justify-center ${
+                  targetFormat === fmt ? 'pb-chip-active' : 'pb-chip-idle'
                 }`}
               >
                 {fmt.toUpperCase()}
@@ -486,27 +484,23 @@ export default function BulkCompressor() {
               type="button"
               disabled={isProcessing}
               onClick={() => { setOptProfile('max_savings'); haptic(8); }}
-              className={`p-2.5 rounded-xl text-left transition-all border cursor-pointer ${
-                optProfile === 'max_savings'
-                  ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF] shadow-[0_4px_12px_-4px_rgba(86,104,255,0.22)]'
-                  : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 dark:hover:bg-[#212842]'
+              className={`p-2.5 rounded-xl text-left cursor-pointer ${
+                optProfile === 'max_savings' ? 'pb-tile-active' : 'pb-tile-idle'
               }`}
             >
               <div className="text-xs font-bold font-mono text-[#2D325A] dark:text-[#F8FAFC]">Smallest File Size</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-slate-400 mt-0.5">Balanced q=68 compression</div>
+              <div className="text-[10px] text-[#5A628A] dark:text-slate-400 mt-0.5">Balanced q=68 compression</div>
             </button>
             <button
               type="button"
               disabled={isProcessing}
               onClick={() => { setOptProfile('visually_lossless'); haptic(8); }}
-              className={`p-2.5 rounded-xl text-left transition-all border cursor-pointer ${
-                optProfile === 'visually_lossless'
-                  ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF] shadow-[0_4px_12px_-4px_rgba(86,104,255,0.22)]'
-                  : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 dark:hover:bg-[#212842]'
+              className={`p-2.5 rounded-xl text-left cursor-pointer ${
+                optProfile === 'visually_lossless' ? 'pb-tile-active' : 'pb-tile-idle'
               }`}
             >
               <div className="text-xs font-bold font-mono text-[#2D325A] dark:text-[#F8FAFC]">Best Visual Quality</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-slate-400 mt-0.5">High-detail q=90 sharpness</div>
+              <div className="text-[10px] text-[#5A628A] dark:text-slate-400 mt-0.5">High-detail q=90 sharpness</div>
             </button>
           </div>
         </div>
@@ -519,7 +513,7 @@ export default function BulkCompressor() {
             <button
               type="button"
               onClick={() => void handleDownloadAll()}
-              className="w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all pb-prism-btn active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full h-12 md:h-11 rounded-xl font-bold text-sm pb-prism-btn flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download All ({successfulFiles.length})</span>
@@ -532,7 +526,7 @@ export default function BulkCompressor() {
                 setCompressedFiles([]);
                 setFiles([]);
               }}
-              className="w-full h-11 md:h-10 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Clear &amp; Add More</span>
@@ -543,9 +537,9 @@ export default function BulkCompressor() {
               type="button"
               onClick={isProcessing ? handleCancel : () => void handleCompress()}
               disabled={files.length === 0 && !isProcessing}
-              className={`w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 ${
+              className={`w-full h-12 md:h-11 rounded-xl font-bold text-sm disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 ${
                 isProcessing
-                  ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-[0_6px_20px_rgba(244,63,94,0.32)]'
+                  ? 'bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white border border-rose-400/50 shadow-[0_8px_22px_-4px_rgba(244,63,94,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all'
                   : 'pb-prism-btn'
               }`}
             >

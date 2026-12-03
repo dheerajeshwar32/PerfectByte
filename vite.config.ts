@@ -47,6 +47,9 @@ export default defineConfig({
       },
       workbox: {
         importScripts: ['/sw-share-target.js'],
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,mjs}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
       }

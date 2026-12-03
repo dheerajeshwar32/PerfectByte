@@ -99,8 +99,8 @@ function BeforeAfterSlider({ originalUrl, compressedUrl }: { originalUrl: string
         type="button"
         onClick={() => setShowLoupe(!showLoupe)}
         aria-label="Toggle Magnifier Loupe"
-        className={`hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 left-3 z-30 px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-colors cursor-pointer ${
-          showLoupe ? 'pb-prism-btn text-white' : 'bg-[#2D325A]/85 dark:bg-[#0D101B]/90 text-white hover:bg-[#2D325A] dark:hover:bg-[#191E32] border border-white/10'
+        className={`hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 left-3 z-30 px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-all cursor-pointer ${
+          showLoupe ? 'pb-chip-active text-white' : 'bg-[#2D325A]/90 dark:bg-[#0D101B]/95 text-white hover:bg-[#3A4175] dark:hover:bg-[#191E32] border border-white/15 shadow-md'
         }`}
       >
         <Search className="w-3 h-3" />
@@ -519,10 +519,10 @@ export default function TargetCompressor() {
                 type="button"
                 disabled={isProcessing}
                 onClick={() => { setOutputFormat('jpeg'); haptic(8); }}
-                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                   outputFormat === 'jpeg'
-                    ? 'pb-prism-btn text-white'
-                    : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
+                    ? 'pb-chip-active'
+                    : 'text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.06]'
                 }`}
               >
                 .JPG
@@ -531,10 +531,10 @@ export default function TargetCompressor() {
                 type="button"
                 disabled={isProcessing}
                 onClick={() => { setOutputFormat('webp'); haptic(8); }}
-                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                   outputFormat === 'webp'
-                    ? 'pb-prism-btn text-white'
-                    : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
+                    ? 'pb-chip-active'
+                    : 'text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.06]'
                 }`}
               >
                 .WEBP
@@ -639,7 +639,7 @@ export default function TargetCompressor() {
                   a.click();
                 }
               }}
-              className="w-full py-3.5 rounded-xl font-bold text-sm transition-all pb-prism-btn active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full h-12 md:h-11 rounded-xl font-bold text-sm pb-prism-btn flex items-center justify-center gap-2 cursor-pointer"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -654,7 +654,7 @@ export default function TargetCompressor() {
                 compressedFileRef.current = null;
                 setResult(null);
               }}
-              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer"
+              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
             >
               ← Compress Another File
             </button>
@@ -705,7 +705,7 @@ export default function TargetCompressor() {
             <button
               type="button"
               onClick={handleAiCommandSubmit}
-              className="px-3 py-1.5 text-xs font-mono font-bold pb-prism-btn rounded-lg transition-colors"
+              className="px-3.5 py-1.5 text-xs font-mono font-bold pb-prism-btn rounded-lg cursor-pointer"
             >
               Set
             </button>
@@ -725,7 +725,7 @@ export default function TargetCompressor() {
                   setOutputFormat(c.fmt);
                   toast.success(`Loaded ${c.label}`);
                 }}
-                className="px-2 py-1 text-[10px] font-mono bg-white dark:bg-[#191E32] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white dark:hover:bg-[#212842] rounded-md border border-[#E4E7F2] dark:border-white/[0.08] hover:border-[#7C3AED] transition-colors"
+                className="px-2.5 py-1 text-[10px] font-mono font-semibold pb-chip-idle rounded-md cursor-pointer"
               >
                 {c.label}
               </button>

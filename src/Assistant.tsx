@@ -731,7 +731,7 @@ export default function Assistant() {
                     key={intent.title}
                     type="button"
                     onClick={() => void executeCommand(intent.prompt)}
-                    className="p-3.5 rounded-xl border border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#191E32] hover:border-[#7C3AED]/45 hover:bg-[#F5F3FF]/60 dark:hover:bg-[#212842] transition-all text-left flex flex-col justify-between group shadow-sm cursor-pointer"
+                    className="p-3.5 rounded-xl pb-tile-idle hover:border-[#7C3AED]/55 text-left flex flex-col justify-between group cursor-pointer"
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] text-[#5668FF] dark:text-[#00E5FF] flex items-center justify-center border border-transparent dark:border-white/[0.06]">
@@ -758,7 +758,7 @@ export default function Assistant() {
             {messages.map((msg, i) =>
               msg.role === 'user' ? (
                 <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
-                  <div className="max-w-[80%] pb-prism-btn rounded-2xl rounded-tr-sm px-4 py-2.5 text-xs sm:text-sm font-medium leading-relaxed">
+                  <div className="max-w-[80%] pb-chip-active rounded-2xl rounded-tr-sm px-4 py-2.5 text-xs sm:text-sm font-medium leading-relaxed">
                     {msg.text}
                   </div>
                 </motion.div>
@@ -813,7 +813,7 @@ export default function Assistant() {
                           type="button"
                           onClick={() => void handleNudgeTarget(Math.max(10, lastTargetKB - 25))}
                           disabled={isBusy}
-                          className="px-2 py-0.5 rounded bg-white hover:bg-[#F4F6FA] dark:bg-[#131726] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
+                          className="px-2.5 py-1 rounded-md pb-chip-idle text-xs font-bold cursor-pointer"
                         >
                           -25K
                         </button>
@@ -821,7 +821,7 @@ export default function Assistant() {
                           type="button"
                           onClick={() => void handleNudgeTarget(Math.min(10000, lastTargetKB + 25))}
                           disabled={isBusy}
-                          className="px-2 py-0.5 rounded bg-white hover:bg-[#F4F6FA] dark:bg-[#131726] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
+                          className="px-2.5 py-1 rounded-md pb-chip-idle text-xs font-bold cursor-pointer"
                         >
                           +25K
                         </button>
@@ -911,7 +911,7 @@ export default function Assistant() {
             <button
               type="button"
               onClick={() => { setFiles([]); updateDownloadState(null); }}
-              className="w-full py-2 text-xs font-mono text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 bg-rose-500/5 hover:bg-rose-500/10 rounded-lg transition-colors text-center cursor-pointer font-semibold"
+              className="w-full py-2 text-xs font-mono font-semibold pb-btn-danger rounded-lg text-center cursor-pointer"
             >
               Remove File{files.length > 1 ? 's' : ''}
             </button>
@@ -947,7 +947,7 @@ export default function Assistant() {
                 commandInputRef.current?.focus();
                 haptic(8);
               }}
-              className="w-full text-left p-2.5 rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] dark:hover:border-[#8B5CF6]/40 text-xs font-mono transition-all flex items-center justify-between border border-[#E4E7F2] dark:border-white/[0.08] group cursor-pointer"
+              className="w-full text-left p-2.5 rounded-xl pb-tile-idle hover:border-[#7C3AED]/45 text-xs font-mono flex items-center justify-between group cursor-pointer"
             >
               <div>
                 <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] group-hover:text-[#7C3AED] dark:group-hover:text-[#E879F9] block">

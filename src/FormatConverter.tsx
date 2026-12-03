@@ -198,7 +198,7 @@ export default function FormatConverter() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] transition-all cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold pb-btn-secondary cursor-pointer"
                 >
                   Change Image
                 </button>
@@ -226,7 +226,7 @@ export default function FormatConverter() {
               )}
 
               {result && (
-                <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg pb-prism-btn font-mono text-[10px] font-bold border border-white/20 shadow-md">
+                <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg pb-chip-active font-mono text-[10px] font-bold pointer-events-none shadow-md">
                   Size: {formatBytes(result.size)}
                 </div>
               )}
@@ -264,10 +264,8 @@ export default function FormatConverter() {
                   setTargetFormat(fmt);
                   haptic(10);
                 }}
-                className={`py-3 px-4 rounded-xl text-xs font-mono font-bold transition-all border cursor-pointer ${
-                  isSelected
-                    ? 'pb-prism-btn text-white border-transparent'
-                    : 'bg-[#F4F6FA] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white'
+                className={`py-3 px-4 rounded-xl text-xs font-mono font-bold cursor-pointer ${
+                  isSelected ? 'pb-chip-active' : 'pb-chip-idle'
                 }`}
               >
                 {fmt.toUpperCase()}
@@ -326,7 +324,7 @@ export default function FormatConverter() {
             <button
               type="button"
               onClick={downloadResult}
-              className="w-full py-3.5 rounded-xl font-bold text-sm text-center block transition-all pb-prism-btn cursor-pointer"
+              className="w-full h-12 md:h-11 rounded-xl font-bold text-sm text-center flex items-center justify-center pb-prism-btn cursor-pointer"
             >
               Download {result.format}
             </button>
@@ -339,7 +337,7 @@ export default function FormatConverter() {
                 clearPreviewUrl();
                 clearResultUrl();
               }}
-              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer"
+              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
             >
               ← Convert Another File
             </button>
@@ -349,9 +347,9 @@ export default function FormatConverter() {
             type="button"
             onClick={isConverting ? handleCancel : () => void handleConvert()}
             disabled={!isConverting && !file}
-            className={`w-full h-12 md:h-11 rounded-xl font-bold text-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer ${
+            className={`w-full h-12 md:h-11 rounded-xl font-bold text-sm disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer ${
               isConverting
-                ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-[0_6px_20px_rgba(244,63,94,0.32)]'
+                ? 'bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white border border-rose-400/50 shadow-[0_8px_22px_-4px_rgba(244,63,94,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all'
                 : 'pb-prism-btn'
             }`}
           >

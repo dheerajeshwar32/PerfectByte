@@ -268,7 +268,7 @@ export default function PdfTools() {
                   setMergeFiles([]);
                   updateMergedUrl('');
                 }}
-                className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white bg-[#F4F6FA] dark:bg-[#191E32] hover:bg-[#EAEFF7] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] transition-colors cursor-pointer"
+                className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold pb-btn-secondary cursor-pointer"
               >
                 Start Over
               </button>
@@ -303,7 +303,7 @@ export default function PdfTools() {
                   <button
                     type="button"
                     onClick={() => mergeFileInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold pb-btn-secondary flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>+ Add More</span>
                   </button>
@@ -313,7 +313,7 @@ export default function PdfTools() {
                       setMergeFiles([]);
                       updateMergedUrl('');
                     }}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-mono text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold pb-btn-danger cursor-pointer"
                   >
                     Clear All
                   </button>
@@ -346,7 +346,7 @@ export default function PdfTools() {
                         onClick={() => moveMergeFile(idx, 'up')}
                         disabled={idx === 0}
                         aria-label={`Move ${file.name} up`}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono bg-slate-200/60 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-300 disabled:opacity-20 transition-all cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono pb-chip-idle disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
                       >
                         ↑
                       </button>
@@ -355,7 +355,7 @@ export default function PdfTools() {
                         onClick={() => moveMergeFile(idx, 'down')}
                         disabled={idx === mergeFiles.length - 1}
                         aria-label={`Move ${file.name} down`}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono bg-slate-200/60 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-300 disabled:opacity-20 transition-all cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono pb-chip-idle disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
                       >
                         ↓
                       </button>
@@ -363,7 +363,7 @@ export default function PdfTools() {
                         type="button"
                         onClick={() => removeMergeFile(idx)}
                         aria-label={`Remove ${file.name}`}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-red-500 hover:bg-red-500/15 ml-1 transition-all cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs pb-btn-danger ml-1 cursor-pointer"
                       >
                         ✕
                       </button>
@@ -443,7 +443,7 @@ export default function PdfTools() {
                   updateSplitUrl('');
                   setPageRange('');
                 }}
-                className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white bg-[#F4F6FA] dark:bg-[#191E32] hover:bg-[#EAEFF7] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] transition-colors cursor-pointer"
+                className="w-full sm:w-auto py-3 px-5 rounded-xl text-xs font-mono font-semibold pb-btn-secondary cursor-pointer"
               >
                 Split Another
               </button>
@@ -474,7 +474,7 @@ export default function PdfTools() {
                     updateSplitUrl('');
                     setPageRange('');
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold pb-btn-secondary cursor-pointer"
                 >
                   Change File
                 </button>
@@ -515,10 +515,8 @@ export default function PdfTools() {
                           setPageRange(r.val);
                           haptic(8);
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all border cursor-pointer ${
-                          pageRange === r.val
-                            ? 'pb-prism-btn text-white border-transparent font-bold'
-                            : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-[#F1F4FA] dark:hover:bg-[#212842]'
+                        className={`px-3 py-1.5 rounded-lg text-xs font-mono cursor-pointer ${
+                          pageRange === r.val ? 'pb-chip-active font-bold' : 'pb-chip-idle'
                         }`}
                       >
                         {r.label}
@@ -554,8 +552,8 @@ export default function PdfTools() {
           }}
           className={`min-h-[40px] py-2 px-3 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'merge'
-              ? 'bg-white dark:bg-[#191E32] text-[#2D325A] dark:text-white shadow-sm font-bold border border-[#E4E7F2] dark:border-white/15'
-              : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
+              ? 'pb-chip-active font-bold'
+              : 'text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.05]'
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
@@ -569,8 +567,8 @@ export default function PdfTools() {
           }}
           className={`min-h-[40px] py-2 px-3 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'split'
-              ? 'bg-white dark:bg-[#191E32] text-[#2D325A] dark:text-white shadow-sm font-bold border border-[#E4E7F2] dark:border-white/15'
-              : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
+              ? 'pb-chip-active font-bold'
+              : 'text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.05]'
           }`}
         >
           <Scissors className="w-3.5 h-3.5" />
@@ -694,7 +692,7 @@ export default function PdfTools() {
                   setMergeFiles([]);
                   updateMergedUrl('');
                 }}
-                className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer"
+                className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
               >
                 ← Combine More Files
               </button>
@@ -732,7 +730,7 @@ export default function PdfTools() {
                 updateSplitUrl('');
                 setPageRange('');
               }}
-              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer"
+              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
             >
               ← Split Another PDF
             </button>

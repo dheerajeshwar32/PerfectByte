@@ -359,7 +359,7 @@ export default function Home() {
         <button
           onClick={handlePrev}
           aria-label="Previous tool"
-          className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/10 shadow-sm flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:scale-105 transition-transform duration-200 active:scale-95 cursor-pointer"
+          className="w-10 h-10 md:w-12 md:h-12 rounded-full pb-btn-secondary flex items-center justify-center cursor-pointer"
         >
           <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path>
@@ -391,7 +391,7 @@ export default function Home() {
         <button
           onClick={handleNext}
           aria-label="Next tool"
-          className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/10 shadow-sm flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:scale-105 transition-transform duration-200 active:scale-95 cursor-pointer"
+          className="w-10 h-10 md:w-12 md:h-12 rounded-full pb-btn-secondary flex items-center justify-center cursor-pointer"
         >
           <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>

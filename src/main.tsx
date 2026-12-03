@@ -6,6 +6,9 @@ import '@fontsource/montserrat/600.css';
 import '@fontsource/montserrat/700.css';
 import './index.css'
 import App from './App.tsx'
+import { initServiceWorkerUpdates } from './usePWA'
+
+initServiceWorkerUpdates();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

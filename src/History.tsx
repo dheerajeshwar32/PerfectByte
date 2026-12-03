@@ -111,10 +111,10 @@ export default function History() {
         {entries.length > 0 && (
           <button
             onClick={handleClear}
-            className={`px-5 py-2.5 rounded-xl font-mono text-xs font-bold transition-all cursor-pointer ${
+            className={`px-5 py-2.5 rounded-xl font-mono text-xs font-bold cursor-pointer ${
               confirmClear
-                ? 'bg-rose-500 text-white'
-                : 'bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#5A628A] dark:text-slate-300 hover:text-rose-500 border border-[#E4E7F2] dark:border-white/10'
+                ? 'bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-400/50 shadow-[0_8px_20px_-4px_rgba(244,63,94,0.45)]'
+                : 'pb-btn-danger'
             }`}
           >
             {confirmClear ? 'Click again to permanently erase history' : 'Clear Ledger History'}
