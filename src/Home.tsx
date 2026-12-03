@@ -25,7 +25,7 @@ export default function Home() {
       title: 'Target File Size',
       desc: 'Shrink any image or PDF to fit under strict portal and form upload limits.',
       path: '/target-size',
-      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#DDE7FF_0%,#F4F7FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#1B2552_0%,#111524_58%,#0B0E1A_100%)]',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#DDE7FF_0%,#F4F7FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#1B2552_0%,#131726_58%,#0D101B_100%)]',
       cardBorder: 'border-[#C7D7FE] dark:border-[#2B3B80]',
       iconColor: 'text-[#4F67FF]',
       glowColor: 'bg-[#4F67FF]',
@@ -44,7 +44,7 @@ export default function Home() {
       title: 'Bulk Compression',
       desc: 'Compress dozens of photos at once in seconds without losing visual quality.',
       path: '/bulk-compress',
-      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#CCFBF1_0%,#F0FDFA_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#0F3234_0%,#111524_58%,#0B0E1A_100%)]',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#CCFBF1_0%,#F0FDFA_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#0F3234_0%,#131726_58%,#0D101B_100%)]',
       cardBorder: 'border-[#A7F3D0] dark:border-[#1E4E4A]',
       iconColor: 'text-[#0D9488] dark:text-[#2DD4BF]',
       glowColor: 'bg-[#0D9488]',
@@ -63,7 +63,7 @@ export default function Home() {
       title: 'PDF Studio',
       desc: 'Combine multiple PDFs or extract specific pages into a single clean document.',
       path: '/pdf-tools',
-      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#FFEDD5_0%,#FFF8F1_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#3B1E14_0%,#111524_58%,#0B0E1A_100%)]',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#FFEDD5_0%,#FFF8F1_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#3B1E14_0%,#131726_58%,#0D101B_100%)]',
       cardBorder: 'border-[#FED7AA] dark:border-[#5C3120]',
       iconColor: 'text-[#EA580C] dark:text-[#FB923C]',
       glowColor: 'bg-[#EA580C]',
@@ -82,7 +82,7 @@ export default function Home() {
       title: 'Image Resizer',
       desc: 'Resize images to exact pixel dimensions or ready-made social media presets.',
       path: '/resize',
-      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#FFE4E6_0%,#FFF5F6_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#3D1628_0%,#111524_58%,#0B0E1A_100%)]',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#FFE4E6_0%,#FFF5F6_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#3D1628_0%,#131726_58%,#0D101B_100%)]',
       cardBorder: 'border-[#FECDD3] dark:border-[#5E253A]',
       iconColor: 'text-[#E11D48] dark:text-[#FB7185]',
       glowColor: 'bg-[#E11D48]',
@@ -101,7 +101,7 @@ export default function Home() {
       title: 'Format Converter',
       desc: 'Convert images cleanly between WebP, JPEG, PNG, and AVIF on your device.',
       path: '/convert',
-      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#E0F2FE_0%,#F0F9FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#0F2C45_0%,#111524_58%,#0B0E1A_100%)]',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#E0F2FE_0%,#F0F9FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#0F2C45_0%,#131726_58%,#0D101B_100%)]',
       cardBorder: 'border-[#BAE6FD] dark:border-[#1E4A70]',
       iconColor: 'text-[#0284C7] dark:text-[#38BDF8]',
       glowColor: 'bg-[#0284C7]',
@@ -120,7 +120,7 @@ export default function Home() {
       title: 'AI Command Center',
       desc: 'Type what you want to do in plain English and let AI handle the settings.',
       path: '/assistant',
-      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#F3E8FF_0%,#FAF5FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#2F164A_0%,#111524_58%,#0B0E1A_100%)]',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#F3E8FF_0%,#FAF5FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#2F164A_0%,#131726_58%,#0D101B_100%)]',
       cardBorder: 'border-[#E9D5FF] dark:border-[#4C2878]',
       iconColor: 'text-[#8B5CF6] dark:text-[#C084FC]',
       glowColor: 'bg-[#8B5CF6]',
@@ -168,7 +168,7 @@ export default function Home() {
           navigate('/bulk-compress', { state: { initialFiles: fileList } });
         }
       }}
-      className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-slate-100 to-white dark:from-[#070912] dark:via-[#0B0E1A] dark:to-[#070912] flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-300 pb-20"
+      className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-[#F7F8FC] to-white dark:from-[#080A12] dark:via-[#0D101B] dark:to-[#080A12] flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-300 pb-20"
     >
       {/* ─── Background Ambient Logo Prism Glows (Seamless Full-Viewport Glows) ─── */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
@@ -185,7 +185,7 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 backdrop-blur-md bg-[#070912]/85 border-2 border-dashed border-[#5668FF] shadow-[inset_0_0_60px_rgba(86,104,255,0.2)] flex flex-col items-center justify-center gap-4 text-center p-6"
+            className="fixed inset-0 z-50 backdrop-blur-md bg-[#080A12]/85 border-2 border-dashed border-[#5668FF] shadow-[inset_0_0_60px_rgba(86,104,255,0.2)] flex flex-col items-center justify-center gap-4 text-center p-6"
           >
             <div className="w-16 h-16 rounded-2xl bg-[#5668FF]/20 text-[#5668FF] flex items-center justify-center animate-bounce">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -308,7 +308,7 @@ export default function Home() {
 
                 <div className="relative z-10 w-full flex flex-col flex-grow">
                   <div
-                    className={`w-12 h-12 md:w-16 md:h-16 rounded-xl md:rounded-2xl flex items-center justify-center mb-5 md:mb-8 bg-white dark:bg-[#171C30] ${tool.iconColor} shadow-sm border border-[#E2E8F8] dark:border-white/10 transition-transform duration-500 ${
+                    className={`w-12 h-12 md:w-16 md:h-16 rounded-xl md:rounded-2xl flex items-center justify-center mb-5 md:mb-8 bg-white dark:bg-[#191E32] ${tool.iconColor} shadow-sm border border-[#E4E7F2] dark:border-white/10 transition-transform duration-500 ${
                       isActive ? 'scale-100' : 'scale-95'
                     }`}
                   >
@@ -331,7 +331,7 @@ export default function Home() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className="relative z-10 w-full flex items-center justify-between mt-auto pt-4 md:pt-6 border-t border-[#E2E8F8] dark:border-white/[0.08] group/btn cursor-pointer bg-transparent"
+                    className="relative z-10 w-full flex items-center justify-between mt-auto pt-4 md:pt-6 border-t border-[#E4E7F2] dark:border-white/[0.08] group/btn cursor-pointer bg-transparent"
                     aria-label={`Open ${tool.title}`}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -359,7 +359,7 @@ export default function Home() {
         <button
           onClick={handlePrev}
           aria-label="Previous tool"
-          className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white dark:bg-[#111524] border border-slate-200 dark:border-white/10 shadow-sm flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:scale-105 transition-transform duration-200 active:scale-95 cursor-pointer"
+          className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/10 shadow-sm flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:scale-105 transition-transform duration-200 active:scale-95 cursor-pointer"
         >
           <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path>
@@ -391,7 +391,7 @@ export default function Home() {
         <button
           onClick={handleNext}
           aria-label="Next tool"
-          className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white dark:bg-[#111524] border border-slate-200 dark:border-white/10 shadow-sm flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:scale-105 transition-transform duration-200 active:scale-95 cursor-pointer"
+          className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/10 shadow-sm flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:scale-105 transition-transform duration-200 active:scale-95 cursor-pointer"
         >
           <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>

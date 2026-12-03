@@ -655,8 +655,8 @@ export default function Assistant() {
       onDrop={handleDrop}
       className={`flex flex-col min-h-[480px] md:h-[600px] w-full rounded-2xl border transition-all overflow-hidden relative shadow-sm ${
         isDragging
-          ? 'border-[#FF2E93] ring-2 ring-[#A855F7]/30 bg-purple-500/5'
-          : 'border-[#E2E8F8] dark:border-white/[0.08] bg-white/80 dark:bg-[#111524]/95 backdrop-blur-md'
+          ? 'border-[#7C3AED] ring-2 ring-[#7C3AED]/25 bg-[#7C3AED]/[0.04]'
+          : 'border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726]/95 backdrop-blur-md'
       }`}
     >
       <input
@@ -670,7 +670,7 @@ export default function Assistant() {
       />
 
       {/* ─── Integrated Context Bar at Top of Console ─── */}
-      <div className="px-4 py-3 border-b border-[#E2E8F8] dark:border-white/[0.08] bg-[#EEF2FF]/60 dark:bg-[#0B0E1A]/90 flex items-center justify-between gap-3 text-xs font-mono">
+      <div className="px-4 py-3 border-b border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D101B]/95 flex items-center justify-between gap-3 text-xs font-mono">
         {files.length > 0 ? (
           <div className="flex items-center gap-2 truncate">
             <span className="w-2 h-2 rounded-full bg-[#00E5FF] shrink-0" />
@@ -701,7 +701,7 @@ export default function Assistant() {
           </button>
         )}
 
-        <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-[#7C3AED] dark:text-[#E879F9] bg-gradient-to-r from-[#EEF2FF] via-[#F3E8FF] to-[#FCE7F3] dark:bg-none dark:bg-[#171C30] border border-[#D8B4FE]/60 dark:border-[#A855F7]/30 px-2.5 py-0.5 rounded-full">
+        <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-[#6D28D9] dark:text-[#C4B5FD] bg-[#F5F3FF] dark:bg-[#191E32] border border-[#DDD6FE] dark:border-[#8B5CF6]/30 px-2.5 py-0.5 rounded-full">
           <ShieldCheck className="w-3.5 h-3.5" />
           <span>Private AI Assistant</span>
         </div>
@@ -712,7 +712,7 @@ export default function Assistant() {
         {messages.length === 0 ? (
           <div className="flex flex-col pt-5 pb-4 px-4 md:p-8 gap-4">
             <div className="text-center mb-2">
-              <div className="relative w-12 h-12 rounded-2xl bg-[#EEF2FF] dark:bg-[#171C30] text-[#7C3AED] dark:text-[#E879F9] border border-[#D8B4FE]/60 dark:border-white/[0.1] flex items-center justify-center mx-auto mb-3 shadow-[0_8px_22px_rgba(139,92,246,0.22),-3px_0_12px_rgba(0,229,255,0.16),3px_0_12px_rgba(255,46,147,0.16)]">
+              <div className="relative w-12 h-12 rounded-2xl bg-[#F5F3FF] dark:bg-[#191E32] text-[#6D28D9] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-white/[0.1] flex items-center justify-center mx-auto mb-3 shadow-[0_8px_22px_rgba(139,92,246,0.22),-3px_0_12px_rgba(0,229,255,0.16),3px_0_12px_rgba(255,46,147,0.16)]">
                 <Sparkles className="w-6 h-6" />
               </div>
               <h4 className="text-lg md:text-xl font-bold text-[#2D325A] dark:text-[#F8FAFC] text-center mb-1">
@@ -731,15 +731,15 @@ export default function Assistant() {
                     key={intent.title}
                     type="button"
                     onClick={() => void executeCommand(intent.prompt)}
-                    className="p-3.5 rounded-xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/85 dark:bg-[#171C30] hover:border-[#8B5CF6]/60 hover:bg-[#F3E8FF]/40 dark:hover:bg-[#1F2640] transition-all text-left flex flex-col justify-between group shadow-sm cursor-pointer"
+                    className="p-3.5 rounded-xl border border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#191E32] hover:border-[#7C3AED]/45 hover:bg-[#F5F3FF]/60 dark:hover:bg-[#212842] transition-all text-left flex flex-col justify-between group shadow-sm cursor-pointer"
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] dark:bg-[#111524] text-[#5668FF] dark:text-[#00E5FF] flex items-center justify-center border border-transparent dark:border-white/[0.06]">
+                      <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] text-[#5668FF] dark:text-[#00E5FF] flex items-center justify-center border border-transparent dark:border-white/[0.06]">
                         <IconComp className="w-4 h-4" />
                       </div>
                       <span className="pb-prism-text text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
                         <span>Run</span>
-                        <ArrowRight className="w-3 h-3 text-[#FF2E93]" />
+                        <ArrowRight className="w-3 h-3 text-[#7C3AED] dark:text-[#C4B5FD]" />
                       </span>
                     </div>
                     <div className="font-bold text-xs text-[#2D325A] dark:text-[#F8FAFC] mb-1">
@@ -764,7 +764,7 @@ export default function Assistant() {
                 </motion.div>
               ) : (
                 <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 items-start max-w-[85%]">
-                  <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-[#171C30] border border-[#D8B4FE]/60 dark:border-[#A855F7]/30 text-[#7C3AED] dark:text-[#E879F9] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                  <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] dark:bg-[#191E32] border border-[#DDD6FE] dark:border-[#8B5CF6]/30 text-[#6D28D9] dark:text-[#C4B5FD] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
                   <div className="text-xs sm:text-sm font-medium leading-relaxed text-[#2D325A] dark:text-slate-200 pt-0.5">
@@ -776,7 +776,7 @@ export default function Assistant() {
 
             {isBusy && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3 items-center">
-                <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-[#171C30] text-[#7C3AED] dark:text-[#E879F9] flex items-center justify-center text-xs">
+                <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] dark:bg-[#191E32] text-[#6D28D9] dark:text-[#C4B5FD] flex items-center justify-center text-xs">
                   <Sparkles className="w-3.5 h-3.5 animate-spin" />
                 </div>
                 <div className="flex gap-1">
@@ -789,7 +789,7 @@ export default function Assistant() {
 
             {downloadUrl && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-10 my-2">
-                <div className="p-4 rounded-xl border border-[#E2E8F8] dark:border-white/10 bg-white/85 dark:bg-[#171C30] space-y-3 max-w-sm shadow-md">
+                <div className="p-4 rounded-xl border border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#191E32] space-y-3 max-w-sm shadow-sm">
                   {hasSizes && (
                     <div className="flex items-baseline justify-between">
                       <div>
@@ -806,14 +806,14 @@ export default function Assistant() {
                   )}
 
                   {lastTargetKB !== null && (
-                    <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-[#E2E8F8] dark:border-white/10">
+                    <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-[#E4E7F2] dark:border-white/10">
                       <span className="text-[#848DB3] dark:text-slate-400">Stepper:</span>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => void handleNudgeTarget(Math.max(10, lastTargetKB - 25))}
                           disabled={isBusy}
-                          className="px-2 py-0.5 rounded bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#1F2640] text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-white hover:bg-[#F4F6FA] dark:bg-[#131726] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
                         >
                           -25K
                         </button>
@@ -821,7 +821,7 @@ export default function Assistant() {
                           type="button"
                           onClick={() => void handleNudgeTarget(Math.min(10000, lastTargetKB + 25))}
                           disabled={isBusy}
-                          className="px-2 py-0.5 rounded bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#1F2640] text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-white hover:bg-[#F4F6FA] dark:bg-[#131726] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-xs font-bold text-[#2D325A] dark:text-white cursor-pointer"
                         >
                           +25K
                         </button>
@@ -846,7 +846,7 @@ export default function Assistant() {
       </div>
 
       {/* ─── Floating Command Input Dock ─── */}
-      <form onSubmit={handleSubmit} className="p-3 border-t border-[#E2E8F8] dark:border-white/[0.08] bg-slate-100/70 dark:bg-[#0B0E1A]/90 w-full">
+      <form onSubmit={handleSubmit} className="p-3 border-t border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D101B]/95 w-full">
         <div className="flex items-center gap-2 w-full">
           <input
             ref={commandInputRef}
@@ -855,7 +855,7 @@ export default function Assistant() {
             onChange={(e) => setInput(e.target.value)}
             disabled={isBusy}
             placeholder='Type a command (e.g. "compress to 100KB")...'
-            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-mono rounded-xl border border-[#DCE6FA] dark:border-white/[0.1] bg-white dark:bg-[#171C30] text-[#2D325A] dark:text-[#F8FAFC] focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 outline-none transition-all shadow-inner"
+            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-mono rounded-xl border border-[#E4E7F2] dark:border-white/[0.1] bg-white dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 outline-none transition-all shadow-inner"
           />
           <button
             type="submit"
@@ -872,7 +872,7 @@ export default function Assistant() {
   // ─── Right Precision Inspector ───
   const inspectorContent = (
     <div className="flex flex-col justify-between h-full space-y-4">
-      <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-md shadow-sm space-y-3">
+      <div className="p-5 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726] backdrop-blur-md shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 font-bold block">
             SELECTED FILE
@@ -887,7 +887,7 @@ export default function Assistant() {
 
         {files.length > 0 ? (
           <div className="space-y-2 text-xs font-mono">
-            <div className="p-3 rounded-xl bg-[#EEF2FF]/60 dark:bg-[#171C30] border border-[#E2E8F8] dark:border-white/[0.08] space-y-1.5">
+            <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] space-y-1.5">
               <div className="flex justify-between items-center">
                 <span className="text-[#848DB3] dark:text-slate-400">File{files.length > 1 ? 's' : ''}</span>
                 <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate max-w-[150px]">
@@ -920,7 +920,7 @@ export default function Assistant() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-full py-8 px-4 rounded-xl border-2 border-dashed border-[#C7D4FF] dark:border-white/[0.14] hover:border-[#8B5CF6] text-xs font-mono text-[#7C3AED] dark:text-[#E879F9] bg-[#EEF2FF]/40 hover:bg-[#F3E8FF]/60 dark:bg-[#171C30] dark:hover:bg-[#1F2640] transition-colors flex flex-col items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-8 px-4 rounded-xl border-2 border-dashed border-[#C7D4FF] dark:border-white/[0.14] hover:border-[#8B5CF6] text-xs font-mono text-[#7C3AED] dark:text-[#E879F9] bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] transition-colors flex flex-col items-center justify-center gap-2 cursor-pointer"
           >
             <Upload className="w-5 h-5 text-[#7C3AED] dark:text-[#00E5FF]" />
             <span className="font-bold">Drop or click to attach files</span>
@@ -929,7 +929,7 @@ export default function Assistant() {
         )}
       </div>
 
-      <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] shadow-sm space-y-3">
+      <div className="p-5 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726] shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] font-bold block">
             EXAMPLE COMMANDS
@@ -947,7 +947,7 @@ export default function Assistant() {
                 commandInputRef.current?.focus();
                 haptic(8);
               }}
-              className="w-full text-left p-2.5 rounded-xl bg-[#EEF2FF]/50 hover:bg-[#F3E8FF]/60 dark:bg-[#171C30] dark:hover:bg-[#1F2640] dark:hover:border-[#8B5CF6]/40 text-xs font-mono transition-all flex items-center justify-between border border-[#E2E8F8] dark:border-white/[0.08] group cursor-pointer"
+              className="w-full text-left p-2.5 rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] dark:hover:border-[#8B5CF6]/40 text-xs font-mono transition-all flex items-center justify-between border border-[#E4E7F2] dark:border-white/[0.08] group cursor-pointer"
             >
               <div>
                 <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] group-hover:text-[#7C3AED] dark:group-hover:text-[#E879F9] block">

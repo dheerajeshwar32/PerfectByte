@@ -7,14 +7,14 @@ export default function Privacy() {
   useDocumentTitle('Privacy & Security Policy');
 
   return (
-    <div className="min-h-screen w-full bg-[#F6F8FC] dark:bg-[#070912] py-10 md:py-16 px-4 flex flex-col items-center justify-center transition-colors duration-300">
-      <main className="w-full max-w-3xl mx-auto bg-white/95 dark:bg-[#0B0E1A]/95 backdrop-blur-2xl border border-[#E2E8F8] dark:border-white/[0.08] rounded-3xl p-6 sm:p-10 md:p-12 shadow-[0_16px_50px_-12px_rgba(45,50,90,0.08)] dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)] relative overflow-hidden">
-        <div className="hidden dark:block absolute top-0 inset-x-12 h-[1.5px] bg-gradient-to-r from-[#00E5FF]/50 via-[#5668FF]/50 to-[#FF2E93]/50" />
+    <div className="min-h-screen w-full bg-[#F7F8FC] dark:bg-[#080A12] py-10 md:py-16 px-4 flex flex-col items-center justify-center transition-colors duration-300">
+      <main className="w-full max-w-3xl mx-auto bg-white dark:bg-[#0D101B]/95 backdrop-blur-2xl border border-[#E4E7F2] dark:border-white/[0.08] rounded-3xl p-6 sm:p-10 md:p-12 shadow-[0_16px_50px_-12px_rgba(45,50,90,0.08)] dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)] relative overflow-hidden">
+        <div className="hidden dark:block absolute top-0 inset-x-12 h-[1px] bg-gradient-to-r from-[#00E5FF]/50 via-[#5668FF]/50 to-[#FF2E93]/50" />
         {/* Navigation pill */}
         <Link
           to="/"
           aria-label="Back to Tools"
-          className="text-[#2D325A] dark:text-[#F8FAFC] bg-white dark:bg-[#171C30] border border-[#DCE6FA] dark:border-white/[0.08] hover:border-[#5668FF] px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm transition active:scale-95 flex items-center gap-1.5 w-fit mb-6"
+          className="text-[#2D325A] dark:text-[#F8FAFC] bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] hover:border-[#5668FF] px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm transition active:scale-95 flex items-center gap-1.5 w-fit mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>BACK TO TOOLS</span>
@@ -22,7 +22,7 @@ export default function Privacy() {
 
         {/* Security Header Badge */}
         <div className="flex flex-col items-start mb-2">
-          <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] dark:bg-[#171C30] border border-[#C7D4FF] dark:border-white/[0.1] flex items-center justify-center text-[#5668FF] dark:text-[#00E5FF] shrink-0 mb-4 shadow-[0_8px_20px_-6px_rgba(86,104,255,0.28)]">
+          <div className="w-12 h-12 rounded-2xl bg-[#F4F6FA] dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.1] flex items-center justify-center text-[#5668FF] dark:text-[#00E5FF] shrink-0 mb-4 shadow-[0_8px_20px_-6px_rgba(86,104,255,0.20)]">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <span className="pb-prism-text text-xs font-bold tracking-widest uppercase mb-1">
@@ -39,9 +39,9 @@ export default function Privacy() {
         {/* Inner Policy Cards */}
         <div className="space-y-4 mt-8">
           {/* Card 1 */}
-          <section className="bg-[#F4F7FF] dark:bg-[#111524] border border-[#DCE6FA] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5668FF]/40">
+          <section className="bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5668FF]/40">
             <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F8FAFC] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#171C30] border border-[#DCE6FA] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
+              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
                 <Lock className="w-4 h-4 text-[#5668FF] dark:text-[#00E5FF]" />
               </div>
               <span>1. Client-Side Sandboxing &amp; Zero Server Ingestion</span>
@@ -52,10 +52,10 @@ export default function Privacy() {
           </section>
 
           {/* Card 2 */}
-          <section className="bg-[#F4F7FF] dark:bg-[#111524] border border-[#DCE6FA] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#A855F7]/40">
+          <section className="bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#7C3AED]/40">
             <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F8FAFC] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#171C30] border border-[#DCE6FA] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
-                <Sparkles className="w-4 h-4 text-[#8B5CF6] dark:text-[#FF2E93]" />
+              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
+                <Sparkles className="w-4 h-4 text-[#7C3AED] dark:text-[#C084FC]" />
               </div>
               <span>2. Zero-Knowledge AI Assistant Routing</span>
             </h2>
@@ -68,10 +68,10 @@ export default function Privacy() {
           </section>
 
           {/* Card 3 */}
-          <section className="bg-[#F4F7FF] dark:bg-[#111524] border border-[#DCE6FA] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5668FF]/40">
+          <section className="bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5668FF]/40">
             <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F8FAFC] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#171C30] border border-[#DCE6FA] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
-                <ShieldCheck className="w-4 h-4 text-[#5668FF] dark:text-[#7D8BFF]" />
+              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
+                <ShieldCheck className="w-4 h-4 text-[#5668FF] dark:text-[#818EFF]" />
               </div>
               <span>3. Deterministic Metadata Scrubbing &amp; Local Persistence</span>
             </h2>
@@ -82,17 +82,17 @@ export default function Privacy() {
         </div>
 
         {/* Enterprise Trust Footer Row */}
-        <div className="border-t border-[#DCE6FA] dark:border-white/[0.08] mt-8 pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#848DB3] dark:text-slate-400">
+        <div className="border-t border-[#E4E7F2] dark:border-white/[0.08] mt-8 pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#848DB3] dark:text-slate-400">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-[#5668FF] dark:text-[#00E5FF]" />
             <span>Encryption: TLS 1.3 / In-Browser Sandbox</span>
           </div>
           <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#5668FF] dark:text-[#7D8BFF]" />
+            <Lock className="w-4 h-4 text-[#5668FF] dark:text-[#818EFF]" />
             <span>Cloud Telemetry: 0 Bytes</span>
           </div>
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-[#8B5CF6] dark:text-[#FF2E93]" />
+            <Zap className="w-4 h-4 text-[#7C3AED] dark:text-[#C084FC]" />
             <span>Compliance: GDPR &amp; SOC-2 Aligned Design</span>
           </div>
         </div>

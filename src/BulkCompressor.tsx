@@ -260,12 +260,12 @@ export default function BulkCompressor() {
           }
         />
       ) : (
-        <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
+        <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
           <div>
             {/* Header strip */}
-            <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F8] dark:border-white/[0.08]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E4E7F2] dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#00E5FF]/15 text-[#00B4D8] dark:text-[#00E5FF] flex items-center justify-center font-mono text-xs font-bold border border-[#00E5FF]/25">
+                <div className="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center font-mono text-xs font-bold border border-teal-500/20">
                   {files.length}
                 </div>
                 <div>
@@ -290,7 +290,7 @@ export default function BulkCompressor() {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isProcessing}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E2E8F8] dark:border-white/[0.08] transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] transition-all cursor-pointer"
                 >
                   + Add More
                 </button>
@@ -311,7 +311,7 @@ export default function BulkCompressor() {
 
             {/* Progress bar during active run */}
             {isProcessing && (
-              <div className="mt-4 p-4 rounded-xl bg-[#EEF2FF]/70 dark:bg-[#171C30] border border-[#5668FF]/30 space-y-2">
+              <div className="mt-4 p-4 rounded-xl bg-[#F4F6FA] dark:bg-[#191E32] border border-[#5668FF]/30 space-y-2">
                 <div className="flex justify-between text-xs font-mono">
                   <span className="font-semibold text-[#2D325A] dark:text-[#F8FAFC]">
                     Executing Parallel Optimization...
@@ -320,7 +320,7 @@ export default function BulkCompressor() {
                     {progress.current} / {progress.total} files ({progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0}%)
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#E2E8F8] dark:bg-[#0B0E1A] overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[#E4E7F2] dark:bg-[#0D101B] overflow-hidden">
                   <div
                     className="h-full pb-prism-bar rounded-full transition-all duration-200"
                     style={{ width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%` }}
@@ -344,10 +344,10 @@ export default function BulkCompressor() {
                 return (
                   <div
                     key={`${file.name}-${file.size}-${idx}`}
-                    className="flex items-center justify-between p-3 rounded-xl bg-[#EEF2FF]/50 dark:bg-[#171C30] hover:bg-white dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/[0.08] transition-all text-xs font-mono shadow-sm"
+                    className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#191E32] hover:bg-white dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] transition-all text-xs font-mono shadow-sm"
                   >
                     <div className="flex items-center gap-2.5 truncate pr-3">
-                      <span className="w-5 h-5 rounded bg-[#EEF2FF] dark:bg-[#111524] text-[#5668FF] dark:text-[#00E5FF] flex items-center justify-center text-[10px] shrink-0 font-bold border border-[#C7D4FF] dark:border-white/[0.08]">
+                      <span className="w-5 h-5 rounded bg-white dark:bg-[#131726] text-[#2D325A] dark:text-[#818EFF] flex items-center justify-center text-[10px] shrink-0 font-bold border border-[#E4E7F2] dark:border-white/[0.08]">
                         {idx + 1}
                       </span>
                       <span className="truncate font-medium text-[#2D325A] dark:text-[#F8FAFC]">{file.name}</span>
@@ -397,43 +397,56 @@ export default function BulkCompressor() {
   // ─── Right Precision Inspector Console (5 Columns) ───
   const inspectorContent = (
     <div className="space-y-4">
-      <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-md shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 font-bold">
+      {/* Signature Dusk Navy Jewel Telemetry Card */}
+      <div className="relative overflow-hidden p-5 rounded-2xl pb-jewel-card text-white space-y-3">
+        <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-[#00E5FF]/14 blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#FF2E93]/14 blur-2xl pointer-events-none" />
+
+        <div className="relative z-10 flex items-center justify-between">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#C7D4FF] font-bold">
             TOTAL SPACE SAVED
           </span>
         </div>
 
         {successfulFiles.length > 0 ? (
-          <div className="space-y-2">
+          <div className="relative z-10 space-y-2">
             <div>
-              <span className="text-4xl sm:text-5xl font-black font-mono tabular-nums chromatic-accent tracking-tight">
-                {formatBytes(totalReduction)}
+              <span className="text-4xl sm:text-5xl font-black font-mono tabular-nums text-white tracking-tight">
+                {formatBytes(totalReduction).replace(/\s+\S+$/, '')}{' '}
+                <span className="chromatic-accent">{formatBytes(totalReduction).split(' ').slice(-1)[0]}</span>
               </span>
             </div>
-            <div className="text-xs font-mono text-[#5A628A] dark:text-slate-400">
+            <div className="text-xs font-mono text-[#94A3B8]">
               Reduced from {formatBytes(totalOriginal)} by{' '}
-              {totalOriginal > 0 ? ((totalReduction / totalOriginal) * 100).toFixed(0) : 0}%
+              <span className="text-[#00E5FF] font-bold">
+                {totalOriginal > 0 ? ((totalReduction / totalOriginal) * 100).toFixed(0) : 0}%
+              </span>
             </div>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="relative z-10 space-y-3">
             <div>
-              <span className="text-4xl sm:text-5xl font-black font-mono tabular-nums chromatic-accent tracking-tight">
-                {formatBytes(Math.max(0, stats.totalOriginal - stats.totalCompressed))}
-              </span>
+              {(() => {
+                const formatted = formatBytes(Math.max(0, stats.totalOriginal - stats.totalCompressed));
+                const [val, unit] = formatted.split(' ');
+                return (
+                  <span className="text-4xl sm:text-5xl font-black font-mono tabular-nums text-white tracking-tight">
+                    {val} <span className="chromatic-accent">{unit}</span>
+                  </span>
+                );
+              })()}
             </div>
 
-            <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-[#E2E8F8] dark:border-white/[0.08]">
-              <span className="text-[#848DB3] dark:text-slate-400">Files Processed</span>
-              <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">{stats.count} files</span>
+            <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-white/10">
+              <span className="text-[#94A3B8]">Files Processed</span>
+              <span className="font-bold text-white">{stats.count} files</span>
             </div>
           </div>
         )}
       </div>
 
       {/* Batch Output Configuration Card */}
-      <div className="p-5 rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] shadow-sm space-y-4">
+      <div className="p-5 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] font-bold block">
             OUTPUT SETTINGS
@@ -455,7 +468,7 @@ export default function BulkCompressor() {
                 className={`min-h-[40px] py-2 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center justify-center ${
                   targetFormat === fmt
                     ? 'pb-prism-btn text-white border-transparent'
-                    : 'bg-white dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white'
+                    : 'bg-[#F4F6FA] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white'
                 }`}
               >
                 {fmt.toUpperCase()}
@@ -464,7 +477,7 @@ export default function BulkCompressor() {
           </div>
         </div>
 
-        <div className="space-y-1.5 pt-2 border-t border-[#E2E8F8] dark:border-white/[0.08]">
+        <div className="space-y-1.5 pt-2 border-t border-[#E4E7F2] dark:border-white/[0.08]">
           <label className="text-[11px] font-mono text-[#5A628A] dark:text-slate-400 font-semibold block">
             OPTIMIZATION PROFILE
           </label>
@@ -475,8 +488,8 @@ export default function BulkCompressor() {
               onClick={() => { setOptProfile('max_savings'); haptic(8); }}
               className={`p-2.5 rounded-xl text-left transition-all border cursor-pointer ${
                 optProfile === 'max_savings'
-                  ? 'bg-gradient-to-r from-[#EEF2FF] to-[#FCE7F3]/50 dark:bg-none dark:bg-[#171C30] border-[#5668FF] shadow-[0_4px_14px_-4px_rgba(86,104,255,0.28)]'
-                  : 'bg-white dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 dark:hover:bg-[#1F2640]'
+                  ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF] shadow-[0_4px_12px_-4px_rgba(86,104,255,0.22)]'
+                  : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 dark:hover:bg-[#212842]'
               }`}
             >
               <div className="text-xs font-bold font-mono text-[#2D325A] dark:text-[#F8FAFC]">Smallest File Size</div>
@@ -488,8 +501,8 @@ export default function BulkCompressor() {
               onClick={() => { setOptProfile('visually_lossless'); haptic(8); }}
               className={`p-2.5 rounded-xl text-left transition-all border cursor-pointer ${
                 optProfile === 'visually_lossless'
-                  ? 'bg-gradient-to-r from-[#EEF2FF] to-[#FCE7F3]/50 dark:bg-none dark:bg-[#171C30] border-[#5668FF] shadow-[0_4px_14px_-4px_rgba(86,104,255,0.28)]'
-                  : 'bg-white dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 dark:hover:bg-[#1F2640]'
+                  ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF] shadow-[0_4px_12px_-4px_rgba(86,104,255,0.22)]'
+                  : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 dark:hover:bg-[#212842]'
               }`}
             >
               <div className="text-xs font-bold font-mono text-[#2D325A] dark:text-[#F8FAFC]">Best Visual Quality</div>
@@ -519,7 +532,7 @@ export default function BulkCompressor() {
                 setCompressedFiles([]);
                 setFiles([]);
               }}
-              className="w-full h-11 md:h-10 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/[0.08] text-center cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full h-11 md:h-10 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Clear &amp; Add More</span>

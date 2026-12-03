@@ -33,10 +33,10 @@ export default function History() {
   const totalSaved = stats.totalOriginal - stats.totalCompressed;
 
   return (
-    <div className="min-h-dvh bg-[#F6F8FC] dark:bg-[#070912] flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-300">
+    <div className="min-h-dvh bg-[#F7F8FC] dark:bg-[#080A12] flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-300">
       <Navbar />
 
-      <main className="flex-1 bg-white/95 dark:bg-[#0B0E1A]/95 p-6 md:p-10 rounded-3xl max-w-4xl w-[calc(100%-2rem)] mx-auto text-center relative z-10 mt-2 mb-16 border border-[#E2E8F8] dark:border-white/[0.08] shadow-[0_10px_35px_-10px_rgba(45,50,90,0.06)] dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)]">
+      <main className="flex-1 bg-white dark:bg-[#0D101B]/95 p-6 md:p-10 rounded-3xl max-w-4xl w-[calc(100%-2rem)] mx-auto text-center relative z-10 mt-2 mb-16 border border-[#E4E7F2] dark:border-white/[0.08] shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)]">
         <span className="text-[10px] font-mono uppercase tracking-widest pb-prism-text font-bold block mb-2">
           YOUR ACTIVITY
         </span>
@@ -45,15 +45,24 @@ export default function History() {
           Storage History
         </h1>
 
-        <div className="relative overflow-hidden bg-gradient-to-b from-[#F0F4FF] to-white dark:from-[#171C30] dark:to-[#111524] border border-[#D8E0F8] dark:border-white/[0.08] p-6 rounded-2xl mb-8 max-w-md mx-auto shadow-sm">
-          <div className="hidden dark:block absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-r from-[#00E5FF]/50 via-[#5668FF]/50 to-[#FF2E93]/50" />
-          <span className="text-xs font-mono text-[#848DB3] dark:text-slate-400 uppercase tracking-wider block mb-1">
+        <div className="relative overflow-hidden pb-jewel-card p-6 rounded-2xl mb-8 max-w-md mx-auto text-white">
+          <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-[#00E5FF]/15 blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#FF2E93]/15 blur-2xl pointer-events-none" />
+          <span className="relative z-10 text-xs font-mono text-[#C7D4FF] uppercase tracking-wider block mb-1">
             Total Space Reclaimed
           </span>
-          <div className="text-5xl md:text-6xl font-black font-mono tabular-nums chromatic-accent mb-2">
-            {formatBytes(totalSaved > 0 ? totalSaved : 0)}
+          <div className="relative z-10 text-5xl md:text-6xl font-black font-mono tabular-nums text-white mb-2">
+            {(() => {
+              const formatted = formatBytes(totalSaved > 0 ? totalSaved : 0);
+              const [val, unit] = formatted.split(' ');
+              return (
+                <>
+                  {val} <span className="chromatic-accent">{unit}</span>
+                </>
+              );
+            })()}
           </div>
-          <p className="text-xs font-mono text-[#848DB3] dark:text-slate-400">
+          <p className="relative z-10 text-xs font-mono text-[#94A3B8]">
             Across {stats.count.toLocaleString()} file{stats.count === 1 ? '' : 's'} compressed
           </p>
         </div>
@@ -78,7 +87,7 @@ export default function History() {
               return (
                 <div
                   key={entry.id}
-                  className="bg-[#EEF2FF]/60 dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono"
+                  className="bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono"
                 >
                   <div className="min-w-0 flex-1 pr-3">
                     <span className="truncate block text-xs sm:text-sm font-semibold text-[#2D325A] dark:text-[#F8FAFC]" title={entry.fileName}>
@@ -89,7 +98,7 @@ export default function History() {
                   <div className="shrink-0 flex items-center gap-1.5 text-xs">
                     <span className="text-[#848DB3] dark:text-slate-400 line-through">{formatBytes(entry.originalSize)}</span>
                     <span className="text-[#5668FF] dark:text-[#00E5FF] font-bold">→ {formatBytes(entry.compressedSize)}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#00E5FF]/15 via-[#5668FF]/15 to-[#FF2E93]/15 dark:bg-[#171C30] text-[#5668FF] dark:text-[#818DFF] border border-[#C7D4FF] dark:border-white/10 font-bold text-[10px]">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold text-[10px]">
                       -{reduction}%
                     </span>
                   </div>
@@ -105,7 +114,7 @@ export default function History() {
             className={`px-5 py-2.5 rounded-xl font-mono text-xs font-bold transition-all cursor-pointer ${
               confirmClear
                 ? 'bg-rose-500 text-white'
-                : 'bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] text-[#5A628A] dark:text-slate-300 hover:text-rose-500 border border-[#E2E8F8] dark:border-white/10'
+                : 'bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#5A628A] dark:text-slate-300 hover:text-rose-500 border border-[#E4E7F2] dark:border-white/10'
             }`}
           >
             {confirmClear ? 'Click again to permanently erase history' : 'Clear Ledger History'}

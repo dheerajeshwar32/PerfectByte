@@ -9,40 +9,40 @@
 
 @layer base {
   :root {
-    /* Light Mode Surfaces — Cool Ice Alabaster */
-    --pb-canvas: #F6F8FC;
+    /* Light Mode Surfaces — Cool Editorial Porcelain & Platinum */
+    --pb-canvas: #F7F8FC;
     --pb-surface: #FFFFFF;
-    --pb-control: #EEF2FF;
-    --pb-control-hover: #E0E7FF;
+    --pb-control: #F4F6FA;
+    --pb-control-hover: #EAEFF7;
 
     /* Light Specular Border & Highlight */
-    --pb-border: rgba(0, 0, 0, 0.08);
-    --pb-specular: rgba(255, 255, 255, 0.95);
+    --pb-border: rgba(45, 50, 90, 0.09);
+    --pb-specular: rgba(255, 255, 255, 0.96);
 
     /* Light Dot-Matrix */
-    --pb-dot: rgba(0, 0, 0, 0.07);
+    --pb-dot: rgba(45, 50, 90, 0.06);
 
     /* Theme color for meta tag sync */
-    --pb-theme-color: #F6F8FC;
+    --pb-theme-color: #F7F8FC;
   }
 
   .dark {
     /* Dark Mode Surfaces — 4-Tier OG Cosmic Obsidian Hierarchy (Zero Stark Black) */
-    --pb-canvas: #070912;
-    --pb-surface: #0B0E1A;
-    --pb-card: #111524;
-    --pb-control: #171C30;
-    --pb-control-hover: #1F2640;
+    --pb-canvas: #080A12;
+    --pb-surface: #0D101B;
+    --pb-card: #131726;
+    --pb-control: #191E32;
+    --pb-control-hover: #212842;
 
     /* Dark Specular Border with Crisp Obsidian Rim Luminance */
-    --pb-border: rgba(148, 163, 255, 0.14);
+    --pb-border: rgba(255, 255, 255, 0.08);
     --pb-specular: rgba(255, 255, 255, 0.07);
 
     /* Dark Dot-Matrix */
-    --pb-dot: rgba(130, 145, 255, 0.10);
+    --pb-dot: rgba(148, 163, 255, 0.08);
 
     /* Theme color for meta tag sync */
-    --pb-theme-color: #070912;
+    --pb-theme-color: #080A12;
   }
 }
 
@@ -52,80 +52,90 @@
 
 html, body {
   -webkit-tap-highlight-color: transparent;
-  background-color: #F6F8FC;
+  background-color: #F7F8FC;
   color: #2D325A;
 }
 
 .dark, .dark body {
-  background-color: #070912;
+  background-color: #080A12;
   color: #F8FAFC;
 }
 
 /* ═══════════════════════════════════════════════════
-   Logo-Inspired Chromatic Prism & Glitter Tokens
-   (#00E5FF Cyan <-> #5668FF Periwinkle <-> #FF2E93 Magenta)
+   Logo-Inspired Chromatic Optical Accents
+   (#2D325A Dusk Navy + #5668FF Periwinkle + #00E5FF/#FF2E93 Split)
    ═══════════════════════════════════════════════════ */
 
 .chromatic-accent {
   color: #5668FF;
-  text-shadow: -1.3px 0px 0px rgba(0, 229, 255, 0.78), 1.3px 0px 0px rgba(255, 46, 147, 0.68);
+  text-shadow: -1.2px 0px 0px rgba(0, 229, 255, 0.72), 1.2px 0px 0px rgba(255, 46, 147, 0.62);
 }
 
 .dark .chromatic-accent {
-  color: #7D8BFF;
-  text-shadow: -1.4px 0px 0px rgba(0, 229, 255, 0.85), 1.4px 0px 0px rgba(255, 46, 147, 0.78);
+  color: #818EFF;
+  text-shadow: -1.3px 0px 0px rgba(0, 229, 255, 0.82), 1.3px 0px 0px rgba(255, 46, 147, 0.72);
 }
 
 .pb-prism-text {
-  background: linear-gradient(95deg, #00D2FF 0%, #5668FF 48%, #FF2E93 100%);
+  background: linear-gradient(95deg, #0EA5E9 0%, #5668FF 58%, #3B49C8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .dark .pb-prism-text {
-  background: linear-gradient(95deg, #22E5FF 0%, #7C8EFF 48%, #FF55AC 100%);
+  background: linear-gradient(95deg, #22E5FF 0%, #818EFF 55%, #EC4899 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .pb-prism-bar {
-  background: linear-gradient(90deg, #00E5FF 0%, #5668FF 52%, #FF2E93 100%);
-  box-shadow: 0 0 12px rgba(86, 104, 255, 0.42);
+  background: linear-gradient(90deg, #06B6D4 0%, #5668FF 100%);
+  box-shadow: 0 0 10px rgba(86, 104, 255, 0.35);
+}
+
+.pb-jewel-card {
+  background: linear-gradient(135deg, #323867 0%, #262B52 55%, #1A1E3B 100%);
+  border: 1px solid rgba(86, 104, 255, 0.32);
+  box-shadow: 0 14px 32px -8px rgba(45, 50, 90, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.dark .pb-jewel-card {
+  background: linear-gradient(135deg, #171C30 0%, #101423 60%, #090C16 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .pb-prism-btn {
-  background: linear-gradient(135deg, #5668FF 0%, #685CFF 54%, #9333EA 100%);
+  background: linear-gradient(180deg, #6172FF 0%, #4E5EF5 55%, #4150DD 100%);
   color: #FFFFFF;
   box-shadow:
-    0 8px 24px -4px rgba(86, 104, 255, 0.44),
-    -4px 4px 16px -6px rgba(0, 229, 255, 0.24),
-    4px 4px 16px -6px rgba(255, 46, 147, 0.22),
+    0 8px 22px -4px rgba(86, 104, 255, 0.40),
+    0 0 14px -5px rgba(0, 229, 255, 0.20),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .pb-prism-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4B5EFF 0%, #5C4EFF 54%, #A855F7 100%);
+  background: linear-gradient(180deg, #6E7EFF 0%, #5668FF 55%, #4858E8 100%);
   box-shadow:
-    0 10px 28px -4px rgba(86, 104, 255, 0.56),
-    -5px 5px 18px -5px rgba(0, 229, 255, 0.36),
-    5px 5px 18px -5px rgba(255, 46, 147, 0.34),
+    0 10px 26px -4px rgba(86, 104, 255, 0.52),
+    -4px 4px 16px -6px rgba(0, 229, 255, 0.28),
+    4px 4px 16px -6px rgba(255, 46, 147, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
-.dark .pb-prism-btn:disabled,
 .pb-prism-btn:disabled {
-  background: #E8EEFF;
-  color: rgba(86, 104, 255, 0.72);
-  border: 1px solid #C7D4FF;
+  background: #F1F4FA;
+  color: #7C86A8;
+  border: 1px solid #E2E7F2;
   box-shadow: none;
 }
 
 .dark .pb-prism-btn:disabled {
-  background: #171C30;
-  color: #7D89B0;
-  border: 1px solid rgba(148, 163, 255, 0.16);
+  background: #191E32;
+  color: #64748B;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Re-allow selectable text inside user-facing content & inputs */
@@ -238,11 +248,11 @@ textarea,
    ═══════════════════════════════════════════════════ */
 
 .bg-checkerboard {
-  background-image: conic-gradient(#E4E4E7 90deg, #F4F4F5 90deg 180deg, #E4E4E7 180deg 270deg, #F4F4F5 270deg);
+  background-image: conic-gradient(#EAEDF4 90deg, #F8FAFC 90deg 180deg, #EAEDF4 180deg 270deg, #F8FAFC 270deg);
   background-size: 16px 16px;
 }
 .dark .bg-checkerboard {
-  background-image: conic-gradient(#171C30 90deg, #0D101B 90deg 180deg, #171C30 180deg 270deg, #0D101B 270deg);
+  background-image: conic-gradient(#191E32 90deg, #0D101B 90deg 180deg, #191E32 180deg 270deg, #0D101B 270deg);
   background-size: 16px 16px;
 }
 

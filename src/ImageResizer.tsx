@@ -251,11 +251,11 @@ export default function ImageResizer() {
           }
         />
       ) : (
-        <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
+        <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
           <div>
-            <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F8] dark:border-white/[0.08]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E4E7F2] dark:border-white/[0.08]">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-[#FF2E93]/10 text-[#FF2E93] flex items-center justify-center font-bold shrink-0 border border-[#FF2E93]/20">
+                <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center font-bold shrink-0 border border-rose-500/20">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                   </svg>
@@ -282,14 +282,14 @@ export default function ImageResizer() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E2E8F8] dark:border-white/[0.08] transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] transition-all cursor-pointer"
                 >
                   Change Image
                 </button>
               </div>
             </div>
 
-            <div className="mt-4 relative w-full h-[320px] sm:h-[350px] rounded-xl overflow-hidden bg-[#F6F8FC] dark:bg-[#0B0E1A] border border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-center bg-checkerboard">
+            <div className="mt-4 relative w-full h-[320px] sm:h-[350px] rounded-xl overflow-hidden bg-[#F7F8FC] dark:bg-[#0D101B] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center bg-checkerboard">
               {(resultUrl || previewUrl) && (
                 <img
                   src={resultUrl || previewUrl}
@@ -298,16 +298,16 @@ export default function ImageResizer() {
                 />
               )}
 
-              <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0B0E1A]/90 backdrop-blur-md text-white font-mono text-[10px] font-bold border border-white/15 flex items-center gap-1.5 shadow-md">
+              <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0D101B]/90 backdrop-blur-md text-white font-mono text-[10px] font-bold border border-white/15 flex items-center gap-1.5 shadow-md">
                 <span className={`w-1.5 h-1.5 rounded-full ${resultUrl ? 'bg-[#00E5FF]' : 'bg-[#5668FF]'}`} />
                 <span>{resultUrl ? 'RESIZED OUTPUT' : 'LIVE PREVIEW'}</span>
               </div>
 
-              <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0B0E1A]/90 backdrop-blur-md text-white font-mono text-[10px] border border-white/15 shadow-md">
+              <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0D101B]/90 backdrop-blur-md text-white font-mono text-[10px] border border-white/15 shadow-md">
                 {resultUrl ? `${width} × ${height} px` : `Target: ${width || '—'} × ${height || '—'} px`}
               </div>
 
-              <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0B0E1A]/90 backdrop-blur-md text-white font-mono text-[10px] border border-white/15 shadow-md">
+              <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0D101B]/90 backdrop-blur-md text-white font-mono text-[10px] border border-white/15 shadow-md">
                 Ratio: {calculateCurrentRatio()}
               </div>
 
@@ -319,7 +319,7 @@ export default function ImageResizer() {
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
+          <div className="pt-4 mt-4 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
               <span>Lanczos-3 / High Quality Resampling</span>
@@ -340,7 +340,7 @@ export default function ImageResizer() {
   // ─── 5-Column Right Inspector Console ───
   const inspectorContent = (
     <div className="flex flex-col gap-4">
-      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] space-y-4 shadow-sm">
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] space-y-4 shadow-sm">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] block font-bold">
             IMAGE DIMENSIONS
@@ -350,8 +350,8 @@ export default function ImageResizer() {
             onClick={handleToggleLock}
             className={`text-xs font-mono font-semibold px-2.5 py-1 rounded-lg transition-all border flex items-center gap-1.5 cursor-pointer ${
               lockRatio
-                ? 'bg-gradient-to-r from-[#EEF2FF] to-[#FCE7F3]/60 dark:bg-none dark:bg-[#171C30] border-[#5668FF]/50 text-[#5668FF] dark:text-[#00E5FF] shadow-sm'
-                : 'bg-[#EEF2FF] dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] text-[#5A628A] hover:text-[#2D325A] dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF]/50 text-[#5668FF] dark:text-[#00E5FF] shadow-sm'
+                : 'bg-[#F4F6FA] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] hover:text-[#2D325A] dark:text-slate-400 dark:hover:text-white'
             }`}
           >
             {lockRatio ? (
@@ -382,7 +382,7 @@ export default function ImageResizer() {
                 onChange={(e) => handleWidthChange(e.target.value)}
                 placeholder="Width"
                 aria-label="Target width in pixels"
-                className="w-full pl-3 pr-10 py-2.5 rounded-xl text-base md:text-sm font-mono font-bold bg-[#EEF2FF]/60 dark:bg-[#171C30] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E2E8F8] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner"
+                className="w-full pl-3 pr-10 py-2.5 rounded-xl text-base md:text-sm font-mono font-bold bg-[#F4F6FA] dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner"
               />
               <span className="absolute right-3 text-[10px] font-mono font-bold text-[#848DB3] dark:text-slate-400 pointer-events-none select-none">
                 PX
@@ -403,7 +403,7 @@ export default function ImageResizer() {
                 onChange={(e) => handleHeightChange(e.target.value)}
                 placeholder="Height"
                 aria-label="Target height in pixels"
-                className="w-full pl-3 pr-10 py-2.5 rounded-xl text-base md:text-sm font-mono font-bold bg-[#EEF2FF]/60 dark:bg-[#171C30] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E2E8F8] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner"
+                className="w-full pl-3 pr-10 py-2.5 rounded-xl text-base md:text-sm font-mono font-bold bg-[#F4F6FA] dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner"
               />
               <span className="absolute right-3 text-[10px] font-mono font-bold text-[#848DB3] dark:text-slate-400 pointer-events-none select-none">
                 PX
@@ -412,13 +412,13 @@ export default function ImageResizer() {
           </div>
         </div>
 
-        <div className="pt-2 border-t border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
+        <div className="pt-2 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
           <span>Active Aspect Ratio</span>
           <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">{calculateCurrentRatio()}</span>
         </div>
       </div>
 
-      <div className="p-4 sm:p-5 rounded-2xl bg-white/95 dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] space-y-3 shadow-sm">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] space-y-3 shadow-sm">
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 block font-bold">
           STANDARD PRESETS
         </span>
@@ -433,8 +433,8 @@ export default function ImageResizer() {
                 onClick={() => handlePresetClick(p)}
                 className={`p-2.5 md:p-3 rounded-xl text-left transition-all border flex flex-col justify-between cursor-pointer ${
                   isSelected
-                    ? 'bg-gradient-to-r from-[#EEF2FF] to-[#FCE7F3]/50 dark:bg-none dark:bg-[#171C30] border-[#5668FF] shadow-[0_4px_14px_-4px_rgba(86,104,255,0.28)]'
-                    : 'bg-[#EEF2FF]/50 dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] hover:border-[#5668FF]/40 hover:bg-[#EEF2FF] dark:hover:bg-[#1F2640]'
+                    ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF] shadow-[0_4px_12px_-4px_rgba(86,104,255,0.22)]'
+                    : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] hover:border-[#5668FF]/40 hover:bg-[#F1F4FA] dark:hover:bg-[#212842]'
                 }`}
               >
                 <div className="text-[12px] font-semibold leading-tight text-[#2D325A] dark:text-[#F8FAFC] mb-1">
@@ -442,7 +442,7 @@ export default function ImageResizer() {
                 </div>
                 <div className="flex items-center justify-between gap-1 text-[10px] font-mono text-[#5A628A] dark:text-slate-400">
                   <span>{p.width} × {p.height} px</span>
-                  <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-white/80 dark:bg-[#1F2640] text-[#5A628A] dark:text-slate-300 shrink-0 border border-[#E2E8F8] dark:border-white/[0.08]">
+                  <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-white dark:bg-[#212842] text-[#5A628A] dark:text-slate-300 shrink-0 border border-[#E4E7F2] dark:border-white/[0.08]">
                     {p.ratio}
                   </span>
                 </div>
@@ -470,7 +470,7 @@ export default function ImageResizer() {
                 clearResultUrl();
                 setResultBlob(null);
               }}
-              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/[0.08] text-center cursor-pointer"
+              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer"
             >
               ← Resize Another Image
             </button>

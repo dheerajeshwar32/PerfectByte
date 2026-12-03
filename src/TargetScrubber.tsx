@@ -113,9 +113,9 @@ export default function TargetScrubber({
   const isAtDetent = DETENTS.some((d) => d.kb === value);
 
   return (
-    <div className="space-y-3 md:space-y-4 rounded-2xl p-3.5 sm:p-5 border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl shadow-[0_10px_35px_-10px_rgba(45,50,90,0.06)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+    <div className="space-y-3 md:space-y-4 rounded-2xl p-3.5 sm:p-5 border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] backdrop-blur-xl shadow-[0_10px_30px_-12px_rgba(45,50,90,0.06)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
       {/* ─── Digital Byte Readout Hardware Card ─── */}
-      <div className="relative overflow-hidden rounded-2xl p-3.5 md:p-6 bg-gradient-to-br from-[#343A68] via-[#2D325A] to-[#202442] dark:from-[#171C30] dark:via-[#111524] dark:to-[#0B0E1A] text-white shadow-[0_14px_32px_-8px_rgba(45,50,90,0.28)] dark:shadow-[0_16px_36px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.08)] border border-[#5668FF]/35 dark:border-white/[0.1]">
+      <div className="relative overflow-hidden rounded-2xl p-3.5 md:p-6 pb-jewel-card text-white">
         {/* Subtle Cyan + Magenta Chromatic Corner Sparks */}
         <div className="absolute -top-12 -left-12 w-36 h-36 rounded-full bg-[#00E5FF]/15 blur-2xl pointer-events-none" />
         <div className="absolute -bottom-12 -right-12 w-36 h-36 rounded-full bg-[#FF2E93]/15 blur-2xl pointer-events-none" />
@@ -192,7 +192,7 @@ export default function TargetScrubber({
       <div className="space-y-1.5 pt-0.5">
         <div className="relative py-2 flex items-center">
           {/* Single unified custom slider track with Logo Prism fill */}
-          <div className="relative h-2 w-full rounded-full bg-[#E2E8F8] dark:bg-[#171C30] overflow-hidden">
+          <div className="relative h-2 w-full rounded-full bg-[#E4E7F2] dark:bg-[#191E32] overflow-hidden">
             <div
               className="absolute left-0 top-0 h-full rounded-full pb-prism-bar"
               style={{ width: `${sliderPercent}%` }}
@@ -201,7 +201,7 @@ export default function TargetScrubber({
 
           {/* Active Thumb centered vertically on track */}
           <div
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 md:w-5 md:h-5 rounded-full bg-white dark:bg-[#171C30] border-2 border-[#5668FF] shadow-[0_2px_10px_rgba(86,104,255,0.5),-2px_0_8px_rgba(0,229,255,0.35),2px_0_8px_rgba(255,46,147,0.3)] z-10 transition-transform active:scale-110"
+            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 md:w-5 md:h-5 rounded-full bg-white dark:bg-[#191E32] border-2 border-[#5668FF] shadow-[0_2px_10px_rgba(86,104,255,0.5),-2px_0_8px_rgba(0,229,255,0.35),2px_0_8px_rgba(255,46,147,0.3)] z-10 transition-transform active:scale-110"
             style={{ left: `calc(10px + (${sliderPercent} / 100) * (100% - 20px))` }}
           />
 
@@ -313,15 +313,15 @@ export default function TargetScrubber({
                 }}
                 className={`p-2.5 rounded-xl text-left transition-all border flex items-center gap-2.5 cursor-pointer ${
                   isCurrent
-                    ? 'bg-gradient-to-r from-[#EEF2FF] via-[#EEF2FF] to-[#FCE7F3]/50 dark:bg-none dark:bg-[#171C30] border-[#5668FF] shadow-[0_4px_14px_-4px_rgba(86,104,255,0.28)] dark:shadow-[0_0_16px_-4px_rgba(86,104,255,0.35)]'
-                    : 'bg-white dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] hover:border-[#5668FF]/50 dark:hover:bg-[#1F2640] hover:bg-[#F6F8FC]'
+                    ? 'bg-[#EEF1FF] dark:bg-[#191E32] border-[#5668FF] shadow-[0_4px_14px_-4px_rgba(86,104,255,0.22)] dark:shadow-[0_0_16px_-4px_rgba(86,104,255,0.35)]'
+                    : 'bg-[#F8FAFC] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] hover:border-[#5668FF]/50 dark:hover:bg-[#212842] hover:bg-[#F1F4FA]'
                 }`}
               >
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                     isCurrent
                       ? 'pb-prism-btn text-white shadow-sm'
-                      : 'bg-[#EEF2FF] dark:bg-[#111524] text-[#5668FF] dark:text-[#7D8BFF] border border-transparent dark:border-white/[0.06]'
+                      : 'bg-white dark:bg-[#131726] text-[#5668FF] dark:text-[#818EFF] border border-[#E4E7F2] dark:border-white/[0.06]'
                   }`}
                 >
                   <IconComp className="w-4 h-4" />

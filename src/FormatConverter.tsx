@@ -169,11 +169,11 @@ export default function FormatConverter() {
           }
         />
       ) : (
-        <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E2E8F8] dark:border-white/[0.08] bg-white/95 dark:bg-[#111524] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
+        <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
           <div>
-            <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F8] dark:border-white/[0.08]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E4E7F2] dark:border-white/[0.08]">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] dark:bg-[#171C30] text-[#5668FF] dark:text-[#00E5FF] border border-[#C7D4FF] dark:border-white/[0.08] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#F4F6FA] dark:bg-[#191E32] text-[#0284C7] dark:text-[#38BDF8] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center shrink-0">
                   <ArrowLeftRight className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -198,14 +198,14 @@ export default function FormatConverter() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E2E8F8] dark:border-white/[0.08] transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] transition-all cursor-pointer"
                 >
                   Change Image
                 </button>
               </div>
             </div>
 
-            <div className="mt-4 relative w-full h-[320px] sm:h-[350px] rounded-xl overflow-hidden bg-[#F6F8FC] dark:bg-[#0B0E1A] border border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-center bg-checkerboard">
+            <div className="mt-4 relative w-full h-[320px] sm:h-[350px] rounded-xl overflow-hidden bg-[#F7F8FC] dark:bg-[#0D101B] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center bg-checkerboard">
               {(resultUrl || previewUrl) && (
                 <img
                   src={resultUrl || previewUrl}
@@ -214,13 +214,13 @@ export default function FormatConverter() {
                 />
               )}
 
-              <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0B0E1A]/90 backdrop-blur-md text-white font-mono text-[10px] font-bold border border-white/15 flex items-center gap-1.5 shadow-md">
+              <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0D101B]/90 backdrop-blur-md text-white font-mono text-[10px] font-bold border border-white/15 flex items-center gap-1.5 shadow-md">
                 <span className={`w-1.5 h-1.5 rounded-full ${result ? 'bg-[#00E5FF]' : 'bg-[#5668FF]'}`} />
                 <span>{result ? `${result.format} OUTPUT` : 'SOURCE IMAGE'}</span>
               </div>
 
               {meta && (
-                <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0B0E1A]/90 backdrop-blur-md text-white font-mono text-[10px] border border-white/15 shadow-md">
+                <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#2D325A]/85 dark:bg-[#0D101B]/90 backdrop-blur-md text-white font-mono text-[10px] border border-white/15 shadow-md">
                   {meta.width} × {meta.height} px
                 </div>
               )}
@@ -233,7 +233,7 @@ export default function FormatConverter() {
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-[#E2E8F8] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
+          <div className="pt-4 mt-4 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
               <span>@jsquash SIMD WebAssembly Codecs</span>
@@ -248,7 +248,7 @@ export default function FormatConverter() {
   // ─── 5-Column Right Inspector Console ───
   const inspectorContent = (
     <div className="flex flex-col gap-4">
-      <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] space-y-4 shadow-sm">
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] space-y-4 shadow-sm">
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] block font-bold">
           TARGET CODEC
         </span>
@@ -267,7 +267,7 @@ export default function FormatConverter() {
                 className={`py-3 px-4 rounded-xl text-xs font-mono font-bold transition-all border cursor-pointer ${
                   isSelected
                     ? 'pb-prism-btn text-white border-transparent'
-                    : 'bg-[#EEF2FF]/50 dark:bg-[#171C30] border-[#E2E8F8] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white'
+                    : 'bg-[#F4F6FA] dark:bg-[#191E32] border-[#E4E7F2] dark:border-white/[0.08] text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white'
                 }`}
               >
                 {fmt.toUpperCase()}
@@ -277,7 +277,7 @@ export default function FormatConverter() {
         </div>
 
         {targetFormat !== 'png' && (
-          <div className="space-y-2 pt-3 border-t border-[#E2E8F8] dark:border-white/[0.08]">
+          <div className="space-y-2 pt-3 border-t border-[#E4E7F2] dark:border-white/[0.08]">
             <div className="flex justify-between text-xs font-mono">
               <span className="text-[#5A628A] dark:text-slate-400">Quality Factor</span>
               <span className="font-bold pb-prism-text">{quality}%</span>
@@ -296,20 +296,20 @@ export default function FormatConverter() {
       </div>
 
       {file && (
-        <div className="p-5 rounded-2xl bg-white/95 dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] space-y-2.5 text-xs font-mono shadow-sm">
-          <div className="flex justify-between items-center text-[#5A628A] dark:text-slate-400">
+        <div className="p-5 rounded-2xl pb-jewel-card text-white space-y-2.5 text-xs font-mono">
+          <div className="flex justify-between items-center text-[#94A3B8]">
             <span>Source Payload</span>
-            <span className="font-semibold text-[#2D325A] dark:text-[#F8FAFC]">{formatBytes(file.size)}</span>
+            <span className="font-semibold text-white">{formatBytes(file.size)}</span>
           </div>
           {result && (
             <>
-              <div className="flex justify-between items-center text-[#5A628A] dark:text-slate-400">
+              <div className="flex justify-between items-center text-[#94A3B8]">
                 <span>Output Payload</span>
-                <span className="font-semibold text-[#5668FF] dark:text-[#00E5FF]">{formatBytes(result.size)}</span>
+                <span className="font-semibold text-[#00E5FF]">{formatBytes(result.size)}</span>
               </div>
-              <div className="flex justify-between items-center border-t border-[#E2E8F8] dark:border-white/[0.08] pt-2 text-[#5A628A] dark:text-slate-400">
+              <div className="flex justify-between items-center border-t border-white/10 pt-2 text-[#94A3B8]">
                 <span>Ratio Delta</span>
-                <span className="font-bold pb-prism-text">
+                <span className="font-bold chromatic-accent">
                   {result.size <= file.size
                     ? `-${Math.round((1 - result.size / file.size) * 100)}%`
                     : `+${Math.round((result.size / file.size - 1) * 100)}%`}
@@ -339,7 +339,7 @@ export default function FormatConverter() {
                 clearPreviewUrl();
                 clearResultUrl();
               }}
-              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] dark:bg-[#171C30] dark:hover:bg-[#1F2640] border border-[#E2E8F8] dark:border-white/[0.08] text-center cursor-pointer"
+              className="w-full py-2.5 text-xs font-mono text-[#5A628A] hover:text-[#2D325A] dark:text-slate-300 dark:hover:text-white transition-colors rounded-xl bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] text-center cursor-pointer"
             >
               ← Convert Another File
             </button>
@@ -367,7 +367,7 @@ export default function FormatConverter() {
         )}
       </div>
 
-      <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#111524] border border-[#E2E8F8] dark:border-white/[0.08] space-y-2 text-xs font-mono text-[#5A628A] dark:text-slate-400 shadow-sm">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] space-y-2 text-xs font-mono text-[#5A628A] dark:text-slate-400 shadow-sm">
         <div className="flex items-center justify-between">
           <span>Encoder</span>
           <span className="text-[#2D325A] dark:text-[#F8FAFC] font-semibold">@jsquash WebAssembly</span>
@@ -378,7 +378,7 @@ export default function FormatConverter() {
         </div>
         <div className="flex items-center justify-between">
           <span>Telemetry</span>
-          <span className="text-[#5668FF] dark:text-[#FF2E93] font-semibold">Zero Server Contact</span>
+          <span className="text-[#2D325A] dark:text-[#F8FAFC] font-semibold">Zero Server Contact</span>
         </div>
       </div>
     </div>
