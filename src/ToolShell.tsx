@@ -3,18 +3,18 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTheme } from './ThemeContext';
 import KbdShortcut from './components/KbdShortcut';
+import CommandOrbIcon from './components/CommandOrbIcon';
+import StudioWorkspaceHeader from './components/StudioWorkspaceHeader';
 import {
   Target,
   Zap,
   FileText,
   Maximize2,
   ArrowLeftRight,
-  Sparkles,
   History as HistoryIcon,
   Sun,
   Moon,
   ArrowLeft,
-  Lock,
 } from 'lucide-react';
 
 interface ToolShellProps {
@@ -44,7 +44,7 @@ const TOOL_TABS = [
   { path: '/pdf-tools', label: 'PDF Studio', icon: FileText },
   { path: '/resize', label: 'Resizer', icon: Maximize2 },
   { path: '/convert', label: 'Convert', icon: ArrowLeftRight },
-  { path: '/assistant', label: 'AI Command', icon: Sparkles },
+  { path: '/assistant', label: 'AI Command', icon: CommandOrbIcon },
 ];
 
 const ROUTE_ALIASES: Record<string, string> = {
@@ -70,8 +70,8 @@ export default function ToolShell({
   canvas,
   inspector,
   title,
-  badgeText = 'EXACT SIZE LIMIT',
-  privacyText = '100% Private • Processed on your device',
+  badgeText = 'Exact size limit',
+  privacyText = '100% Private · Processed on your device',
   aiDrawer,
   onToggleAiDrawer,
 }: ToolShellProps) {
@@ -170,7 +170,7 @@ export default function ToolShell({
 
           {/* Right: AI Drawer Trigger + History + Theme Toggle */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* AI Trigger (hidden on mobile, present in bottom dock) */}
+            {/* AI Trigger (weightless ceramic porcelain capsule) */}
             <button
               type="button"
               onClick={() => {
@@ -181,11 +181,14 @@ export default function ToolShell({
                 }
               }}
               title="AI Command"
-              className="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F3FF] hover:bg-[#EDE9FE] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#6D28D9] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#A855F7]/30 text-xs font-semibold font-sans transition-all shadow-sm cursor-pointer"
+              aria-current={normalizedRoute === '/assistant' ? 'page' : undefined}
+              className={`hidden md:inline-flex items-center font-sans pb-ai-trigger cursor-pointer ${
+                normalizedRoute === '/assistant' ? 'pb-ai-trigger-active' : ''
+              }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#C084FC]" />
-              <span>AI</span>
-              <KbdShortcut keys={['mod', 'J']} variant="ai" className="hidden sm:inline-flex" />
+              <CommandOrbIcon className="w-[14px] h-[14px] shrink-0" />
+              <span className="text-[13px] font-semibold tracking-[-0.01em]">AI</span>
+              <KbdShortcut keys={['mod', 'J']} className="hidden sm:inline-flex" />
             </button>
 
             {/* History Shortcut */}
@@ -217,7 +220,7 @@ export default function ToolShell({
       {/* ─── Main Studio Stage (Centered 12-Column Glassmorphic Bento Frame) ─── */}
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-3.5 sm:px-5 md:px-8 py-3 sm:py-6 flex flex-col pb-28 md:pb-8 box-border overflow-x-hidden">
         <div
-          className="w-full flex-1 p-3 sm:p-4 md:p-8 rounded-2xl md:rounded-3xl border-0 md:border border-[#E4E7F2] dark:border-white/[0.08] bg-transparent md:bg-white/95 md:dark:bg-[#0D101B]/95 shadow-none md:shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:md:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-2xl relative overflow-hidden flex flex-col"
+          className="w-full flex-1 rounded-2xl md:rounded-3xl border-0 md:border border-[#E4E7F2] dark:border-white/[0.08] bg-transparent md:bg-white/95 md:dark:bg-[#0D101B]/95 shadow-none md:shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:md:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-2xl relative overflow-hidden flex flex-col"
         >
           {/* Subtle Per-Tool Pastel Wash Matching Homepage Card Identity */}
           <div className="hidden md:block absolute inset-0 pointer-events-none" style={{ background: ambientBackground }} />
@@ -225,29 +228,14 @@ export default function ToolShell({
           <div className="hidden md:block absolute top-0 inset-x-12 h-[1px] bg-gradient-to-r from-transparent via-[#00E5FF]/45 to-transparent opacity-55 dark:opacity-75 pointer-events-none" />
           <div className="hidden md:block absolute top-0 right-12 left-1/2 h-[1px] bg-gradient-to-r from-[#5668FF]/35 via-[#FF2E93]/40 to-transparent opacity-55 dark:opacity-75 pointer-events-none" />
 
-          {/* Studio Top Sub-Header Bar */}
-          <div className="relative z-10 hidden md:flex items-center justify-between pb-4 mb-5 border-b border-[#E4E7F2] dark:border-white/[0.07] text-xs text-[#5A628A] dark:text-slate-400">
-            <div className="flex items-center gap-2.5">
-              <span className="hidden sm:inline pb-prism-text font-mono font-bold tracking-wide">
-                PERFECTBYTE STUDIO /
-              </span>
-              <span className="font-sans text-[13px] text-[#2D325A] dark:text-[#F8FAFC] font-semibold">
-                {title}
-              </span>
-              {badgeText && (
-                <span className="hidden sm:inline-block text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#F4F6FA] dark:bg-[#191E32] text-[#5668FF] dark:text-[#818EFF] border border-[#E4E7F2] dark:border-white/10">
-                  {badgeText}
-                </span>
-              )}
-            </div>
-            <div className="hidden sm:flex items-center gap-2 text-xs font-sans font-medium text-[#5A628A] dark:text-slate-400">
-              <Lock className="w-3.5 h-3.5 text-[#5668FF] dark:text-[#00E5FF] shrink-0" />
-              <span>{privacyText}</span>
-            </div>
-          </div>
+          <StudioWorkspaceHeader
+            title={title}
+            descriptor={badgeText}
+            privacyText={privacyText}
+          />
 
           {/* 12-Column Studio Bento Grid */}
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 flex-1 items-stretch">
+          <div className="relative z-10 p-3 sm:p-4 md:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 flex-1 items-stretch">
             {/* Left 7 Columns: Interactive Canvas / Stage */}
             <section className="lg:col-span-7 flex flex-col w-full min-w-0" aria-label="Interactive Canvas">
               {canvas}

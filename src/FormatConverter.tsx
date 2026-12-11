@@ -436,7 +436,7 @@ export default function FormatConverter() {
     <ToolShell
       title="Format Converter"
       accentColor="bg-[#5268FF]"
-      badgeText="SIMD WASM CODECS"
+      badgeText="SIMD WebAssembly"
       canvas={canvasContent}
       inspector={inspectorContent}
     />

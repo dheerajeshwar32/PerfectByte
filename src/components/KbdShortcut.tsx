@@ -3,8 +3,8 @@ import { useMemo } from 'react';
 interface KbdShortcutProps {
   /** Key sequence to render; use 'mod' for platform Command/Ctrl modifier */
   keys: readonly string[];
-  /** Visual variant for neutral chrome vs AI accent chrome */
-  variant?: 'default' | 'ai';
+  /** Visual variant retained for API compatibility */
+  variant?: 'default' | 'tactile';
   /** Optional class override on the wrapper */
   className?: string;
 }
@@ -20,11 +20,10 @@ function isAppleDevice(): boolean {
 
 /**
  * OS-aware keyboard shortcut keycap group.
- * Renders each key as an isolated micro-keycap so modifier + letter glyphs never collide.
+ * Renders crisp separated micro-keycaps using tactile ceramic/obsidian hairline tokens.
  */
 export default function KbdShortcut({
   keys,
-  variant = 'default',
   className = '',
 }: KbdShortcutProps) {
   const isApple = useMemo(() => isAppleDevice(), []);
@@ -35,11 +34,6 @@ export default function KbdShortcut({
     }
     return key;
   });
-
-  const capClasses =
-    variant === 'ai'
-      ? 'bg-[#7C3AED]/10 dark:bg-[#A855F7]/20 text-[#6D28D9] dark:text-[#DDD6FE] border border-[#DDD6FE]/80 dark:border-[#A855F7]/30'
-      : 'bg-[#F4F6FA] dark:bg-[#212842] text-[#2D325A] dark:text-[#F8FAFC] border border-[#DCE2F2]/90 dark:border-white/[0.10] shadow-[inset_0_-1px_0_rgba(45,50,90,0.06)] dark:shadow-[inset_0_-1px_0_rgba(0,0,0,0.28)]';
 
   return (
     <span
@@ -53,14 +47,18 @@ export default function KbdShortcut({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '3px',
             padding: '2px 5px',
             borderRadius: '5px',
             fontFamily: 'var(--font-mono)',
             fontSize: '11px',
             lineHeight: 1,
+            fontVariantNumeric: 'tabular-nums',
+            background: 'var(--surface-whisper)',
+            border: '1px solid var(--hairline-subtle)',
+            boxShadow: '0 1px 0 var(--hairline-subtle)',
+            color: 'var(--ink-secondary)',
           }}
-          className={`font-semibold tracking-tight ${capClasses}`}
+          className="font-medium tracking-tight"
         >
           {label}
         </kbd>

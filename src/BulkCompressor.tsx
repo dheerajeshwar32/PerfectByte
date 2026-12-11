@@ -567,7 +567,7 @@ export default function BulkCompressor() {
     <ToolShell
       title="Bulk Compression"
       accentColor="bg-[#5268FF]"
-      badgeText="MULTI-FILE BATCH"
+      badgeText="Multi-file batch"
       canvas={canvasContent}
       inspector={inspectorContent}
     />

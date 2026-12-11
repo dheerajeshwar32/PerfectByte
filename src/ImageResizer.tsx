@@ -519,7 +519,7 @@ export default function ImageResizer() {
     <ToolShell
       title="Image Resizer"
       accentColor="bg-[#5268FF]"
-      badgeText="PIXEL PRECISION"
+      badgeText="Pixel precision"
       canvas={canvasContent}
       inspector={inspectorContent}
     />

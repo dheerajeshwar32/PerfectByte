@@ -1,98 +1,228 @@
-import { Lock, Sparkles, ShieldCheck, Shield, Zap, Database } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Lock, ShieldCheck } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import CommandOrbIcon from './components/CommandOrbIcon';
 import { useDocumentTitle } from './useDocumentTitle';
+
+const ARCHITECTURE_METRICS = [
+  { value: '0 Bytes', label: 'Cloud Telemetry', monoValue: true },
+  { value: '100%', label: 'In-Browser WASM', monoValue: true },
+  { value: 'TLS 1.3', label: 'Transport Security', monoValue: true },
+  { value: 'IndexedDB', label: 'Local-Only Storage', monoValue: false },
+] as const;
 
 export default function Privacy() {
   useDocumentTitle('Privacy & Security Policy');
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F8FC] dark:bg-[#080A12] pt-20 md:pt-24 flex flex-col items-center relative overflow-x-hidden font-sans transition-colors duration-300">
+    <div className="min-h-screen w-full bg-[#F7F8FC] dark:bg-[#080A12] pt-14 md:pt-16 flex flex-col font-sans antialiased transition-colors duration-300">
       <Navbar />
 
-      <main className="w-[calc(100%-2rem)] max-w-3xl mx-auto bg-white dark:bg-[#0D101B]/95 backdrop-blur-2xl border border-[#E4E7F2] dark:border-white/[0.08] rounded-3xl p-6 sm:p-10 md:p-12 mt-2 mb-16 shadow-[0_16px_50px_-12px_rgba(45,50,90,0.08)] dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)] relative overflow-hidden">
-        <div className="hidden dark:block absolute top-0 inset-x-12 h-[1px] bg-gradient-to-r from-[#00E5FF]/50 via-[#5668FF]/50 to-[#FF2E93]/50" />
-
-        {/* Security Header Badge */}
-        <div className="flex flex-col items-start mb-2">
-          <div className="w-12 h-12 rounded-2xl bg-[#F4F6FA] dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.1] flex items-center justify-center text-[#5668FF] dark:text-[#00E5FF] shrink-0 mb-4 shadow-[0_8px_20px_-6px_rgba(86,104,255,0.20)]">
-            <ShieldCheck className="w-6 h-6" />
+      <main className="w-full max-w-[780px] mx-auto px-[28px] pt-[56px] pb-[80px] flex-1">
+        {/* Editorial Header Block */}
+        <header>
+          <div className="inline-flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] dark:bg-[#30D158] shrink-0" />
+            <span
+              className="text-[11px] font-semibold tracking-[0.12em] uppercase"
+              style={{ color: 'var(--ink-tertiary)' }}
+            >
+              ZERO-KNOWLEDGE ARCHITECTURE
+            </span>
           </div>
-          <span className="pb-prism-text text-xs font-bold tracking-widest uppercase mb-1">
-            ZERO-KNOWLEDGE ARCHITECTURE
-          </span>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-[#2D325A] dark:text-[#F8FAFC]">
-            Privacy &amp; Security Policy
+
+          <h1
+            className="text-[clamp(32px,4vw,44px)] font-bold tracking-[-0.035em] leading-[1.08] mt-[14px] mb-[16px]"
+            style={{ color: 'var(--ink-primary)' }}
+          >
+            Privacy &amp; Security
           </h1>
-          <p className="text-sm sm:text-base text-[#5A628A] dark:text-slate-400 leading-relaxed mt-2">
-            PerfectByte is engineered from the ground up on a strict client-side architecture. By eliminating backend file ingestion, we guarantee that your sensitive documents and media never leave your hardware perimeter.
+
+          <p
+            className="text-[16px] leading-[1.65] max-w-[58ch]"
+            style={{ color: 'var(--ink-secondary)' }}
+          >
+            PerfectByte is engineered on a strict client-side architecture. By eliminating backend
+            file ingestion, your sensitive documents and media never leave your hardware perimeter.
           </p>
-        </div>
+        </header>
 
-        {/* Inner Policy Cards */}
-        <div className="space-y-4 mt-8">
-          {/* Card 1 */}
-          <section className="bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5668FF]/40">
-            <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F8FAFC] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
-                <Lock className="w-4 h-4 text-[#5668FF] dark:text-[#00E5FF]" />
+        {/* 4-Column Architectural Telemetry Strip */}
+        <section
+          aria-label="Security Telemetry"
+          className="grid grid-cols-2 md:grid-cols-4 gap-y-5 md:gap-y-0"
+          style={{
+            margin: '40px 0 16px',
+            padding: '22px 0',
+            borderTop: '1px solid var(--hairline-subtle)',
+            borderBottom: '1px solid var(--hairline-subtle)',
+          }}
+        >
+          {ARCHITECTURE_METRICS.map((metric, idx) => (
+            <div
+              key={metric.label}
+              className={`flex flex-col justify-center ${
+                idx > 0 ? 'md:pl-6 md:border-l' : ''
+              } ${idx < 3 ? 'md:pr-6' : ''} ${
+                idx % 2 === 1 ? 'pl-5 border-l md:pl-6' : 'pr-5 md:pr-6'
+              }`}
+              style={{ borderColor: 'var(--hairline-subtle)' }}
+            >
+              <div
+                className={`text-[20px] font-bold tracking-[-0.02em] leading-tight ${
+                  metric.monoValue ? 'font-mono tabular-nums' : 'font-sans'
+                }`}
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                {metric.value}
               </div>
-              <span>1. Client-Side Sandboxing &amp; Zero Server Ingestion</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5A628A] dark:text-slate-400 leading-relaxed mt-2">
-              All file parsing, image compression, format conversion, and cryptographic PDF operations execute 100% locally inside your browser runtime utilizing WebAssembly and hardware acceleration. We operate zero file-storage servers, ensuring absolute data sovereignty.
-            </p>
+              <div
+                className="text-[12px] mt-1 font-normal"
+                style={{ color: 'var(--ink-tertiary)' }}
+              >
+                {metric.label}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* 3 Numbered Architectural Chapters (Swiss Two-Column Index — Zero Boxes) */}
+        <div aria-label="Security Architecture Chapters">
+          {/* Chapter 01 */}
+          <section
+            className="grid grid-cols-1 sm:grid-cols-[96px_minmax(0,1fr)] gap-4 sm:gap-6 py-[36px]"
+            style={{ borderBottom: '1px solid var(--hairline-subtle)' }}
+          >
+            <div className="flex items-center sm:items-start gap-3 pt-0.5">
+              <span
+                className="text-[12.5px] font-mono tabular-nums"
+                style={{ color: 'var(--ink-tertiary)' }}
+              >
+                01
+              </span>
+              <Lock
+                strokeWidth={1.5}
+                className="w-[18px] h-[18px] shrink-0"
+                style={{ color: 'var(--ink-primary)' }}
+                aria-hidden="true"
+              />
+            </div>
+
+            <div>
+              <h2
+                className="text-[17.5px] font-semibold tracking-[-0.02em] leading-snug mb-2"
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                Client-Side Sandboxing &amp; Zero Server Ingestion
+              </h2>
+              <p
+                className="text-[14.5px] leading-[1.72] max-w-[58ch]"
+                style={{ color: 'var(--ink-secondary)' }}
+              >
+                All file parsing, image compression, format conversion, and cryptographic PDF
+                operations execute 100% locally inside your browser runtime utilizing WebAssembly
+                and hardware acceleration. We operate zero file-storage servers, ensuring absolute
+                data sovereignty.
+              </p>
+            </div>
           </section>
 
-          {/* Card 2 */}
-          <section className="bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#7C3AED]/40">
-            <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F8FAFC] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
-                <Sparkles className="w-4 h-4 text-[#7C3AED] dark:text-[#C084FC]" />
-              </div>
-              <span>2. Zero-Knowledge AI Assistant Routing</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5A628A] dark:text-slate-400 leading-relaxed mt-2">
-              When executing operations via the AI Command Center, only your abstract text intent and non-sensitive file parameters (such as container format and byte length) are transmitted for parsing.{' '}
-              <strong className="font-semibold text-[#2D325A] dark:text-[#F8FAFC]">
-                Your raw file contents and binary payloads are never routed to any LLM model or external endpoint.
-              </strong>
-            </p>
+          {/* Chapter 02 */}
+          <section
+            className="grid grid-cols-1 sm:grid-cols-[96px_minmax(0,1fr)] gap-4 sm:gap-6 py-[36px]"
+            style={{ borderBottom: '1px solid var(--hairline-subtle)' }}
+          >
+            <div className="flex items-center sm:items-start gap-3 pt-0.5">
+              <span
+                className="text-[12.5px] font-mono tabular-nums"
+                style={{ color: 'var(--ink-tertiary)' }}
+              >
+                02
+              </span>
+              <CommandOrbIcon
+                className="w-[18px] h-[18px] shrink-0"
+                style={{ color: 'var(--ink-primary)' }}
+              />
+            </div>
+
+            <div>
+              <h2
+                className="text-[17.5px] font-semibold tracking-[-0.02em] leading-snug mb-2"
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                Zero-Knowledge AI Assistant Routing
+              </h2>
+              <p
+                className="text-[14.5px] leading-[1.72] max-w-[58ch]"
+                style={{ color: 'var(--ink-secondary)' }}
+              >
+                When executing operations via the AI Command Center, only your abstract text intent
+                and non-sensitive file parameters (such as container format and byte length) are
+                transmitted for parsing.{' '}
+                <strong className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                  Your raw file contents and binary payloads are never routed to any LLM model or
+                  external endpoint.
+                </strong>
+              </p>
+            </div>
           </section>
 
-          {/* Card 3 */}
-          <section className="bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 transition-all hover:border-[#5668FF]/40">
-            <h2 className="text-sm sm:text-base font-bold text-[#2D325A] dark:text-[#F8FAFC] flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-center shrink-0 shadow-sm">
-                <ShieldCheck className="w-4 h-4 text-[#5668FF] dark:text-[#818EFF]" />
-              </div>
-              <span>3. Deterministic Metadata Scrubbing &amp; Local Persistence</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5A628A] dark:text-slate-400 leading-relaxed mt-2">
-              To safeguard your digital footprint, processing routines automatically purge embedded EXIF telemetry, geolocation tags, and device identifiers. Activity histories and audit ledgers persist exclusively within your browser&apos;s private indexed storage and can be purged instantly.
-            </p>
+          {/* Chapter 03 */}
+          <section
+            className="grid grid-cols-1 sm:grid-cols-[96px_minmax(0,1fr)] gap-4 sm:gap-6 py-[36px]"
+            style={{ borderBottom: '1px solid var(--hairline-subtle)' }}
+          >
+            <div className="flex items-center sm:items-start gap-3 pt-0.5">
+              <span
+                className="text-[12.5px] font-mono tabular-nums"
+                style={{ color: 'var(--ink-tertiary)' }}
+              >
+                03
+              </span>
+              <ShieldCheck
+                strokeWidth={1.5}
+                className="w-[18px] h-[18px] shrink-0"
+                style={{ color: 'var(--ink-primary)' }}
+                aria-hidden="true"
+              />
+            </div>
+
+            <div>
+              <h2
+                className="text-[17.5px] font-semibold tracking-[-0.02em] leading-snug mb-2"
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                Deterministic Metadata Scrubbing &amp; Local Persistence
+              </h2>
+              <p
+                className="text-[14.5px] leading-[1.72] max-w-[58ch]"
+                style={{ color: 'var(--ink-secondary)' }}
+              >
+                To safeguard your digital footprint, processing routines automatically purge
+                embedded EXIF telemetry, geolocation tags, and device identifiers. Activity
+                histories and audit ledgers persist exclusively within your browser&apos;s private
+                indexed storage and can be purged instantly.
+              </p>
+              <Link
+                to="/history"
+                className="mt-3.5 inline-flex items-center gap-1.5 text-[13px] font-medium border-b transition-colors pb-0.5 border-[var(--hairline-subtle)] hover:border-[var(--ink-primary)]"
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                <span>Manage or purge local history →</span>
+              </Link>
+            </div>
           </section>
         </div>
 
-        {/* Enterprise Trust Footer Grid (Symmetrical 2x2) */}
-        <div className="border-t border-[#E4E7F2] dark:border-white/[0.08] mt-8 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 text-xs text-[#848DB3] dark:text-slate-400">
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-[#5668FF] dark:text-[#00E5FF] shrink-0" />
-            <span>Encryption: TLS 1.3 / In-Browser Sandbox</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#5668FF] dark:text-[#818EFF] shrink-0" />
-            <span>Cloud Telemetry: 0 Bytes</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-[#7C3AED] dark:text-[#C084FC] shrink-0" />
-            <span>Compliance: GDPR &amp; SOC-2 Aligned Design</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Database className="w-4 h-4 text-[#5668FF] dark:text-[#00E5FF] shrink-0" />
-            <span>Local Storage: Browser IndexedDB Only</span>
-          </div>
-        </div>
+        {/* Minimal Verification Footer */}
+        <footer
+          className="pt-[28px] flex justify-between flex-wrap gap-[12px] text-[12px]"
+          style={{ color: 'var(--ink-tertiary)' }}
+        >
+          <span>GDPR &amp; SOC-2 Aligned Architecture</span>
+          <span>Client-Side Sandbox · Zero File Retention</span>
+        </footer>
       </main>
 
       <Footer />

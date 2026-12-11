@@ -763,7 +763,7 @@ export default function PdfTools() {
     <ToolShell
       title="PDF Studio"
       accentColor="bg-[#5268FF]"
-      badgeText="PDF TOOLS"
+      badgeText="Lossless PDF tools"
       canvas={canvasContent}
       inspector={inspectorContent}
     />

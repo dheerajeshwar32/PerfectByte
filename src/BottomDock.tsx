@@ -1,10 +1,12 @@
+import type { ComponentType } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Target, Zap, FileText, Maximize2, ArrowLeftRight, Sparkles } from 'lucide-react';
+import { Target, Zap, FileText, Maximize2, ArrowLeftRight } from 'lucide-react';
+import CommandOrbIcon from './components/CommandOrbIcon';
 
 interface DockTab {
   path: string;
   label: string;
-  icon: typeof Target;
+  icon: ComponentType<{ className?: string }>;
 }
 
 const TABS: DockTab[] = [
@@ -13,7 +15,7 @@ const TABS: DockTab[] = [
   { path: '/pdf-tools', label: 'PDF Studio', icon: FileText },
   { path: '/resize', label: 'Resizer', icon: Maximize2 },
   { path: '/convert', label: 'Convert', icon: ArrowLeftRight },
-  { path: '/assistant', label: 'AI Command', icon: Sparkles },
+  { path: '/assistant', label: 'AI Command', icon: CommandOrbIcon },
 ];
 
 const ROUTE_ALIASES: Record<string, string> = {

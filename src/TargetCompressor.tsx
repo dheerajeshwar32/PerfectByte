@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, type ChangeEvent, type DragEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Sparkles, Search, MoveHorizontal, X } from 'lucide-react';
+import { ArrowRight, Search, MoveHorizontal, X } from 'lucide-react';
+import CommandOrbIcon from './components/CommandOrbIcon';
 import ToolShell from './ToolShell';
 import TargetScrubber from './TargetScrubber';
 import StudioDropzone from './components/StudioDropzone';
@@ -509,17 +510,24 @@ export default function TargetCompressor() {
               </div>
             </div>
 
-            <div className="pt-2.5 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between gap-2">
-              <span className="text-xs font-sans text-[#848DB3] dark:text-slate-400">
+            <div className="pt-2.5 border-t border-[var(--hairline-subtle)] flex items-center justify-between gap-2">
+              <span className="text-xs font-sans" style={{ color: 'var(--ink-tertiary)' }}>
                 Need natural-language sizing?
               </span>
               <button
                 type="button"
                 onClick={() => navigate('/assistant')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F3FF] hover:bg-[#EDE9FE] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#6D28D9] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#A855F7]/30 text-[11px] font-sans font-semibold transition-colors cursor-pointer shrink-0"
+                className="group inline-flex items-center font-sans pb-ai-chip cursor-pointer shrink-0"
               >
-                <Sparkles className="w-3 h-3 text-[#7C3AED] dark:text-[#C084FC]" />
-                <span>Ask AI to optimize...</span>
+                <CommandOrbIcon className="w-[13px] h-[13px] shrink-0" />
+                <span className="text-[12.5px] font-medium tracking-[-0.01em]">
+                  Ask AI to optimize
+                </span>
+                <ArrowRight
+                  strokeWidth={1.75}
+                  className="w-3 h-3 transition-transform duration-150 group-hover:translate-x-[2px]"
+                  style={{ color: 'var(--ink-tertiary)' }}
+                />
               </button>
             </div>
           </div>
@@ -652,7 +660,7 @@ export default function TargetCompressor() {
   return (
     <ToolShell
       title="Target File Size"
-      badgeText="EXACT SIZE LIMIT"
+      badgeText="Exact size limit"
       canvas={canvasContent}
       inspector={inspectorContent}
     />
