@@ -733,9 +733,9 @@ export default function Assistant() {
       </div>
 
       {/* ─── Main Console Stage ─── */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-5 space-y-4 font-sans">
+      <div className="flex-1 overflow-y-auto p-4 sm:px-5 sm:py-4 space-y-4 font-sans">
         {messages.length === 0 ? (
-          <div className="flex flex-col pt-2 pb-5 px-2 sm:px-3 gap-3.5">
+          <div className="flex flex-col py-1 px-2 sm:px-3 gap-3">
             <div className="text-center">
               <div className="pb-ai-emblem flex items-center justify-center mx-auto mb-3">
                 <PerfectByteAiIcon size={24} />
@@ -996,7 +996,9 @@ export default function Assistant() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-full py-6 px-4 rounded-xl border-[1.5px] border-dashed border-[rgba(75,94,255,0.24)] hover:border-solid hover:border-[var(--brand-sapphire)] bg-[var(--surface-porcelain)] hover:bg-[var(--surface-sapphire-tint)] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer"
+            className={`w-full py-6 px-4 rounded-xl pb-attach-dropzone flex flex-col items-center justify-center gap-2 cursor-pointer ${
+              isDragging ? 'is-dragging' : ''
+            }`}
           >
             <div
               className="w-9 h-9 rounded-[10px] flex items-center justify-center"

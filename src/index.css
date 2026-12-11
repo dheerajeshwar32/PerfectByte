@@ -554,6 +554,28 @@ html, body {
     box-shadow: none;
     transform: none;
   }
+
+  .pb-attach-dropzone {
+    background: var(--surface-porcelain);
+    border: 1.5px dashed rgba(75, 94, 255, 0.28);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .pb-attach-dropzone:hover,
+  .pb-attach-dropzone.is-dragging {
+    border: 1.5px solid #4B5EFF;
+    background: var(--surface-sapphire-tint);
+  }
+
+  .dark .pb-attach-dropzone {
+    border: 1.5px dashed rgba(107, 123, 255, 0.34);
+  }
+
+  .dark .pb-attach-dropzone:hover,
+  .dark .pb-attach-dropzone.is-dragging {
+    border: 1.5px solid #6B7BFF;
+    background: var(--surface-sapphire-tint);
+  }
 }
 
 /* Re-allow selectable text inside user-facing content & inputs */
@@ -631,11 +653,13 @@ textarea,
    Custom Slim Scrollbars (Adapts to Light & Dark Mode)
    ═══════════════════════════════════════════════════ */
 
-html,
-body,
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--pb-scroll-thumb) transparent;
+@supports (-moz-appearance: none) {
+  html,
+  body,
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--pb-scroll-thumb) transparent;
+  }
 }
 
 html::-webkit-scrollbar,
@@ -643,6 +667,15 @@ body::-webkit-scrollbar,
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
+}
+
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button,
+*::-webkit-scrollbar-button,
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html::-webkit-scrollbar-track,
