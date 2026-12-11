@@ -43,6 +43,7 @@ function MainLayout() {
   const isMobile = useIsMobile();
   const { isDark, toggleTheme } = useTheme();
   const isToolRoute = TOOL_ROUTE_PATHS.has(location.pathname);
+  const isHistoryRoute = location.pathname === '/history';
 
   return (
     <>
@@ -80,9 +81,21 @@ function MainLayout() {
           <Link
             to="/history"
             aria-label="History"
-            className="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-[#131726]/85 backdrop-blur-xl border border-[#E4E7F2] dark:border-white/10 shadow-sm flex items-center gap-1.5 text-xs font-semibold text-[#2D325A] dark:text-slate-200 hover:border-[#5668FF]/50 hover:scale-105 active:scale-95 transition-all"
+            aria-current={isHistoryRoute ? 'page' : undefined}
+            className={`px-2.5 sm:px-3.5 py-1.5 rounded-full backdrop-blur-xl border shadow-sm flex items-center gap-1.5 text-xs transition-all ${
+              isHistoryRoute
+                ? 'bg-white dark:bg-[#191E32] text-[#2D325A] dark:text-white font-semibold border-[#5668FF]/45 dark:border-white/20 shadow-[0_2px_8px_rgba(45,50,90,0.08)]'
+                : 'bg-white/85 dark:bg-[#131726]/85 border-[#E4E7F2] dark:border-white/10 font-semibold text-[#2D325A] dark:text-slate-200 hover:border-[#5668FF]/50 hover:scale-105 active:scale-95'
+            }`}
           >
-            <svg className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              className={`w-3.5 h-3.5 ${
+                isHistoryRoute ? 'text-[#5668FF] dark:text-[#818EFF]' : 'text-slate-500 dark:text-slate-400'
+              }`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span className="hidden sm:inline">History</span>

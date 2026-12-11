@@ -1,9 +1,12 @@
+export type HistoryTool = 'Target Size' | 'Bulk' | 'PDF' | 'Convert' | 'Resizer';
+
 export interface HistoryEntry {
   id: string;
   fileName: string;
   originalSize: number;
   compressedSize: number;
   timestamp: number;
+  tool?: HistoryTool;
 }
 
 const HISTORY_KEY = 'perfectbyte:history';
@@ -44,6 +47,16 @@ export function getHistoryStats(): { totalOriginal: number; totalCompressed: num
     }),
     { totalOriginal: 0, totalCompressed: 0, count: 0 }
   );
+}
+
+/** Removes a single history entry by ID. */
+export function removeHistoryEntry(id: string): void {
+  try {
+    const next = getHistory().filter((entry) => entry.id !== id);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
 }
 
 /** Clears all saved history. */

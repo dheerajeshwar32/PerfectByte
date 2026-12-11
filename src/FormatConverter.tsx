@@ -3,6 +3,7 @@ import { ArrowLeftRight, X } from 'lucide-react';
 import ToolShell from './ToolShell';
 import StudioDropzone from './components/StudioDropzone';
 import { convertImageFormat, type ConvertibleFormat } from './compressionService';
+import { addHistoryEntry } from './historyService';
 import { getImageMeta, formatBytes, type ImageMeta } from './utils';
 import { useManagedObjectUrl } from './hooks/useObjectUrl';
 import { useDocumentTitle } from './useDocumentTitle';
@@ -110,6 +111,12 @@ export default function FormatConverter() {
         size: converted.blob.size,
         format: targetFormat.toUpperCase(),
         extension: converted.extension,
+      });
+      addHistoryEntry({
+        fileName: file.name,
+        originalSize: file.size,
+        compressedSize: converted.blob.size,
+        tool: 'Convert',
       });
 
       haptic([12, 40, 20]);
@@ -269,15 +276,16 @@ export default function FormatConverter() {
           <span className="text-3xl sm:text-4xl font-black font-mono text-white tracking-tight">
             {targetFormat.toUpperCase()}
           </span>
-          <span
-            className={`font-mono tabular-nums chromatic-accent ${
-              targetFormat === 'png'
-                ? 'text-xl sm:text-2xl font-bold'
-                : 'text-2xl sm:text-3xl font-black'
-            }`}
-          >
-            {targetFormat === 'png' ? 'Lossless' : `${quality}%`}
-          </span>
+          {targetFormat === 'png' ? (
+            <span className="text-xl sm:text-2xl font-bold font-mono text-white tracking-tight">
+              Lossless
+            </span>
+          ) : (
+            <span className="text-3xl sm:text-4xl font-black font-mono tabular-nums text-white tracking-tight">
+              {quality}
+              <span className="text-xl sm:text-2xl font-black font-mono chromatic-accent ml-0.5">%</span>
+            </span>
+          )}
         </div>
 
         {file && (
@@ -310,8 +318,8 @@ export default function FormatConverter() {
         )}
 
         <div className="relative z-10 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
-          <span className="font-sans text-[#94A3B8]">SIMD WebAssembly (WASM)</span>
-          <span className="font-sans font-medium text-[#C7D2FE]">Zero Server Contact • On-Device WASM</span>
+          <span className="font-sans text-[#94A3B8]">SIMD WebAssembly Engine</span>
+          <span className="font-sans font-medium text-[#C7D2FE]">Zero Server Contact • On-Device</span>
         </div>
       </div>
 

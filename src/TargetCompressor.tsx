@@ -216,6 +216,7 @@ export default function TargetCompressor() {
             fileName: file.name,
             originalSize: file.size,
             compressedSize: pdfRes.blob.size,
+            tool: 'PDF',
           });
         }
 
@@ -281,6 +282,7 @@ export default function TargetCompressor() {
             fileName: file.name,
             originalSize: file.size,
             compressedSize: compRes.blob.size,
+            tool: 'Target Size',
           });
         }
 

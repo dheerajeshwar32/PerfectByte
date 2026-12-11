@@ -1,5 +1,13 @@
-import { useState } from 'react';
-import { getHistory, getHistoryStats, clearHistory, type HistoryEntry } from './historyService';
+import { useState, useRef, useEffect } from 'react';
+import { Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  getHistory,
+  getHistoryStats,
+  clearHistory,
+  removeHistoryEntry,
+  type HistoryEntry,
+} from './historyService';
 import { formatBytes } from './utils';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -12,6 +20,15 @@ export default function History() {
   const [entries, setEntries] = useState<HistoryEntry[]>(() => getHistory());
   const [stats, setStats] = useState(() => getHistoryStats());
   const [confirmClear, setConfirmClear] = useState(false);
+  const confirmTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current);
+      }
+    };
+  }, []);
 
   const loadHistory = () => {
     setEntries(getHistory());
@@ -20,14 +37,31 @@ export default function History() {
 
   const handleClear = () => {
     if (confirmClear) {
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current);
+        confirmTimerRef.current = null;
+      }
       clearHistory();
       loadHistory();
       setConfirmClear(false);
+      toast.success('History purged from device');
       haptic(10);
     } else {
       setConfirmClear(true);
-      setTimeout(() => setConfirmClear(false), 3000);
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current);
+      }
+      confirmTimerRef.current = window.setTimeout(() => {
+        setConfirmClear(false);
+        confirmTimerRef.current = null;
+      }, 3500);
     }
+  };
+
+  const handleDeleteEntry = (id: string) => {
+    removeHistoryEntry(id);
+    loadHistory();
+    haptic(8);
   };
 
   const totalSaved = stats.totalOriginal - stats.totalCompressed;
@@ -62,20 +96,45 @@ export default function History() {
               );
             })()}
           </div>
-          <p className="relative z-10 text-xs font-mono text-[#94A3B8]">
-            Across {stats.count.toLocaleString()} file{stats.count === 1 ? '' : 's'} compressed
+          <p className="relative z-10 text-xs font-sans text-[#C7D2FE]">
+            Across{' '}
+            <span className="font-mono tabular-nums font-bold text-white">
+              {stats.count.toLocaleString()}
+            </span>{' '}
+            file{stats.count === 1 ? '' : 's'} processed
           </p>
         </div>
 
+        {/* Summary / Purge Header Strip */}
+        {entries.length > 0 && (
+          <div className="max-w-2xl mx-auto flex items-center justify-between gap-3 pb-3 mb-3 border-b border-[#E4E7F2] dark:border-white/[0.08]">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 font-bold">
+              LOCAL LEDGER ({entries.length})
+            </span>
+
+            <button
+              type="button"
+              onClick={handleClear}
+              className={`px-3.5 py-1.5 rounded-full font-sans text-xs font-semibold transition-all cursor-pointer ${
+                confirmClear
+                  ? 'bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-400/50 shadow-[0_6px_16px_-4px_rgba(244,63,94,0.45)]'
+                  : 'pb-btn-danger'
+              }`}
+            >
+              {confirmClear ? 'Confirm Purge?' : 'Clear History'}
+            </button>
+          </div>
+        )}
+
         {entries.length === 0 ? (
-          <div className="text-[#848DB3] dark:text-slate-400 py-12 font-mono text-sm">
+          <div className="text-[#848DB3] dark:text-slate-400 py-12 font-sans text-sm">
             <svg className="w-12 h-12 mx-auto mb-3 text-[#C7D4FF] dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <p>No compression entries recorded yet.</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-2.5 mb-8 text-left max-w-2xl mx-auto">
+          <div className="flex flex-col gap-2.5 text-left max-w-2xl mx-auto">
             {entries.map((entry) => {
               const reduction = entry.originalSize > 0
                 ? ((entry.originalSize - entry.compressedSize) / entry.originalSize * 100).toFixed(0)
@@ -87,38 +146,43 @@ export default function History() {
               return (
                 <div
                   key={entry.id}
-                  className="bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono"
+                  className="group bg-[#F8FAFC] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] hover:border-[#5668FF]/35 dark:hover:border-white/15 p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition-colors"
                 >
                   <div className="min-w-0 flex-1 pr-3">
-                    <span className="truncate block text-xs sm:text-sm font-semibold text-[#2D325A] dark:text-[#F8FAFC]" title={entry.fileName}>
+                    <span className="truncate block text-xs sm:text-sm font-sans font-semibold text-[#2D325A] dark:text-[#F8FAFC]" title={entry.fileName}>
                       {entry.fileName}
                     </span>
-                    <span className="text-[10px] text-[#848DB3] dark:text-slate-400">{date}</span>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[11px] font-mono tabular-nums text-[#848DB3] dark:text-slate-400">
+                        {date}
+                      </span>
+                      {entry.tool && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-sans font-medium bg-white dark:bg-[#191E32] text-[#5A628A] dark:text-slate-300 border border-[#E4E7F2] dark:border-white/[0.08]">
+                          {entry.tool}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div className="shrink-0 flex items-center gap-1.5 text-xs">
+                  <div className="shrink-0 flex items-center gap-2 text-xs font-mono tabular-nums">
                     <span className="text-[#848DB3] dark:text-slate-400 line-through">{formatBytes(entry.originalSize)}</span>
                     <span className="text-[#5668FF] dark:text-[#00E5FF] font-bold">→ {formatBytes(entry.compressedSize)}</span>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold text-[10px]">
                       -{reduction}%
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteEntry(entry.id)}
+                      aria-label={`Delete ${entry.fileName}`}
+                      title="Delete entry"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-[#848DB3] hover:text-rose-500 hover:bg-rose-500/10 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-all cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               );
             })}
           </div>
-        )}
-
-        {entries.length > 0 && (
-          <button
-            onClick={handleClear}
-            className={`px-5 py-2.5 rounded-xl font-mono text-xs font-bold cursor-pointer ${
-              confirmClear
-                ? 'bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-400/50 shadow-[0_8px_20px_-4px_rgba(244,63,94,0.45)]'
-                : 'pb-btn-danger'
-            }`}
-          >
-            {confirmClear ? 'Click again to permanently erase history' : 'Clear Ledger History'}
-          </button>
         )}
       </main>
 

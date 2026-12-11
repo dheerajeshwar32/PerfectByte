@@ -358,7 +358,7 @@ export default function ImageResizer() {
             ) : (
               <Unlock className="w-3 h-3 text-[#C7D2FE]" />
             )}
-            <span>{lockRatio ? `Locked ${activeRatioDisplay}` : `Freeform ${calculateCurrentRatio()}`}</span>
+            <span>{lockRatio ? `Locked ${activeRatioDisplay}` : 'Unlocked'}</span>
           </span>
         </div>
 
@@ -370,12 +370,8 @@ export default function ImageResizer() {
         </div>
 
         <div className="relative z-10 pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
-          <span className="font-sans text-[#94A3B8]">
-            {file ? 'Source dimensions' : 'Aspect constraint'}
-          </span>
-          <span className="font-mono tabular-nums font-semibold text-[#C7D2FE]">
-            {file ? `${originalWidth} × ${originalHeight} px` : lockRatio ? `Ratio ${activeRatioDisplay}` : 'Unlocked'}
-          </span>
+          <span className="font-sans text-[#94A3B8]">Resampling</span>
+          <span className="font-sans font-medium text-[#C7D2FE]">High-Quality Bicubic</span>
         </div>
       </div>
 

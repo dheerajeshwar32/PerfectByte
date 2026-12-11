@@ -188,6 +188,7 @@ export default function Assistant() {
         fileName: file.name,
         originalSize: file.size,
         compressedSize: pdfRes.blob.size,
+        tool: 'PDF',
       });
       return {
         url: URL.createObjectURL(pdfRes.blob),
@@ -211,6 +212,7 @@ export default function Assistant() {
       fileName: file.name,
       originalSize: file.size,
       compressedSize: outcome.blob.size,
+      tool: 'Target Size',
     });
     return {
       url: URL.createObjectURL(outcome.blob),
@@ -398,6 +400,7 @@ export default function Assistant() {
             fileName: imageFiles[0].name,
             originalSize: imageFiles[0].size,
             compressedSize: out.blob.size,
+            tool: 'Bulk',
           });
           updateDownloadState({
             url: URL.createObjectURL(out.blob),
@@ -424,6 +427,7 @@ export default function Assistant() {
               fileName: imgFile.name,
               originalSize: imgFile.size,
               compressedSize: out.blob.size,
+              tool: 'Bulk',
             });
             const outName = `${imgFile.name.replace(/\.[^/.]+$/, '')}.${out.extension}`;
             zip.file(outName, out.blob);
@@ -470,6 +474,7 @@ export default function Assistant() {
           fileName: file.name,
           originalSize: file.size,
           compressedSize: converted.blob.size,
+          tool: 'Convert',
         });
         updateDownloadState({
           url: URL.createObjectURL(converted.blob),
@@ -529,6 +534,7 @@ export default function Assistant() {
           fileName: file.name,
           originalSize: file.size,
           compressedSize: resized.blob.size,
+          tool: 'Resizer',
         });
         updateDownloadState({
           url: URL.createObjectURL(resized.blob),
@@ -564,6 +570,7 @@ export default function Assistant() {
           fileName: file.name,
           originalSize: file.size,
           compressedSize: blob.size,
+          tool: 'PDF',
         });
         updateDownloadState({
           url: URL.createObjectURL(blob),

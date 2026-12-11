@@ -156,6 +156,7 @@ export default function BulkCompressor() {
             fileName: file.name,
             originalSize: file.size,
             compressedSize: output.blob.size,
+            tool: 'Bulk',
           });
         } catch (err) {
           if (err instanceof DOMException && err.name === 'AbortError') {

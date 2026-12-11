@@ -18,13 +18,33 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-16 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8">
 
-            {/* Column 1: About Me Toggle */}
+            {/* Column 1: Brand Summary + About Me Toggle */}
             <div className="md:col-span-5 flex flex-col">
+              <div className="mb-5 space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="text-xl font-extrabold tracking-tight text-[#5668FF] dark:text-[#818EFF] leading-none"
+                    style={{
+                      fontFamily: "'Montserrat', var(--font-sans)",
+                      textShadow: '-1px 0px 0px #00FFFF, 1px 0px 0px #FF00FF',
+                    }}
+                  >
+                    PB
+                  </span>
+                  <span className="text-sm font-bold tracking-tight text-[#2D325A] dark:text-[#F8FAFC] font-sans">
+                    PerfectByte
+                  </span>
+                </div>
+                <p className="text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed max-w-sm">
+                  Client-side precision workbench for strict file limits, lossless PDF operations, and on-device transcoding.
+                </p>
+              </div>
+
               <button
                 onClick={() => setShowAbout(!showAbout)}
                 aria-expanded={showAbout}
                 aria-controls="about-me-panel"
-                className="group flex items-center gap-2.5 text-base md:text-lg font-semibold text-slate-800 dark:text-white/90 mb-3 tracking-tight hover:text-[#5668FF] dark:hover:text-[#7888FF] transition-colors duration-200 w-fit text-left focus:outline-none"
+                className="group flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white/90 mb-2 tracking-tight hover:text-[#5668FF] dark:hover:text-[#7888FF] transition-colors duration-200 w-fit text-left focus:outline-none cursor-pointer"
               >
                 About Me
                 <svg

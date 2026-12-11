@@ -4,6 +4,7 @@ import {
   clearHistory,
   getHistory,
   getHistoryStats,
+  removeHistoryEntry,
 } from '../../src/historyService';
 
 const HISTORY_KEY = 'perfectbyte:history';
@@ -55,8 +56,15 @@ describe('historyService', () => {
     localStorage.setItem(HISTORY_KEY, '{not-valid-json');
     expect(getHistory()).toEqual([]);
 
-    addHistoryEntry({ fileName: 'keep.webp', originalSize: 2000, compressedSize: 500 });
+    addHistoryEntry({ fileName: 'keep.webp', originalSize: 2000, compressedSize: 500, tool: 'Convert' });
+    addHistoryEntry({ fileName: 'drop.png', originalSize: 4000, compressedSize: 1000, tool: 'Bulk' });
+    const list = getHistory();
+    expect(list).toHaveLength(2);
+    expect(list[1].tool).toBe('Convert');
+
+    removeHistoryEntry(list[0].id);
     expect(getHistory()).toHaveLength(1);
+    expect(getHistory()[0].fileName).toBe('keep.webp');
 
     clearHistory();
     expect(getHistory()).toEqual([]);

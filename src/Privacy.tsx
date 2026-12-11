@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Lock, Sparkles, ShieldCheck, Shield, Zap, ArrowLeft } from 'lucide-react';
+import { Lock, Sparkles, ShieldCheck, Shield, Zap, Database } from 'lucide-react';
+import Navbar from './Navbar';
 import Footer from './Footer';
 import { useDocumentTitle } from './useDocumentTitle';
 
@@ -7,18 +7,11 @@ export default function Privacy() {
   useDocumentTitle('Privacy & Security Policy');
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F8FC] dark:bg-[#080A12] py-10 md:py-16 px-4 flex flex-col items-center justify-center transition-colors duration-300">
-      <main className="w-full max-w-3xl mx-auto bg-white dark:bg-[#0D101B]/95 backdrop-blur-2xl border border-[#E4E7F2] dark:border-white/[0.08] rounded-3xl p-6 sm:p-10 md:p-12 shadow-[0_16px_50px_-12px_rgba(45,50,90,0.08)] dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)] relative overflow-hidden">
+    <div className="min-h-screen w-full bg-[#F7F8FC] dark:bg-[#080A12] pt-20 md:pt-24 flex flex-col items-center relative overflow-x-hidden font-sans transition-colors duration-300">
+      <Navbar />
+
+      <main className="w-[calc(100%-2rem)] max-w-3xl mx-auto bg-white dark:bg-[#0D101B]/95 backdrop-blur-2xl border border-[#E4E7F2] dark:border-white/[0.08] rounded-3xl p-6 sm:p-10 md:p-12 mt-2 mb-16 shadow-[0_16px_50px_-12px_rgba(45,50,90,0.08)] dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)] relative overflow-hidden">
         <div className="hidden dark:block absolute top-0 inset-x-12 h-[1px] bg-gradient-to-r from-[#00E5FF]/50 via-[#5668FF]/50 to-[#FF2E93]/50" />
-        {/* Navigation pill */}
-        <Link
-          to="/"
-          aria-label="Back to Tools"
-          className="text-[#2D325A] dark:text-[#F8FAFC] bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] hover:border-[#5668FF] px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm transition active:scale-95 flex items-center gap-1.5 w-fit mb-6"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>BACK TO TOOLS</span>
-        </Link>
 
         {/* Security Header Badge */}
         <div className="flex flex-col items-start mb-2">
@@ -81,19 +74,23 @@ export default function Privacy() {
           </section>
         </div>
 
-        {/* Enterprise Trust Footer Row */}
-        <div className="border-t border-[#E4E7F2] dark:border-white/[0.08] mt-8 pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#848DB3] dark:text-slate-400">
+        {/* Enterprise Trust Footer Grid (Symmetrical 2x2) */}
+        <div className="border-t border-[#E4E7F2] dark:border-white/[0.08] mt-8 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 text-xs text-[#848DB3] dark:text-slate-400">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-[#5668FF] dark:text-[#00E5FF]" />
+            <Shield className="w-4 h-4 text-[#5668FF] dark:text-[#00E5FF] shrink-0" />
             <span>Encryption: TLS 1.3 / In-Browser Sandbox</span>
           </div>
           <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#5668FF] dark:text-[#818EFF]" />
+            <Lock className="w-4 h-4 text-[#5668FF] dark:text-[#818EFF] shrink-0" />
             <span>Cloud Telemetry: 0 Bytes</span>
           </div>
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-[#7C3AED] dark:text-[#C084FC]" />
+            <Zap className="w-4 h-4 text-[#7C3AED] dark:text-[#C084FC] shrink-0" />
             <span>Compliance: GDPR &amp; SOC-2 Aligned Design</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Database className="w-4 h-4 text-[#5668FF] dark:text-[#00E5FF] shrink-0" />
+            <span>Local Storage: Browser IndexedDB Only</span>
           </div>
         </div>
       </main>
