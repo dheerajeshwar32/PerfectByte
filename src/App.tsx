@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Link } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { motion, MotionConfig } from 'framer-motion';
-import { Toaster } from 'sonner';
+import ToastViewport from './ToastViewport';
 import Home from './Home';
 import BottomDock from './BottomDock';
 import { useIsMobile } from './usePWA';
@@ -47,7 +47,7 @@ function MainLayout() {
 
   return (
     <>
-      <Toaster position="bottom-right" theme={isDark ? 'dark' : 'light'} richColors />
+      <ToastViewport />
 
       <motion.div
         key={location.pathname}

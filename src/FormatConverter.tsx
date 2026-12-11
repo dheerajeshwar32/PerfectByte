@@ -7,7 +7,7 @@ import { addHistoryEntry } from './historyService';
 import { getImageMeta, formatBytes, type ImageMeta } from './utils';
 import { useManagedObjectUrl } from './hooks/useObjectUrl';
 import { useDocumentTitle } from './useDocumentTitle';
-import { toast } from 'sonner';
+import { toast } from './toast';
 import { haptic } from './usePWA';
 
 export default function FormatConverter() {
@@ -49,7 +49,7 @@ export default function FormatConverter() {
         setMeta(m);
         haptic(10);
       } catch {
-        toast.error('Failed to read image metadata.');
+        toast.error('Unable to read image metadata');
       }
     },
     [setPreviewUrl, clearResultUrl]
@@ -75,7 +75,7 @@ export default function FormatConverter() {
         if (droppedFile.type.startsWith('image/')) {
           await processFile(droppedFile);
         } else {
-          toast.error('Please drop an image file.');
+          toast.error('Drop an image file to convert');
         }
       }
     },
@@ -102,7 +102,7 @@ export default function FormatConverter() {
 
     try {
       if (targetFormat === 'avif') {
-        toast.info('Encoding AVIF (this may take a moment)...');
+        toast.info('Encoding AVIF — this may take a moment...');
       }
 
       const converted = await convertImageFormat(file, targetFormat, quality, controller.signal);
@@ -120,7 +120,7 @@ export default function FormatConverter() {
       });
 
       haptic([12, 40, 20]);
-      toast.success('Conversion complete!');
+      toast.success(`Converted to ${targetFormat.toUpperCase()} (${formatBytes(converted.blob.size)})`);
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         toast.info('Format conversion cancelled');
@@ -131,7 +131,7 @@ export default function FormatConverter() {
             ? 'AVIF encoding failed or is unsupported in this browser'
             : err instanceof Error
               ? err.message
-              : 'Failed to convert image.';
+              : 'Unable to convert image';
         toast.error(message);
       }
     } finally {

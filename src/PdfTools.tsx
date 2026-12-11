@@ -3,7 +3,7 @@ import ToolShell from './ToolShell';
 import StudioDropzone from './components/StudioDropzone';
 import { useDocumentTitle } from './useDocumentTitle';
 import { formatBytes } from './utils';
-import { toast } from 'sonner';
+import { toast } from './toast';
 import { mergePDFs, splitPDF, getPdfPageCount, parsePageRange } from './pdfUtils';
 import { haptic } from './usePWA';
 import { FileText, Scissors, SlidersHorizontal, Check } from 'lucide-react';
@@ -113,7 +113,7 @@ export default function PdfTools() {
 
   const mergePdfs = async () => {
     if (mergeFiles.length < 2) {
-      toast.error('Please queue at least 2 PDF documents to merge');
+      toast.error('Queue at least 2 PDF documents to merge');
       return;
     }
     setIsMerging(true);
@@ -127,10 +127,10 @@ export default function PdfTools() {
       setMergedSize(blob.size);
       updateMergedUrl(URL.createObjectURL(blob));
       haptic([12, 40, 20]);
-      toast.success(`Successfully merged ${mergeFiles.length} PDF documents!`);
+      toast.success(`Merged ${mergeFiles.length} PDF documents (${formatBytes(blob.size)})`);
     } catch (err: unknown) {
       console.error(err);
-      toast.error(err instanceof Error ? err.message : 'Error assembling PDF documents.');
+      toast.error(err instanceof Error ? err.message : 'Unable to merge PDF documents');
     } finally {
       setIsMerging(false);
     }
@@ -139,7 +139,7 @@ export default function PdfTools() {
   // ─── Split Handlers ───
   const processSplitFile = async (file: File) => {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      toast.error('Please select a valid PDF document');
+      toast.error('Select a valid PDF document');
       return;
     }
     setSplitFile(file);
@@ -153,7 +153,7 @@ export default function PdfTools() {
       haptic(10);
     } catch (err: unknown) {
       console.error(err);
-      toast.error(err instanceof Error ? err.message : 'Error reading PDF document.');
+      toast.error(err instanceof Error ? err.message : 'Unable to read PDF document');
       setSplitFile(null);
     }
   };
@@ -194,7 +194,7 @@ export default function PdfTools() {
       setSplitFinalPages(indicesToCopy.length);
       updateSplitUrl(URL.createObjectURL(blob));
       haptic([12, 40, 20]);
-      toast.success(`Extracted ${indicesToCopy.length} page${indicesToCopy.length > 1 ? 's' : ''} cleanly!`);
+      toast.success(`Extracted ${indicesToCopy.length} page${indicesToCopy.length === 1 ? '' : 's'} (${formatBytes(blob.size)})`);
     } catch (err: unknown) {
       console.error(err);
       toast.error(err instanceof Error ? err.message : 'Error extracting pages from PDF');

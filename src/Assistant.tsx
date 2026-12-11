@@ -11,7 +11,7 @@ import { compressPDFToTarget, getPdfPageCount, removeBlankPages } from './pdfUti
 import { addHistoryEntry } from './historyService';
 import { formatBytes, getImageMeta } from './utils';
 import { useDocumentTitle } from './useDocumentTitle';
-import { toast } from 'sonner';
+import { toast } from './toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { haptic } from './usePWA';
 import type {
@@ -234,7 +234,12 @@ export default function Assistant() {
     if (currentFiles.length === 0) {
       setQueuedIntent(trimmed);
       fileInputRef.current?.click();
-      toast.info('Please attach a file first to run this command.');
+      toast.info('Attach a file to run this command', {
+        action: {
+          label: 'Attach',
+          onClick: () => fileInputRef.current?.click(),
+        },
+      });
       return;
     }
 

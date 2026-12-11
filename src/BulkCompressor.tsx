@@ -8,7 +8,7 @@ import {
   type BulkProfile,
 } from './compressionService';
 import { addHistoryEntry, getHistoryStats } from './historyService';
-import { toast } from 'sonner';
+import { toast } from './toast';
 import { useDocumentTitle } from './useDocumentTitle';
 import { formatBytes } from './utils';
 import { haptic } from './usePWA';
@@ -192,7 +192,7 @@ export default function BulkCompressor() {
     haptic([12, 40, 20]);
 
     const succeeded = results.filter((r) => r?.status === 'success').length;
-    toast.success(`Batch complete: Processed ${succeeded} of ${files.length} files!`);
+    toast.success(`Batch complete: ${succeeded} of ${files.length} files processed`);
   };
 
   const successfulFiles = compressedFiles.filter(
@@ -227,7 +227,7 @@ export default function BulkCompressor() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(zipUrl), 1000);
     haptic(10);
-    toast.success('ZIP package downloaded successfully!');
+    toast.success('ZIP package downloaded');
   };
 
   const totalOriginal = successfulFiles.reduce((acc, f) => acc + f.originalSize, 0);

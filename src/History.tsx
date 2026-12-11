@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from './toast';
 import {
   getHistory,
   getHistoryStats,

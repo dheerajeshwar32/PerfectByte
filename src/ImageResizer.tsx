@@ -6,7 +6,7 @@ import { resizeImage } from './compressionService';
 import { useManagedObjectUrl } from './hooks/useObjectUrl';
 import { useDocumentTitle } from './useDocumentTitle';
 import { formatBytes, getImageMeta } from './utils';
-import { toast } from 'sonner';
+import { toast } from './toast';
 import { haptic } from './usePWA';
 
 type Preset = {
@@ -94,7 +94,7 @@ export default function ImageResizer() {
 
   const handleFile = async (selectedFile: File) => {
     if (!selectedFile.type.startsWith('image/')) {
-      toast.error('Please select a valid image file');
+      toast.error('Select a valid image file');
       return;
     }
 
@@ -192,7 +192,7 @@ export default function ImageResizer() {
       setResultExt(resized.extension);
       setResultUrl(resized.blob);
       haptic([12, 40, 20]);
-      toast.success(`Image resized to ${resized.width} × ${resized.height} px!`);
+      toast.success(`Image resized to ${resized.width} × ${resized.height} px`);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         toast.info('Image resize cancelled');

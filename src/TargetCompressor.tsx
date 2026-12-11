@@ -8,7 +8,7 @@ import StudioDropzone from './components/StudioDropzone';
 import { compressImageToTarget, type TargetOutputFormat } from './compressionService';
 import { compressPDFToTarget } from './pdfUtils';
 import { addHistoryEntry } from './historyService';
-import { toast } from 'sonner';
+import { toast } from './toast';
 import { useDocumentTitle } from './useDocumentTitle';
 import { formatBytes } from './utils';
 import { haptic, shareOrDownload } from './usePWA';
@@ -223,9 +223,11 @@ export default function TargetCompressor() {
 
         toast.dismiss(toastId);
         if (pdfRes.isAlreadyUnderTarget) {
-          toast.success(`PDF is already ${formatBytes(file.size)}, strictly under ${targetKB} KB!`);
+          toast.success(`Already ${formatBytes(file.size)} — within your ${targetKB} KB limit`);
         } else if (isOver) {
-          toast.warning(`Best effort after ${pdfRes.passes} passes: ${formatBytes(pdfRes.blob.size)} (Target: ${targetKB}KB)`);
+          toast.warning(
+            `Reached ${formatBytes(pdfRes.blob.size)} after ${pdfRes.passes} pass${pdfRes.passes === 1 ? '' : 'es'} (Target: ${targetKB} KB)`
+          );
         } else {
           toast.success(`PDF converged in ${pdfRes.passes} pass${pdfRes.passes === 1 ? '' : 'es'}: ${formatBytes(pdfRes.blob.size)}`);
         }
@@ -289,11 +291,11 @@ export default function TargetCompressor() {
 
         toast.dismiss(toastId);
         if (compRes.isAlreadyUnderTarget) {
-          toast.success(`File is already ${formatBytes(file.size)}, strictly under ${targetKB} KB!`);
+          toast.success(`Already ${formatBytes(file.size)} — within your ${targetKB} KB limit`);
         } else if (isOver) {
           toast.warning(`Safety floor reached (${compRes.iterations} passes): ${formatBytes(compRes.blob.size)}`);
         } else {
-          toast.success(`Converged in ${compRes.iterations} passes: ${formatBytes(compRes.blob.size)} (Cap: ${targetKB}KB)`);
+          toast.success(`Converged in ${compRes.iterations} passes: ${formatBytes(compRes.blob.size)} (Cap: ${targetKB} KB)`);
         }
         haptic([12, 40, 20]);
       }
