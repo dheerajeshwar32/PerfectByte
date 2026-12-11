@@ -63,7 +63,7 @@ export default function Footer() {
               >
                 <div className="overflow-hidden">
                   <div className="bg-white/70 dark:bg-white/[0.04] backdrop-blur-sm rounded-2xl p-5 border border-slate-200/60 dark:border-white/[0.06] shadow-sm">
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-white/90 mb-1">
+                    <h3 className="text-base font-semibold text-[#1E2448] dark:text-white/90 mb-1">
                       Nagula Dheeraj Eshwar Prudhvi
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400/80 mb-3">
@@ -105,7 +105,7 @@ export default function Footer() {
                     href="https://github.com/dheerajeshwar32"
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors duration-200"
+                    className="group flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400 hover:text-[#1E2448] dark:hover:text-white transition-colors duration-200"
                   >
                     <div className="w-8 h-8 rounded-lg bg-white dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.06] shadow-sm flex items-center justify-center group-hover:bg-[#2D325A]/10 dark:group-hover:bg-white/10 group-hover:border-[#2D325A]/20 dark:group-hover:border-white/15 transition-colors duration-200 text-slate-600 dark:text-slate-300">
                       <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">

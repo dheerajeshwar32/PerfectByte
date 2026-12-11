@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, type ChangeEvent, type DragEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, MoveHorizontal, X } from 'lucide-react';
-import CommandOrbIcon from './components/CommandOrbIcon';
+import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import ToolShell from './ToolShell';
 import TargetScrubber from './TargetScrubber';
 import StudioDropzone from './components/StudioDropzone';
@@ -510,7 +510,10 @@ export default function TargetCompressor() {
               </div>
             </div>
 
-            <div className="pt-2.5 border-t border-[var(--hairline-subtle)] flex items-center justify-between gap-2">
+            <div
+              className="pt-2.5 flex items-center justify-between gap-2"
+              style={{ borderTop: '1px solid var(--hairline-indigo)' }}
+            >
               <span className="text-xs font-sans" style={{ color: 'var(--ink-tertiary)' }}>
                 Need natural-language sizing?
               </span>
@@ -519,14 +522,15 @@ export default function TargetCompressor() {
                 onClick={() => navigate('/assistant')}
                 className="group inline-flex items-center font-sans pb-ai-chip cursor-pointer shrink-0"
               >
-                <CommandOrbIcon className="w-[13px] h-[13px] shrink-0" />
-                <span className="text-[12.5px] font-medium tracking-[-0.01em]">
+                <PerfectByteAiIcon size={14} />
+                <span className="text-[12.5px] font-[550] tracking-[-0.01em]">
                   Ask AI to optimize
                 </span>
                 <ArrowRight
+                  size={13}
                   strokeWidth={1.75}
-                  className="w-3 h-3 transition-transform duration-150 group-hover:translate-x-[2px]"
-                  style={{ color: 'var(--ink-tertiary)' }}
+                  className="transition-transform duration-150 group-hover:translate-x-[2px]"
+                  style={{ color: 'var(--brand-sapphire)' }}
                 />
               </button>
             </div>

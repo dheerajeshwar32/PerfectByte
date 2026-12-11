@@ -53,9 +53,9 @@ export default function KbdShortcut({
             fontSize: '11px',
             lineHeight: 1,
             fontVariantNumeric: 'tabular-nums',
-            background: 'var(--surface-whisper)',
-            border: '1px solid var(--hairline-subtle)',
-            boxShadow: '0 1px 0 var(--hairline-subtle)',
+            background: 'var(--kbd-surface)',
+            border: '1px solid var(--hairline-indigo)',
+            boxShadow: '0 1px 0 var(--hairline-indigo)',
             color: 'var(--ink-secondary)',
           }}
           className="font-medium tracking-tight"

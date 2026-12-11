@@ -25,7 +25,7 @@ import type {
   RemoveBlankPagesArgs,
   ResizeImageArgs,
 } from './types/assistant';
-import CommandOrbIcon from './components/CommandOrbIcon';
+import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import {
   Landmark,
   FileText,
@@ -669,7 +669,7 @@ export default function Assistant() {
       onDrop={handleDrop}
       className={`flex flex-col min-h-[520px] md:h-[636px] w-full rounded-2xl border transition-all overflow-hidden relative shadow-sm ${
         isDragging
-          ? 'border-[var(--hairline-hover)] bg-[var(--surface-whisper)] ring-1 ring-[var(--hairline-subtle)]'
+          ? 'border-[var(--brand-sapphire)] bg-[var(--surface-sapphire-tint)] ring-2 ring-[rgba(75,94,255,0.14)]'
           : 'border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726]/95 backdrop-blur-md'
       }`}
     >
@@ -714,12 +714,15 @@ export default function Assistant() {
         <div
           className="hidden sm:inline-flex items-center gap-[7px] rounded-full font-sans shrink-0"
           style={{
-            background: 'transparent',
-            border: '1px solid var(--hairline-subtle)',
+            background: 'var(--surface-porcelain)',
+            border: '1px solid var(--hairline-indigo)',
             padding: '4px 11px',
           }}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] dark:bg-[#30D158] shrink-0" />
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-[#10B981] dark:bg-[#30D158] shrink-0"
+            style={{ boxShadow: '0 0 0 3px rgba(16, 185, 129, 0.14)' }}
+          />
           <span
             className="text-[12px] font-medium tracking-[-0.01em]"
             style={{ color: 'var(--ink-secondary)' }}
@@ -734,13 +737,19 @@ export default function Assistant() {
         {messages.length === 0 ? (
           <div className="flex flex-col pt-2 pb-5 px-2 sm:px-3 gap-3.5">
             <div className="text-center">
-              <div className="pb-ai-emblem flex items-center justify-center mx-auto mb-2.5">
-                <CommandOrbIcon showCoreAccent className="w-5 h-5" />
+              <div className="pb-ai-emblem flex items-center justify-center mx-auto mb-3">
+                <PerfectByteAiIcon size={24} />
               </div>
-              <h4 className="text-lg md:text-xl font-bold text-[#2D325A] dark:text-[#F8FAFC] text-center mb-1">
+              <h4
+                className="text-lg md:text-xl font-bold tracking-[-0.025em] text-center mb-1"
+                style={{ color: 'var(--ink-primary)' }}
+              >
                 Tell PerfectByte what you need
               </h4>
-              <p className="text-xs md:text-sm text-[#5A628A] dark:text-slate-400 text-center max-w-sm mx-auto">
+              <p
+                className="text-xs md:text-sm text-center max-w-sm mx-auto"
+                style={{ color: 'var(--ink-secondary)' }}
+              >
                 Pick a quick action below or type what you want in plain English.
               </p>
             </div>
@@ -753,24 +762,39 @@ export default function Assistant() {
                     key={intent.title}
                     type="button"
                     onClick={() => void executeCommand(intent.prompt)}
-                    className="p-3 rounded-xl pb-tile-idle text-left flex flex-col justify-between group cursor-pointer"
+                    className="p-3 rounded-xl pb-ai-card text-left flex flex-col justify-between group cursor-pointer"
                   >
                     <div className="flex items-center justify-between mb-1.5">
-                      <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] text-[#5668FF] dark:text-[#00E5FF] flex items-center justify-center">
-                        <IconComp className="w-3.5 h-3.5" />
+                      <div
+                        className="w-[30px] h-[30px] rounded-lg flex items-center justify-center shrink-0"
+                        style={{
+                          background: 'var(--surface-sapphire-tint)',
+                          border: '1px solid rgba(75, 94, 255, 0.14)',
+                        }}
+                      >
+                        <IconComp
+                          className="w-3.5 h-3.5"
+                          style={{ color: 'var(--brand-sapphire)' }}
+                        />
                       </div>
                       <span
                         className="text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1"
-                        style={{ color: 'var(--ink-secondary)' }}
+                        style={{ color: 'var(--brand-sapphire)' }}
                       >
                         <span>Run</span>
-                        <ArrowRight className="w-3 h-3" style={{ color: 'var(--ink-tertiary)' }} />
+                        <ArrowRight className="w-3 h-3" style={{ color: 'var(--brand-sapphire)' }} />
                       </span>
                     </div>
-                    <div className="font-sans font-bold text-xs text-[#2D325A] dark:text-[#F8FAFC] mb-0.5">
+                    <div
+                      className="font-sans font-semibold text-xs mb-0.5"
+                      style={{ color: 'var(--ink-primary)' }}
+                    >
                       {intent.title}
                     </div>
-                    <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 leading-snug">
+                    <div
+                      className="text-[11px] font-sans leading-snug"
+                      style={{ color: 'var(--ink-secondary)' }}
+                    >
                       {intent.desc}
                     </div>
                   </button>
@@ -792,12 +816,11 @@ export default function Assistant() {
                   <div
                     className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
                     style={{
-                      background: 'var(--surface-whisper)',
-                      border: '1px solid var(--hairline-subtle)',
-                      color: 'var(--ink-primary)',
+                      background: 'var(--surface-sapphire-tint)',
+                      border: '1px solid rgba(75, 94, 255, 0.16)',
                     }}
                   >
-                    <CommandOrbIcon className="w-3.5 h-3.5" />
+                    <PerfectByteAiIcon size={15} />
                   </div>
                   <div className="text-xs sm:text-sm font-medium leading-relaxed text-[#2D325A] dark:text-slate-200 pt-0.5">
                     {msg.text}
@@ -811,12 +834,11 @@ export default function Assistant() {
                 <div
                   className="w-7 h-7 rounded-lg flex items-center justify-center text-xs"
                   style={{
-                    background: 'var(--surface-whisper)',
-                    border: '1px solid var(--hairline-subtle)',
-                    color: 'var(--ink-primary)',
+                    background: 'var(--surface-sapphire-tint)',
+                    border: '1px solid rgba(75, 94, 255, 0.16)',
                   }}
                 >
-                  <CommandOrbIcon className="w-3.5 h-3.5 animate-spin" />
+                  <PerfectByteAiIcon size={15} className="animate-spin" />
                 </div>
                 <div className="flex gap-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-bounce" />
@@ -909,12 +931,12 @@ export default function Assistant() {
             onChange={(e) => setInput(e.target.value)}
             disabled={isBusy}
             placeholder='Type a command (e.g. "compress to 100KB")...'
-            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-sans rounded-xl border border-[#E4E7F2] dark:border-white/[0.1] bg-white dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] placeholder:text-[#848DB3] dark:placeholder:text-slate-500 focus:border-[var(--hairline-hover)] focus:ring-2 focus:ring-[#5668FF]/15 outline-none transition-all shadow-inner"
+            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-sans rounded-xl border border-[#E4E7F2] dark:border-white/[0.1] bg-white dark:bg-[#191E32] text-[#1E2448] dark:text-[#F1F5FF] placeholder:text-[#848DA8] dark:placeholder:text-[#6C7696] focus:border-[var(--hairline-sapphire-active)] focus:shadow-[0_0_0_3px_rgba(75,94,255,0.10)] outline-none transition-all shadow-inner"
           />
           <button
             type="submit"
             disabled={isBusy || !input.trim()}
-            className="h-11 px-4 shrink-0 rounded-xl pb-prism-btn font-sans font-semibold text-sm transition-all disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
+            className="h-11 px-4 shrink-0 rounded-xl pb-run-btn font-sans font-semibold text-sm disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
           >
             Run ↵
           </button>
@@ -974,12 +996,27 @@ export default function Assistant() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-full py-6 px-4 rounded-xl border border-dashed border-[#DCE2F2] dark:border-white/[0.14] hover:border-[var(--hairline-hover)] text-xs bg-[var(--surface-whisper)] hover:bg-[#EAEFF7]/60 dark:hover:bg-white/[0.04] transition-colors flex flex-col items-center justify-center gap-1.5 cursor-pointer"
-            style={{ color: 'var(--ink-primary)' }}
+            className="w-full py-6 px-4 rounded-xl border-[1.5px] border-dashed border-[rgba(75,94,255,0.24)] hover:border-solid hover:border-[var(--brand-sapphire)] bg-[var(--surface-porcelain)] hover:bg-[var(--surface-sapphire-tint)] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer"
           >
-            <Upload className="w-5 h-5" style={{ color: 'var(--ink-secondary)' }} />
-            <span className="font-sans font-semibold">Drop or click to attach files</span>
-            <span className="text-[10px] font-mono" style={{ color: 'var(--ink-tertiary)' }}>
+            <div
+              className="w-9 h-9 rounded-[10px] flex items-center justify-center"
+              style={{
+                background: 'var(--surface-sapphire-tint)',
+                border: '1px solid rgba(75, 94, 255, 0.16)',
+              }}
+            >
+              <Upload className="w-4 h-4" style={{ color: 'var(--brand-sapphire)' }} />
+            </div>
+            <span
+              className="font-sans text-[13.5px] font-semibold"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              Drop or click to attach files
+            </span>
+            <span
+              className="text-[11.5px] font-mono"
+              style={{ color: 'var(--ink-tertiary)' }}
+            >
               PDF, PNG, JPEG, WebP, AVIF
             </span>
           </button>
@@ -988,10 +1025,13 @@ export default function Assistant() {
 
       <div className="p-5 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726] shadow-sm space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] font-bold block">
+          <span
+            className="text-[10px] font-mono uppercase tracking-wider font-bold block"
+            style={{ color: 'var(--ink-primary)' }}
+          >
             EXAMPLE COMMANDS
           </span>
-          <Terminal className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-400" />
+          <Terminal className="w-3.5 h-3.5" style={{ color: 'var(--ink-secondary)' }} />
         </div>
 
         <div className="space-y-1.5">
@@ -1004,19 +1044,25 @@ export default function Assistant() {
                 commandInputRef.current?.focus();
                 haptic(8);
               }}
-              className="w-full text-left p-2.5 rounded-xl pb-tile-idle text-xs flex items-center justify-between gap-2 group cursor-pointer"
+              className="w-full text-left p-2.5 rounded-xl pb-ai-card text-xs flex items-center justify-between gap-2 group cursor-pointer"
             >
               <div>
-                <span className="font-mono font-bold text-[#2D325A] dark:text-[#F8FAFC] group-hover:text-[var(--ink-primary)] block">
+                <span
+                  className="font-mono font-bold block"
+                  style={{ color: 'var(--ink-primary)' }}
+                >
                   &quot;{item.label}&quot;
                 </span>
-                <span className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 block">
+                <span
+                  className="text-[11px] font-sans block"
+                  style={{ color: 'var(--ink-secondary)' }}
+                >
                   {item.desc}
                 </span>
               </div>
               <span
                 className="text-[11px] font-sans font-medium opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-                style={{ color: 'var(--ink-secondary)' }}
+                style={{ color: 'var(--brand-sapphire)' }}
               >
                 + Fill
               </span>

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTheme } from './ThemeContext';
 import KbdShortcut from './components/KbdShortcut';
-import CommandOrbIcon from './components/CommandOrbIcon';
+import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import StudioWorkspaceHeader from './components/StudioWorkspaceHeader';
 import {
   Target,
@@ -44,7 +44,7 @@ const TOOL_TABS = [
   { path: '/pdf-tools', label: 'PDF Studio', icon: FileText },
   { path: '/resize', label: 'Resizer', icon: Maximize2 },
   { path: '/convert', label: 'Convert', icon: ArrowLeftRight },
-  { path: '/assistant', label: 'AI Command', icon: CommandOrbIcon },
+  { path: '/assistant', label: 'AI Command', icon: PerfectByteAiIcon },
 ];
 
 const ROUTE_ALIASES: Record<string, string> = {
@@ -186,8 +186,13 @@ export default function ToolShell({
                 normalizedRoute === '/assistant' ? 'pb-ai-trigger-active' : ''
               }`}
             >
-              <CommandOrbIcon className="w-[14px] h-[14px] shrink-0" />
-              <span className="text-[13px] font-semibold tracking-[-0.01em]">AI</span>
+              <PerfectByteAiIcon size={15} />
+              <span
+                className="text-[13px] font-semibold tracking-[-0.01em]"
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                AI
+              </span>
               <KbdShortcut keys={['mod', 'J']} className="hidden sm:inline-flex" />
             </button>
 

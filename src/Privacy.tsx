@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Lock, ShieldCheck } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import CommandOrbIcon from './components/CommandOrbIcon';
+import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import { useDocumentTitle } from './useDocumentTitle';
 
 const ARCHITECTURE_METRICS = [
@@ -55,8 +55,8 @@ export default function Privacy() {
           style={{
             margin: '40px 0 16px',
             padding: '22px 0',
-            borderTop: '1px solid var(--hairline-subtle)',
-            borderBottom: '1px solid var(--hairline-subtle)',
+            borderTop: '1px solid var(--hairline-indigo)',
+            borderBottom: '1px solid var(--hairline-indigo)',
           }}
         >
           {ARCHITECTURE_METRICS.map((metric, idx) => (
@@ -67,7 +67,7 @@ export default function Privacy() {
               } ${idx < 3 ? 'md:pr-6' : ''} ${
                 idx % 2 === 1 ? 'pl-5 border-l md:pl-6' : 'pr-5 md:pr-6'
               }`}
-              style={{ borderColor: 'var(--hairline-subtle)' }}
+              style={{ borderColor: 'var(--hairline-indigo)' }}
             >
               <div
                 className={`text-[20px] font-bold tracking-[-0.02em] leading-tight ${
@@ -92,7 +92,7 @@ export default function Privacy() {
           {/* Chapter 01 */}
           <section
             className="grid grid-cols-1 sm:grid-cols-[96px_minmax(0,1fr)] gap-4 sm:gap-6 py-[36px]"
-            style={{ borderBottom: '1px solid var(--hairline-subtle)' }}
+            style={{ borderBottom: '1px solid var(--hairline-indigo)' }}
           >
             <div className="flex items-center sm:items-start gap-3 pt-0.5">
               <span
@@ -131,7 +131,7 @@ export default function Privacy() {
           {/* Chapter 02 */}
           <section
             className="grid grid-cols-1 sm:grid-cols-[96px_minmax(0,1fr)] gap-4 sm:gap-6 py-[36px]"
-            style={{ borderBottom: '1px solid var(--hairline-subtle)' }}
+            style={{ borderBottom: '1px solid var(--hairline-indigo)' }}
           >
             <div className="flex items-center sm:items-start gap-3 pt-0.5">
               <span
@@ -140,10 +140,7 @@ export default function Privacy() {
               >
                 02
               </span>
-              <CommandOrbIcon
-                className="w-[18px] h-[18px] shrink-0"
-                style={{ color: 'var(--ink-primary)' }}
-              />
+              <PerfectByteAiIcon size={18} />
             </div>
 
             <div>
@@ -171,7 +168,7 @@ export default function Privacy() {
           {/* Chapter 03 */}
           <section
             className="grid grid-cols-1 sm:grid-cols-[96px_minmax(0,1fr)] gap-4 sm:gap-6 py-[36px]"
-            style={{ borderBottom: '1px solid var(--hairline-subtle)' }}
+            style={{ borderBottom: '1px solid var(--hairline-indigo)' }}
           >
             <div className="flex items-center sm:items-start gap-3 pt-0.5">
               <span
@@ -206,8 +203,8 @@ export default function Privacy() {
               </p>
               <Link
                 to="/history"
-                className="mt-3.5 inline-flex items-center gap-1.5 text-[13px] font-medium border-b transition-colors pb-0.5 border-[var(--hairline-subtle)] hover:border-[var(--ink-primary)]"
-                style={{ color: 'var(--ink-primary)' }}
+                className="mt-3.5 inline-flex items-center gap-1.5 text-[13px] font-medium border-b transition-colors pb-0.5 border-[rgba(75,94,255,0.28)] hover:border-[var(--brand-sapphire)]"
+                style={{ color: 'var(--brand-sapphire)' }}
               >
                 <span>Manage or purge local history →</span>
               </Link>
