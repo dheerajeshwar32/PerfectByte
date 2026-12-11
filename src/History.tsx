@@ -85,10 +85,7 @@ export default function History() {
           </span>
         </div>
 
-        <h1
-          className="text-3xl md:text-5xl font-black tracking-[-0.03em] mb-6"
-          style={{ color: 'var(--ink-primary)' }}
-        >
+        <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#2D325A] dark:text-[#F8FAFC] mb-6">
           Storage History
         </h1>
 

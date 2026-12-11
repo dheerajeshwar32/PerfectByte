@@ -138,10 +138,10 @@ export default function Home() {
       title: 'AI Command Center',
       desc: 'Type what you want to do in plain English and let the planner handle the settings.',
       path: '/assistant',
-      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#E0F7FF_0%,#EEF2FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#0F2942_0%,#141B38_58%,#0D101B_100%)]',
-      cardBorder: 'border-[#BFE3FF] dark:border-[#24417A]',
-      iconColor: 'text-[#4B5EFF] dark:text-[#6B7BFF]',
-      glowColor: 'bg-[#4B5EFF]',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#FEF3C7_0%,#FFFBEB_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#382710_0%,#1A171C_58%,#0D101B_100%)]',
+      cardBorder: 'border-[#FDE68A] dark:border-[#634818]',
+      iconColor: 'text-[#D97706] dark:text-[#FBBF24]',
+      glowColor: 'bg-[#F59E0B]',
       badge: {
         icon: <PerfectByteAiIcon size={14} />,
         label: (
@@ -182,7 +182,7 @@ export default function Home() {
           navigate('/bulk-compress', { state: { initialFiles: fileList } });
         }
       }}
-      className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-[#F7F8FC] to-white dark:from-[#080A12] dark:via-[#0D101B] dark:to-[#080A12] flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-300 pb-20"
+      className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-[#F7F8FC] to-white dark:from-[#080A12] dark:via-[#0D101B] dark:to-[#080A12] flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-300"
     >
       {/* ─── Background Ambient Logo Prism Glows (Seamless Full-Viewport Glows) ─── */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
@@ -241,7 +241,7 @@ export default function Home() {
           </AnimatePresence>
         </div>
 
-        <h1 className="text-[34px] leading-[1.08] sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#1E2448] dark:text-[#F1F5FF] mb-2 md:mb-4 transition-colors px-3 pb-2 text-center">
+        <h1 className="text-[34px] leading-[1.08] sm:text-5xl md:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-indigo-900 to-slate-600 dark:from-white dark:to-slate-300 mb-2 md:mb-4 transition-colors px-3 pb-2 text-center">
           Flawless files. <br className="hidden sm:block" />
           <span
             className="text-[#5668FF] drop-shadow-sm inline-block"
@@ -294,37 +294,32 @@ export default function Home() {
               key={tool.id}
               animate={{ x: xOffset, scale, zIndex, opacity, filter: blur }}
               transition={{ type: "spring", stiffness: 260, damping: 25 }}
-              className={`absolute w-full max-w-[345px] sm:max-w-[390px] md:max-w-[460px] mx-auto ${
-                isActive ? 'block' : 'hidden md:block'
-              } ${opacity === 0 ? 'pointer-events-none' : ''}`}
+              className={`absolute w-full max-w-[345px] sm:max-w-[390px] md:max-w-[460px] mx-auto ${isActive ? 'block' : 'hidden md:block'
+                } ${opacity === 0 ? 'pointer-events-none' : ''}`}
             >
               <div
                 onClick={() => {
                   if (!isActive) setActiveIndex(index);
                 }}
-                className={`relative overflow-hidden ${tool.cardBg} border ${tool.cardBorder} backdrop-blur-3xl p-5 sm:p-6 md:p-8 rounded-3xl md:rounded-[2.25rem] ${
-                  isActive
-                    ? 'shadow-[0_30px_60px_-15px_rgba(82,104,255,0.18)] dark:shadow-[0_30px_60px_-15px_rgba(4,6,18,0.65)] ring-1 ring-[#5268FF]/30 cursor-default'
-                    : 'cursor-pointer shadow-none'
-                } flex flex-col items-start text-left transition-[transform,opacity] duration-500 will-change-[transform,opacity] h-[320px] md:h-[360px] group`}
+                className={`relative overflow-hidden ${tool.cardBg} border ${tool.cardBorder} backdrop-blur-3xl p-5 sm:p-6 md:p-8 rounded-3xl md:rounded-[2.25rem] ${isActive
+                  ? 'shadow-[0_30px_60px_-15px_rgba(82,104,255,0.18)] dark:shadow-[0_30px_60px_-15px_rgba(4,6,18,0.65)] ring-1 ring-[#5268FF]/30 cursor-default'
+                  : 'cursor-pointer shadow-none'
+                  } flex flex-col items-start text-left transition-[transform,opacity] duration-500 will-change-[transform,opacity] h-[320px] md:h-[360px] group`}
               >
                 {/* Soft ambient corner glow (Apple Frosted Glass Highlight) */}
                 <div
-                  className={`absolute -top-24 -right-24 w-64 h-64 rounded-full blur-[75px] pointer-events-none transition-opacity duration-700 ${tool.glowColor} ${
-                    isActive ? 'opacity-25 dark:opacity-20' : 'opacity-0'
-                  }`}
+                  className={`absolute -top-24 -right-24 w-64 h-64 rounded-full blur-[75px] pointer-events-none transition-opacity duration-700 ${tool.glowColor} ${isActive ? 'opacity-25 dark:opacity-20' : 'opacity-0'
+                    }`}
                 />
                 <div
-                  className={`absolute -top-12 -left-12 w-48 h-48 rounded-full blur-[50px] pointer-events-none transition-opacity duration-700 ${tool.glowColor} ${
-                    isActive ? 'opacity-15 dark:opacity-10' : 'opacity-0'
-                  }`}
+                  className={`absolute -top-12 -left-12 w-48 h-48 rounded-full blur-[50px] pointer-events-none transition-opacity duration-700 ${tool.glowColor} ${isActive ? 'opacity-15 dark:opacity-10' : 'opacity-0'
+                    }`}
                 />
 
                 <div className="relative z-10 w-full flex flex-col flex-grow">
                   <div
-                    className={`w-12 h-12 md:w-14 md:h-14 rounded-xl md:rounded-2xl flex items-center justify-center mb-4 md:mb-6 bg-white dark:bg-[#191E32] ${tool.iconColor} shadow-sm border border-[#E4E7F2] dark:border-white/10 transition-transform duration-500 ${
-                      isActive ? 'scale-100' : 'scale-95'
-                    }`}
+                    className={`w-12 h-12 md:w-14 md:h-14 rounded-xl md:rounded-2xl flex items-center justify-center mb-4 md:mb-6 bg-white dark:bg-[#191E32] ${tool.iconColor} shadow-sm border border-[#E4E7F2] dark:border-white/10 transition-transform duration-500 ${isActive ? 'scale-100' : 'scale-95'
+                      }`}
                   >
                     {tool.customIcon ?? (
                       <svg className="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -333,7 +328,7 @@ export default function Home() {
                     )}
                   </div>
 
-                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#1E2448] dark:text-[#F1F5FF] mb-2 md:mb-3">
+                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#2D325A] dark:text-[#F0F4FF] mb-2 md:mb-3">
                     {tool.title}
                   </h2>
 
@@ -354,7 +349,7 @@ export default function Home() {
                       navigate(tool.path);
                     }}
                   >
-                    <span className="text-xs font-bold tracking-wider text-[#1E2448] dark:text-[#F1F5FF] uppercase group-hover/btn:text-[#4B5EFF] transition-colors">
+                    <span className="text-xs font-bold tracking-wider text-[#2D325A] dark:text-[#F8FAFC] uppercase group-hover/btn:text-[#5668FF] transition-colors">
                       OPEN TOOL
                     </span>
                     <div className="w-8 h-8 md:w-10 md:h-10 rounded-full pb-prism-btn flex items-center justify-center transition-transform duration-300 group-hover/btn:scale-105 group-hover/btn:translate-x-1">
@@ -408,11 +403,10 @@ export default function Home() {
               className="min-w-[28px] min-h-[28px] p-1.5 flex items-center justify-center rounded-full cursor-pointer focus:outline-none"
             >
               <span
-                className={`h-2.5 rounded-full transition-transform duration-300 ${
-                  idx === activeIndex
-                    ? 'w-8 pb-prism-bar'
-                    : 'w-2.5 bg-slate-300/80 dark:bg-white/20 hover:bg-slate-400 dark:hover:bg-white/35'
-                }`}
+                className={`h-2.5 rounded-full transition-transform duration-300 ${idx === activeIndex
+                  ? 'w-8 pb-prism-bar'
+                  : 'w-2.5 bg-slate-300/80 dark:bg-white/20 hover:bg-slate-400 dark:hover:bg-white/35'
+                  }`}
               />
             </button>
           ))}
