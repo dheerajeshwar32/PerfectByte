@@ -222,6 +222,7 @@ export default function PdfTools() {
             title="Drop PDF files here to combine them"
             subtitle="Select two or more PDFs to merge them into a single clean document."
             formats={['PDF']}
+            footerRightText="Instant • Lossless Vector Copy"
             iconColor="text-[#5268FF]"
             fileInput={
               <input
@@ -283,8 +284,8 @@ export default function PdfTools() {
                     PDF
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#2D325A] dark:text-[#F8FAFC]">Assembly Queue</h3>
-                    <p className="text-[11px] font-mono text-[#5A628A] dark:text-slate-400">
+                    <h3 className="text-sm font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">Assembly Queue</h3>
+                    <p className="text-xs font-sans text-[#5A628A] dark:text-slate-400">
                       Drag or shift files to adjust final page sequence
                     </p>
                   </div>
@@ -373,12 +374,12 @@ export default function PdfTools() {
               </div>
             </div>
 
-            <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-              <span className="flex items-center gap-1.5">
+            <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span className="flex items-center gap-1.5 font-sans">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>{preserveVectors ? '100% Lossless Vector Stream' : 'Flattened Raster Stream'}</span>
               </span>
-              <span>{mergeFiles.length} file{mergeFiles.length > 1 ? 's' : ''} queued • {formatBytes(totalMergeBytes)}</span>
+              <span className="font-mono tabular-nums">{mergeFiles.length} file{mergeFiles.length > 1 ? 's' : ''} queued • {formatBytes(totalMergeBytes)}</span>
             </div>
           </div>
         )
@@ -396,6 +397,7 @@ export default function PdfTools() {
             title="Drop a PDF to extract pages"
             subtitle="Choose page numbers to create a new, separate PDF file."
             formats={['PDF']}
+            footerRightText="Instant • Lossless Vector Copy"
             iconColor="text-[#5268FF]"
             fileInput={
               <input
@@ -493,8 +495,9 @@ export default function PdfTools() {
                     aria-label="Pages to extract (comma-separated or ranges)"
                     className="w-full px-4 py-3 rounded-xl text-base font-mono bg-white dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner"
                   />
-                  <p className="text-[11px] font-mono text-[#848DB3] dark:text-slate-400 mt-1.5">
-                    Enter individual page numbers or ranges separated by commas (valid 1 to {splitTotalPages}).
+                  <p className="text-xs font-sans text-[#848DB3] dark:text-slate-400 mt-1.5">
+                    Enter individual page numbers or ranges separated by commas (valid 1 to{' '}
+                    <span className="font-mono tabular-nums">{splitTotalPages}</span>).
                   </p>
                 </div>
 
@@ -527,12 +530,12 @@ export default function PdfTools() {
               </div>
             </div>
 
-            <div className="pt-4 mt-6 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-              <span className="flex items-center gap-1.5">
+            <div className="pt-4 mt-6 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span className="flex items-center gap-1.5 font-sans">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
                 <span>{preserveVectors ? 'Lossless Vector Carving' : 'Flattened Raster Carving'}</span>
               </span>
-              <span>Max Bounds: Page 1 - {splitTotalPages}</span>
+              <span className="font-mono tabular-nums">Max Bounds: Page 1 - {splitTotalPages}</span>
             </div>
           </div>
         )
@@ -586,33 +589,33 @@ export default function PdfTools() {
         </span>
 
         {activeTab === 'merge' ? (
-          <div className="relative z-10 space-y-2 text-xs font-mono">
+          <div className="relative z-10 space-y-2 text-xs">
             <div className="flex justify-between items-center text-[#94A3B8]">
-              <span>Files Selected</span>
-              <span className="font-bold text-white">{mergeFiles.length} files</span>
+              <span className="font-sans">Files Selected</span>
+              <span className="font-mono tabular-nums font-bold text-white">{mergeFiles.length} files</span>
             </div>
             <div className="flex justify-between items-center text-[#94A3B8]">
-              <span>Total Size</span>
-              <span className="font-bold text-[#00E5FF]">{formatBytes(totalMergeBytes)}</span>
+              <span className="font-sans">Total Size</span>
+              <span className="font-mono tabular-nums font-bold text-[#00E5FF]">{formatBytes(totalMergeBytes)}</span>
             </div>
           </div>
         ) : (
-          <div className="relative z-10 space-y-2 text-xs font-mono">
+          <div className="relative z-10 space-y-2 text-xs">
             <div className="flex justify-between items-center text-[#94A3B8]">
-              <span>Active Document</span>
-              <span className="font-semibold text-white truncate max-w-[140px]">
+              <span className="font-sans">Active Document</span>
+              <span className="font-mono font-semibold text-white truncate max-w-[140px]">
                 {splitFile ? splitFile.name : 'None selected'}
               </span>
             </div>
             <div className="flex justify-between items-center text-[#94A3B8]">
-              <span>Total Pages</span>
-              <span className="font-semibold text-white">
+              <span className="font-sans">Total Pages</span>
+              <span className="font-mono tabular-nums font-semibold text-white">
                 {splitFile ? `${splitTotalPages} pages` : '—'}
               </span>
             </div>
             <div className="flex justify-between items-center text-[#94A3B8]">
-              <span>Pages to Keep</span>
-              <span className="font-bold text-[#00E5FF]">
+              <span className="font-sans">Pages to Keep</span>
+              <span className="font-mono tabular-nums font-bold text-[#00E5FF]">
                 {pageRange || '—'}
               </span>
             </div>
@@ -628,7 +631,7 @@ export default function PdfTools() {
           <SlidersHorizontal className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-400" />
         </div>
 
-        <div className="space-y-2 text-xs font-mono">
+        <div className="space-y-2 text-xs font-sans">
           <button
             type="button"
             onClick={() => { setStripMetadata(!stripMetadata); haptic(8); }}
@@ -636,7 +639,7 @@ export default function PdfTools() {
           >
             <div className="text-left">
               <div className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">Remove Hidden Data</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-slate-400">Clears document info &amp; XMP metadata</div>
+              <div className="text-[11px] text-[#848DB3] dark:text-slate-400">Clears document info &amp; XMP metadata</div>
             </div>
             <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${stripMetadata ? 'pb-prism-bar justify-end' : 'bg-slate-300 dark:bg-white/15 justify-start'}`}>
               <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
@@ -650,7 +653,7 @@ export default function PdfTools() {
           >
             <div className="text-left">
               <div className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">Compact Object Streams</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-slate-400">Compact Object Streams / Fast Web Structure</div>
+              <div className="text-[11px] text-[#848DB3] dark:text-slate-400">Compact object streams for faster web opening</div>
             </div>
             <span className={`w-8 h-4 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${linearize ? 'pb-prism-bar justify-end' : 'bg-slate-300 dark:bg-white/15 justify-start'}`}>
               <span className="w-3 h-3 rounded-full bg-white shadow-sm" />
@@ -664,7 +667,7 @@ export default function PdfTools() {
           >
             <div className="text-left">
               <div className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">Keep Sharp Text &amp; Fonts</div>
-              <div className="text-[10px] text-[#848DB3] dark:text-slate-400">
+              <div className="text-[11px] text-[#848DB3] dark:text-slate-400">
                 {preserveVectors ? 'Vector copy preserves crisp fonts' : 'Flattens & rasterizes pages to JPEG'}
               </div>
             </div>

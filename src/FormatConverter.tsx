@@ -233,24 +233,92 @@ export default function FormatConverter() {
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
-            <span className="flex items-center gap-1.5">
+          <div className="pt-4 mt-4 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between text-xs text-[#5A628A] dark:text-slate-400">
+            <span className="flex items-center gap-1.5 font-sans">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
-              <span>@jsquash SIMD WebAssembly Codecs</span>
+              <span>SIMD WebAssembly (WASM) Codecs</span>
             </span>
-            <span>Target: {targetFormat.toUpperCase()}</span>
+            <span className="font-mono tabular-nums">Target: {targetFormat.toUpperCase()}</span>
           </div>
         </div>
       )}
     </div>
   );
 
+  const qualityPercent = ((quality - 10) / 90) * 100;
+
   // ─── 5-Column Right Inspector Console ───
   const inspectorContent = (
     <div className="flex flex-col gap-4">
+      {/* Signature Dark Pitch-Navy Transcode Readout Card */}
+      <div className="relative overflow-hidden p-5 rounded-2xl pb-jewel-card text-white space-y-3">
+        <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-[#00E5FF]/14 blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#A855F7]/20 blur-2xl pointer-events-none" />
+        <div className="absolute inset-0 pb-dot-matrix opacity-20 pointer-events-none" />
+
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#C7D4FF] font-bold">
+            TARGET CODEC
+          </span>
+          <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[#00E5FF] border border-[#00E5FF]/30 text-[10px] font-mono font-bold">
+            SIMD WASM
+          </span>
+        </div>
+
+        <div className="relative z-10 flex items-baseline justify-between gap-3">
+          <span className="text-3xl sm:text-4xl font-black font-mono text-white tracking-tight">
+            {targetFormat.toUpperCase()}
+          </span>
+          <span
+            className={`font-mono tabular-nums chromatic-accent ${
+              targetFormat === 'png'
+                ? 'text-xl sm:text-2xl font-bold'
+                : 'text-2xl sm:text-3xl font-black'
+            }`}
+          >
+            {targetFormat === 'png' ? 'Lossless' : `${quality}%`}
+          </span>
+        </div>
+
+        {file && (
+          <div className="relative z-10 space-y-1.5 pt-2.5 border-t border-white/10 text-xs">
+            <div className="flex justify-between items-center text-[#94A3B8]">
+              <span className="font-sans">Source Payload</span>
+              <span className="font-mono tabular-nums font-semibold text-white">
+                {formatBytes(file.size)}
+              </span>
+            </div>
+            {result && (
+              <>
+                <div className="flex justify-between items-center text-[#94A3B8]">
+                  <span className="font-sans">Output Payload</span>
+                  <span className="font-mono tabular-nums font-semibold text-[#00E5FF]">
+                    {formatBytes(result.size)}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center text-[#94A3B8]">
+                  <span className="font-sans">Ratio Delta</span>
+                  <span className="font-mono tabular-nums font-bold chromatic-accent">
+                    {result.size <= file.size
+                      ? `-${Math.round((1 - result.size / file.size) * 100)}%`
+                      : `+${Math.round((result.size / file.size - 1) * 100)}%`}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        <div className="relative z-10 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+          <span className="font-sans text-[#94A3B8]">SIMD WebAssembly (WASM)</span>
+          <span className="font-sans font-medium text-[#C7D2FE]">Zero Server Contact • On-Device WASM</span>
+        </div>
+      </div>
+
+      {/* Codec & Quality Selector Card */}
       <div className="p-5 rounded-2xl bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] space-y-4 shadow-sm">
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] block font-bold">
-          TARGET CODEC
+          OUTPUT FORMAT
         </span>
 
         <div className="grid grid-cols-2 gap-2">
@@ -276,47 +344,36 @@ export default function FormatConverter() {
 
         {targetFormat !== 'png' && (
           <div className="space-y-2 pt-3 border-t border-[#E4E7F2] dark:border-white/[0.08]">
-            <div className="flex justify-between text-xs font-mono">
-              <span className="text-[#5A628A] dark:text-slate-400">Quality Factor</span>
-              <span className="font-bold pb-prism-text">{quality}%</span>
+            <div className="flex justify-between items-center text-xs">
+              <span className="font-sans font-medium text-[#5A628A] dark:text-slate-400">
+                Quality Factor
+              </span>
+              <span className="font-mono tabular-nums font-bold pb-prism-text">{quality}%</span>
             </div>
-            <input
-              type="range"
-              min="10"
-              max="100"
-              value={quality}
-              onChange={(e) => setQuality(Number(e.target.value))}
-              aria-label="Quality slider"
-              className="w-full accent-[#5668FF] cursor-pointer"
-            />
+            <div className="group/slider relative py-2 flex items-center">
+              <div className="relative h-1 w-full rounded-full bg-[#E4E7F2] dark:bg-[#191E32] overflow-hidden">
+                <div
+                  className="absolute left-0 top-0 h-full rounded-full pb-prism-bar transition-[width] duration-75"
+                  style={{ width: `${qualityPercent}%` }}
+                />
+              </div>
+              <div
+                className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[18px] h-[18px] rounded-full bg-white border-2 border-[#5668FF] shadow-[0_2px_10px_rgba(86,104,255,0.45),-2px_0_8px_rgba(0,229,255,0.28),2px_0_8px_rgba(255,46,147,0.22)] z-10 transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slider:scale-110 group-active/slider:scale-110"
+                style={{ left: `calc(9px + (${qualityPercent} / 100) * (100% - 18px))` }}
+              />
+              <input
+                type="range"
+                min="10"
+                max="100"
+                value={quality}
+                onChange={(e) => setQuality(Number(e.target.value))}
+                aria-label="Quality slider"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-grab active:cursor-grabbing z-20 touch-pan-y"
+              />
+            </div>
           </div>
         )}
       </div>
-
-      {file && (
-        <div className="p-5 rounded-2xl pb-jewel-card text-white space-y-2.5 text-xs font-mono">
-          <div className="flex justify-between items-center text-[#94A3B8]">
-            <span>Source Payload</span>
-            <span className="font-semibold text-white">{formatBytes(file.size)}</span>
-          </div>
-          {result && (
-            <>
-              <div className="flex justify-between items-center text-[#94A3B8]">
-                <span>Output Payload</span>
-                <span className="font-semibold text-[#00E5FF]">{formatBytes(result.size)}</span>
-              </div>
-              <div className="flex justify-between items-center border-t border-white/10 pt-2 text-[#94A3B8]">
-                <span>Ratio Delta</span>
-                <span className="font-bold chromatic-accent">
-                  {result.size <= file.size
-                    ? `-${Math.round((1 - result.size / file.size) * 100)}%`
-                    : `+${Math.round((result.size / file.size - 1) * 100)}%`}
-                </span>
-              </div>
-            </>
-          )}
-        </div>
-      )}
 
       <div className="space-y-2">
         {result && resultUrl ? (
@@ -337,7 +394,7 @@ export default function FormatConverter() {
                 clearPreviewUrl();
                 clearResultUrl();
               }}
-              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
+              className="w-full h-11 md:h-10 text-xs font-sans font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
             >
               ← Convert Another File
             </button>
@@ -363,21 +420,6 @@ export default function FormatConverter() {
             )}
           </button>
         )}
-      </div>
-
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] space-y-2 text-xs font-mono text-[#5A628A] dark:text-slate-400 shadow-sm">
-        <div className="flex items-center justify-between">
-          <span>Encoder</span>
-          <span className="text-[#2D325A] dark:text-[#F8FAFC] font-semibold">@jsquash WebAssembly</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span>Processing</span>
-          <span className="text-[#5668FF] dark:text-[#00E5FF] font-semibold">100% On-Device</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span>Telemetry</span>
-          <span className="text-[#2D325A] dark:text-[#F8FAFC] font-semibold">Zero Server Contact</span>
-        </div>
       </div>
     </div>
   );

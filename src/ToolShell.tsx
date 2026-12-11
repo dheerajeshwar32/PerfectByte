@@ -2,6 +2,7 @@ import { type ReactNode, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTheme } from './ThemeContext';
+import KbdShortcut from './components/KbdShortcut';
 import {
   Target,
   Zap,
@@ -27,6 +28,8 @@ interface ToolShellProps {
   accentColor?: string;
   /** Optional badge in the header (e.g. EXACT SIZE LIMIT) */
   badgeText?: string;
+  /** Optional privacy notice shown on the right of the studio breadcrumb */
+  privacyText?: string;
   /** Optional bottom drawer for AI Assistant in inspector */
   aiDrawer?: ReactNode;
   /** Optional callback to toggle inline AI drawer */
@@ -67,8 +70,8 @@ export default function ToolShell({
   canvas,
   inspector,
   title,
-  accentColor = 'bg-[#5668FF]',
   badgeText = 'EXACT SIZE LIMIT',
+  privacyText = '100% Private • Processed on your device',
   aiDrawer,
   onToggleAiDrawer,
 }: ToolShellProps) {
@@ -110,25 +113,25 @@ export default function ToolShell({
         style={{ boxShadow: 'inset 0 1px 0 0 var(--pb-specular)' }}
       >
         <div className="max-w-[1360px] h-full mx-auto px-3.5 sm:px-6 flex items-center justify-between gap-2 box-border">
-          {/* Left: Home Pill + Title + Status */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+          {/* Left: Compact Chromatic PB Anchor + Back Chevron */}
+          <div className="flex items-center gap-2 shrink-0 min-w-0">
             <Link
               to="/"
               aria-label="Back to Home"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full pb-btn-secondary text-xs font-semibold shrink-0"
+              title="Back to Home"
+              className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full pb-btn-secondary shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-300" />
-              <span>Home</span>
-            </Link>
-
-            <div className="h-4 w-px bg-[#E4E7F2] dark:bg-white/[0.08] hidden sm:block" />
-
-            <div className="flex items-center gap-1.5 min-w-0">
-              <div className={`w-2 h-2 rounded-full ${accentColor} shadow-[0_0_8px_rgba(86,104,255,0.45)] shrink-0`} />
-              <span className="text-xs sm:text-sm font-bold text-[#2D325A] dark:text-[#F8FAFC] tracking-tight uppercase font-mono truncate max-w-[115px] lg:max-w-none">
-                {title}
+              <ArrowLeft className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-300 transition-transform duration-200 group-hover:-translate-x-0.5" />
+              <span
+                className="text-sm font-extrabold tracking-tighter leading-none text-[#5668FF] dark:text-[#818EFF]"
+                style={{
+                  fontFamily: "'Montserrat', var(--font-sans)",
+                  textShadow: '-1px 0px 0px #00FFFF, 1px 0px 0px #FF00FF',
+                }}
+              >
+                PB
               </span>
-            </div>
+            </Link>
           </div>
 
           {/* Center: Apple/Raycast Segmented Tool Switcher Pill Dock */}
@@ -167,8 +170,9 @@ export default function ToolShell({
 
           {/* Right: AI Drawer Trigger + History + Theme Toggle */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* ⌘J AI Trigger (hidden on mobile, present in bottom dock) */}
+            {/* AI Trigger (hidden on mobile, present in bottom dock) */}
             <button
+              type="button"
               onClick={() => {
                 if (onToggleAiDrawer) {
                   onToggleAiDrawer();
@@ -176,12 +180,12 @@ export default function ToolShell({
                   navigate('/assistant');
                 }
               }}
-              title="AI Command (⌘J)"
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#F5F3FF] hover:bg-[#EDE9FE] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#6D28D9] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#A855F7]/30 text-xs font-semibold font-mono transition-all shadow-sm cursor-pointer"
+              title="AI Command"
+              className="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F3FF] hover:bg-[#EDE9FE] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#6D28D9] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#A855F7]/30 text-xs font-semibold font-sans transition-all shadow-sm cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#C084FC]" />
               <span>AI</span>
-              <kbd className="hidden sm:inline-block text-[10px] bg-[#7C3AED]/10 dark:bg-[#A855F7]/20 px-1 rounded font-bold text-[#6D28D9] dark:text-[#DDD6FE]">⌘J</kbd>
+              <KbdShortcut keys={['mod', 'J']} variant="ai" className="hidden sm:inline-flex" />
             </button>
 
             {/* History Shortcut */}
@@ -222,21 +226,23 @@ export default function ToolShell({
           <div className="hidden md:block absolute top-0 right-12 left-1/2 h-[1px] bg-gradient-to-r from-[#5668FF]/35 via-[#FF2E93]/40 to-transparent opacity-55 dark:opacity-75 pointer-events-none" />
 
           {/* Studio Top Sub-Header Bar */}
-          <div className="relative z-10 hidden md:flex items-center justify-between pb-4 mb-5 border-b border-[#E4E7F2] dark:border-white/[0.07] text-xs font-mono text-[#5A628A] dark:text-slate-400">
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:inline pb-prism-text font-bold">PERFECTBYTE STUDIO / </span>
-              <span className="text-[#2D325A] dark:text-[#F8FAFC] font-semibold">{title}</span>
+          <div className="relative z-10 hidden md:flex items-center justify-between pb-4 mb-5 border-b border-[#E4E7F2] dark:border-white/[0.07] text-xs text-[#5A628A] dark:text-slate-400">
+            <div className="flex items-center gap-2.5">
+              <span className="hidden sm:inline pb-prism-text font-mono font-bold tracking-wide">
+                PERFECTBYTE STUDIO /
+              </span>
+              <span className="font-sans text-[13px] text-[#2D325A] dark:text-[#F8FAFC] font-semibold">
+                {title}
+              </span>
               {badgeText && (
-                <span className="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-[#F4F6FA] dark:bg-[#191E32] text-[#5668FF] dark:text-[#818EFF] border border-[#E4E7F2] dark:border-white/10">
+                <span className="hidden sm:inline-block text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#F4F6FA] dark:bg-[#191E32] text-[#5668FF] dark:text-[#818EFF] border border-[#E4E7F2] dark:border-white/10">
                   {badgeText}
                 </span>
               )}
             </div>
-            <div className="hidden sm:flex items-center gap-3 text-[11px] text-[#5A628A] dark:text-slate-400">
-              <span className="flex items-center">
-                <Lock className="w-3.5 h-3.5 text-[#5668FF] dark:text-[#00E5FF] inline-block mr-1.5 -mt-0.5 shrink-0" />
-                100% Private • Processed on your device
-              </span>
+            <div className="hidden sm:flex items-center gap-2 text-xs font-sans font-medium text-[#5A628A] dark:text-slate-400">
+              <Lock className="w-3.5 h-3.5 text-[#5668FF] dark:text-[#00E5FF] shrink-0" />
+              <span>{privacyText}</span>
             </div>
           </div>
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Lock, Unlock, X } from 'lucide-react';
+import { Lock, Unlock, Link2, Unlink, X } from 'lucide-react';
 import ToolShell from './ToolShell';
 import StudioDropzone from './components/StudioDropzone';
 import { resizeImage } from './compressionService';
@@ -319,12 +319,12 @@ export default function ImageResizer() {
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
-            <span className="flex items-center gap-1.5">
+          <div className="pt-4 mt-4 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between text-xs text-[#5A628A] dark:text-slate-400">
+            <span className="flex items-center gap-1.5 font-sans">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
               <span>Lanczos-3 / High Quality Resampling</span>
             </span>
-            <span>
+            <span className="font-sans font-medium">
               {resultUrl ? (
                 <span className="pb-prism-text font-bold">Rendered Successfully</span>
               ) : (
@@ -338,38 +338,53 @@ export default function ImageResizer() {
   );
 
   // ─── 5-Column Right Inspector Console ───
+  const activeRatioDisplay = file ? sourceAspectRatio : calculateCurrentRatio();
+
   const inspectorContent = (
     <div className="flex flex-col gap-4">
-      <div className="p-5 rounded-2xl bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] space-y-4 shadow-sm">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] block font-bold">
-            IMAGE DIMENSIONS
+      {/* Signature Dark Pitch-Navy Dimension Readout Card */}
+      <div className="relative overflow-hidden p-5 rounded-2xl pb-jewel-card text-white space-y-2.5">
+        <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-[#00E5FF]/14 blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#A855F7]/20 blur-2xl pointer-events-none" />
+        <div className="absolute inset-0 pb-dot-matrix opacity-20 pointer-events-none" />
+
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#C7D4FF] font-bold">
+            TARGET DIMENSIONS
           </span>
-          <button
-            type="button"
-            onClick={handleToggleLock}
-            className={`text-xs font-mono font-semibold px-3 py-1 rounded-lg flex items-center gap-1.5 cursor-pointer ${
-              lockRatio ? 'pb-chip-active' : 'pb-chip-idle'
-            }`}
-          >
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-[#C7D4FF] border border-white/15 text-[10px] font-mono font-semibold shrink-0">
             {lockRatio ? (
-              <>
-                <Lock className="w-3.5 h-3.5 text-[#00E5FF]" />
-                <span>Locked {sourceAspectRatio}</span>
-              </>
+              <Lock className="w-3 h-3 text-[#00E5FF]" />
             ) : (
-              <>
-                <Unlock className="w-3.5 h-3.5" />
-                <span>Freeform Mode</span>
-              </>
+              <Unlock className="w-3 h-3 text-[#C7D2FE]" />
             )}
-          </button>
+            <span>{lockRatio ? `Locked ${activeRatioDisplay}` : `Freeform ${calculateCurrentRatio()}`}</span>
+          </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-[11px] font-mono text-[#5A628A] dark:text-slate-400 block mb-1.5 font-semibold">
-              WIDTH
+        <div className="relative z-10 flex items-baseline gap-2.5 pt-0.5">
+          <span className="text-3xl sm:text-4xl font-black font-mono tabular-nums text-white tracking-tight">
+            {width || 'Auto'} <span className="text-white/50 font-bold">×</span> {height || 'Auto'}
+          </span>
+          <span className="text-lg sm:text-xl font-black font-mono chromatic-accent">PX</span>
+        </div>
+
+        <div className="relative z-10 pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
+          <span className="font-sans text-[#94A3B8]">
+            {file ? 'Source dimensions' : 'Aspect constraint'}
+          </span>
+          <span className="font-mono tabular-nums font-semibold text-[#C7D2FE]">
+            {file ? `${originalWidth} × ${originalHeight} px` : lockRatio ? `Ratio ${activeRatioDisplay}` : 'Unlocked'}
+          </span>
+        </div>
+      </div>
+
+      {/* Width & Height Inputs with Centered Interactive Chain-Link Toggle */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] space-y-3 shadow-sm">
+        <div className="flex items-end gap-2">
+          <div className="flex-1 min-w-0">
+            <label className="text-[11px] font-sans font-semibold text-[#5A628A] dark:text-slate-400 block mb-1.5">
+              Width
             </label>
             <div className="relative flex items-center">
               <input
@@ -378,19 +393,32 @@ export default function ImageResizer() {
                 max="16000"
                 value={width}
                 onChange={(e) => handleWidthChange(e.target.value)}
-                placeholder="Width"
+                placeholder="Auto"
                 aria-label="Target width in pixels"
-                className="w-full pl-3 pr-10 py-2.5 rounded-xl text-base md:text-sm font-mono font-bold bg-[#F4F6FA] dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner"
+                className="w-full h-11 pl-3 pr-9 rounded-xl text-base md:text-sm font-mono tabular-nums font-bold bg-[#F4F6FA] dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <span className="absolute right-3 text-[10px] font-mono font-bold text-[#848DB3] dark:text-slate-400 pointer-events-none select-none">
+              <span className="absolute right-2.5 text-[10px] font-mono font-bold text-[#848DB3] dark:text-slate-400 pointer-events-none select-none">
                 PX
               </span>
             </div>
           </div>
 
-          <div>
-            <label className="text-[11px] font-mono text-[#5A628A] dark:text-slate-400 block mb-1.5 font-semibold">
-              HEIGHT
+          <button
+            type="button"
+            onClick={handleToggleLock}
+            aria-label={lockRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'}
+            aria-pressed={lockRatio}
+            title={lockRatio ? 'Aspect ratio locked — click to unlock' : 'Aspect ratio unlocked — click to lock'}
+            className={`h-11 w-10 shrink-0 rounded-xl flex items-center justify-center cursor-pointer transition-all ${
+              lockRatio ? 'pb-chip-active text-[#5668FF] dark:text-[#00E5FF]' : 'pb-chip-idle text-[#5A628A] dark:text-slate-400'
+            }`}
+          >
+            {lockRatio ? <Link2 className="w-4 h-4" /> : <Unlink className="w-4 h-4" />}
+          </button>
+
+          <div className="flex-1 min-w-0">
+            <label className="text-[11px] font-sans font-semibold text-[#5A628A] dark:text-slate-400 block mb-1.5">
+              Height
             </label>
             <div className="relative flex items-center">
               <input
@@ -399,20 +427,15 @@ export default function ImageResizer() {
                 max="16000"
                 value={height}
                 onChange={(e) => handleHeightChange(e.target.value)}
-                placeholder="Height"
+                placeholder="Auto"
                 aria-label="Target height in pixels"
-                className="w-full pl-3 pr-10 py-2.5 rounded-xl text-base md:text-sm font-mono font-bold bg-[#F4F6FA] dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner"
+                className="w-full h-11 pl-3 pr-9 rounded-xl text-base md:text-sm font-mono tabular-nums font-bold bg-[#F4F6FA] dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] border border-[#E4E7F2] dark:border-white/[0.08] focus:border-[#5668FF] focus:ring-2 focus:ring-[#5668FF]/20 outline-none transition-all shadow-inner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <span className="absolute right-3 text-[10px] font-mono font-bold text-[#848DB3] dark:text-slate-400 pointer-events-none select-none">
+              <span className="absolute right-2.5 text-[10px] font-mono font-bold text-[#848DB3] dark:text-slate-400 pointer-events-none select-none">
                 PX
               </span>
             </div>
           </div>
-        </div>
-
-        <div className="pt-2 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#5A628A] dark:text-slate-400">
-          <span>Active Aspect Ratio</span>
-          <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">{calculateCurrentRatio()}</span>
         </div>
       </div>
 
@@ -433,10 +456,10 @@ export default function ImageResizer() {
                   isSelected ? 'pb-tile-active' : 'pb-tile-idle'
                 }`}
               >
-                <div className="text-[12px] font-semibold leading-tight text-[#2D325A] dark:text-[#F8FAFC] mb-1">
+                <div className="text-[12px] font-sans font-semibold leading-tight text-[#2D325A] dark:text-[#F8FAFC] mb-1">
                   {p.label}
                 </div>
-                <div className="flex items-center justify-between gap-1 text-[10px] font-mono text-[#5A628A] dark:text-slate-400">
+                <div className="flex items-center justify-between gap-1 text-[10px] font-mono tabular-nums text-[#5A628A] dark:text-slate-400">
                   <span>{p.width} × {p.height} px</span>
                   <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-white dark:bg-[#212842] text-[#5A628A] dark:text-slate-300 shrink-0 border border-[#E4E7F2] dark:border-white/[0.08]">
                     {p.ratio}
@@ -466,7 +489,7 @@ export default function ImageResizer() {
                 clearResultUrl();
                 setResultBlob(null);
               }}
-              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
+              className="w-full h-11 md:h-10 text-xs font-sans font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
             >
               ← Resize Another Image
             </button>

@@ -269,8 +269,8 @@ export default function BulkCompressor() {
                   {files.length}
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#2D325A] dark:text-[#F8FAFC]">Batch Queue</h3>
-                  <p className="text-[11px] font-mono text-[#5A628A] dark:text-slate-400">
+                  <h3 className="text-sm font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">Batch Queue</h3>
+                  <p className="text-xs font-sans text-[#5A628A] dark:text-slate-400">
                     {compressedFiles.length > 0 ? 'Batch execution completed' : 'Staged for 4x worker execution'}
                   </p>
                 </div>
@@ -312,11 +312,11 @@ export default function BulkCompressor() {
             {/* Progress bar during active run */}
             {isProcessing && (
               <div className="mt-4 p-4 rounded-xl bg-[#F4F6FA] dark:bg-[#191E32] border border-[#5668FF]/30 space-y-2">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="font-semibold text-[#2D325A] dark:text-[#F8FAFC]">
+                <div className="flex justify-between text-xs">
+                  <span className="font-sans font-semibold text-[#2D325A] dark:text-[#F8FAFC]">
                     Executing Parallel Optimization...
                   </span>
-                  <span className="font-bold text-[#5668FF] dark:text-[#00E5FF]">
+                  <span className="font-mono tabular-nums font-bold text-[#5668FF] dark:text-[#00E5FF]">
                     {progress.current} / {progress.total} files ({progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0}%)
                   </span>
                 </div>
@@ -382,12 +382,12 @@ export default function BulkCompressor() {
           </div>
 
           {/* Bottom Telemetry Bar */}
-          <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1.5">
+          <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span className="flex items-center gap-1.5 font-sans">
               <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
               <span>SIMD In-Memory WebAssembly</span>
             </span>
-            <span>{files.length} items queued</span>
+            <span className="font-mono tabular-nums">{files.length} items queued</span>
           </div>
         </div>
       )}
@@ -404,7 +404,7 @@ export default function BulkCompressor() {
 
         <div className="relative z-10 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#C7D4FF] font-bold">
-            TOTAL SPACE SAVED
+            LIFETIME SPACE SAVED
           </span>
         </div>
 
@@ -416,9 +416,13 @@ export default function BulkCompressor() {
                 <span className="chromatic-accent">{formatBytes(totalReduction).split(' ').slice(-1)[0]}</span>
               </span>
             </div>
-            <div className="text-xs font-mono text-[#94A3B8]">
-              Reduced from {formatBytes(totalOriginal)} by{' '}
-              <span className="text-[#00E5FF] font-bold">
+            <div className="text-xs font-sans text-[#C7D2FE]">
+              Reduced from{' '}
+              <span className="font-mono tabular-nums font-semibold text-white">
+                {formatBytes(totalOriginal)}
+              </span>{' '}
+              by{' '}
+              <span className="font-mono tabular-nums text-[#00E5FF] font-bold">
                 {totalOriginal > 0 ? ((totalReduction / totalOriginal) * 100).toFixed(0) : 0}%
               </span>
             </div>
@@ -427,8 +431,9 @@ export default function BulkCompressor() {
           <div className="relative z-10 space-y-3">
             <div>
               {(() => {
-                const formatted = formatBytes(Math.max(0, stats.totalOriginal - stats.totalCompressed));
-                const [val, unit] = formatted.split(' ');
+                const lifetimeSaved = Math.max(0, stats.totalOriginal - stats.totalCompressed);
+                const [val, unit] =
+                  lifetimeSaved <= 0 ? ['0.00', 'MB'] : formatBytes(lifetimeSaved).split(' ');
                 return (
                   <span className="text-4xl sm:text-5xl font-black font-mono tabular-nums text-white tracking-tight">
                     {val} <span className="chromatic-accent">{unit}</span>
@@ -437,9 +442,9 @@ export default function BulkCompressor() {
               })()}
             </div>
 
-            <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-white/10">
-              <span className="text-[#94A3B8]">Files Processed</span>
-              <span className="font-bold text-white">{stats.count} files</span>
+            <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10">
+              <span className="font-sans text-[#94A3B8]">Files Processed</span>
+              <span className="font-mono tabular-nums font-bold text-white">{stats.count} files</span>
             </div>
           </div>
         )}
@@ -488,8 +493,8 @@ export default function BulkCompressor() {
                 optProfile === 'max_savings' ? 'pb-tile-active' : 'pb-tile-idle'
               }`}
             >
-              <div className="text-xs font-bold font-mono text-[#2D325A] dark:text-[#F8FAFC]">Smallest File Size</div>
-              <div className="text-[10px] text-[#5A628A] dark:text-slate-400 mt-0.5">Balanced q=68 compression</div>
+              <div className="text-xs font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">Smallest File Size</div>
+              <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 mt-0.5">Balanced q=68 compression</div>
             </button>
             <button
               type="button"
@@ -499,8 +504,8 @@ export default function BulkCompressor() {
                 optProfile === 'visually_lossless' ? 'pb-tile-active' : 'pb-tile-idle'
               }`}
             >
-              <div className="text-xs font-bold font-mono text-[#2D325A] dark:text-[#F8FAFC]">Best Visual Quality</div>
-              <div className="text-[10px] text-[#5A628A] dark:text-slate-400 mt-0.5">High-detail q=90 sharpness</div>
+              <div className="text-xs font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">Best Visual Quality</div>
+              <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 mt-0.5">High-detail q=90 sharpness</div>
             </button>
           </div>
         </div>
@@ -526,7 +531,7 @@ export default function BulkCompressor() {
                 setCompressedFiles([]);
                 setFiles([]);
               }}
-              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full h-11 md:h-10 text-xs font-sans font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Clear &amp; Add More</span>

@@ -268,9 +268,9 @@ export default function Home() {
           if (isActive) {
             xOffset = "0%"; scale = 1; zIndex = 30; opacity = 1; blur = "blur(0px)";
           } else if (isLeft) {
-            xOffset = "-75%"; scale = 0.85; zIndex = 10; opacity = 0.3; blur = "blur(8px)";
+            xOffset = "-75%"; scale = 0.92; zIndex = 10; opacity = 0.55; blur = "blur(1.5px)";
           } else if (isRight) {
-            xOffset = "75%"; scale = 0.85; zIndex = 10; opacity = 0.3; blur = "blur(8px)";
+            xOffset = "75%"; scale = 0.92; zIndex = 10; opacity = 0.55; blur = "blur(1.5px)";
           } else {
             xOffset = "0%"; scale = 0.7; zIndex = 0; opacity = 0; blur = "none";
           }

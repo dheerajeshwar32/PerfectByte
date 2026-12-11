@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, type ChangeEvent, type DragEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Sparkles, ChevronUp, ChevronDown, Search, MoveHorizontal, X } from 'lucide-react';
+import { Sparkles, Search, MoveHorizontal, X } from 'lucide-react';
 import ToolShell from './ToolShell';
 import TargetScrubber from './TargetScrubber';
 import StudioDropzone from './components/StudioDropzone';
@@ -26,9 +26,6 @@ interface CompressionResult {
   notes?: string;
   iterations: number;
 }
-
-const MIN_TARGET_KB = 10;
-const MAX_TARGET_KB = 10000;
 
 function BeforeAfterSlider({ originalUrl, compressedUrl }: { originalUrl: string; compressedUrl: string }) {
   const [position, setPosition] = useState(50);
@@ -125,8 +122,6 @@ export default function TargetCompressor() {
   const [result, setResult] = useState<CompressionResult | null>(null);
   const [progressMsg, setProgressMsg] = useState('');
   const [passCount, setPassCount] = useState<number>(0);
-  const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
-  const [aiPrompt, setAiPrompt] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const compressedFileRef = useRef<File | null>(null);
@@ -379,37 +374,6 @@ export default function TargetCompressor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search, location.pathname, navigate]);
 
-  const handleAiCommandSubmit = () => {
-    if (!aiPrompt.trim()) return;
-    const match = aiPrompt.match(/(\d+(?:\.\d+)?)\s*(kb|mb|k|m)?/i);
-    if (match) {
-      let num = parseFloat(match[1]);
-      const unit = (match[2] || 'kb').toLowerCase();
-      if (unit.startsWith('m')) num *= 1000;
-      const rounded = Math.round(num);
-      const clamped = Math.max(MIN_TARGET_KB, Math.min(MAX_TARGET_KB, rounded));
-
-      if (/ssc|upsc|govt|government|exam|passport|jpg|jpeg/i.test(aiPrompt)) {
-        setOutputFormat('jpeg');
-      } else if (/webp/i.test(aiPrompt)) {
-        setOutputFormat('webp');
-      }
-
-      setTargetKB(clamped);
-      if (clamped !== rounded) {
-        toast.info(
-          `Adjusted ${rounded.toLocaleString()} KB to ${clamped.toLocaleString()} KB (valid range ${MIN_TARGET_KB}–${MAX_TARGET_KB.toLocaleString()} KB)`
-        );
-      } else {
-        toast.success(`AI Command: Set target ceiling to ${clamped} KB`);
-      }
-      setAiPrompt('');
-      haptic(10);
-    } else {
-      toast.info('Specify a target size like "50KB" or "1MB"');
-    }
-  };
-
   // ─── Left Canvas Stage (7 Columns) ───
   const canvasContent = (
     <div className="flex flex-col w-full h-auto md:h-full md:min-h-[460px] justify-center items-center gap-4">
@@ -459,8 +423,8 @@ export default function TargetCompressor() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
               </div>
-              <h3 className="font-bold text-sm text-[#2D325A] dark:text-[#F8FAFC] mb-1">{result.fileName}</h3>
-              <p className="text-xs text-[#5A628A] dark:text-slate-400 max-w-sm">
+              <h3 className="font-sans font-bold text-sm text-[#2D325A] dark:text-[#F8FAFC] mb-1">{result.fileName}</h3>
+              <p className="font-sans text-xs text-[#5A628A] dark:text-slate-400 max-w-sm">
                 {result.isAlreadyUnderTarget
                   ? `Already under ${Math.round(result.targetBytes / 1000)} KB — original PDF preserved untouched without rasterization.`
                   : `PDF rasterized & recompressed across ${result.iterations} pass${result.iterations === 1 ? '' : 'es'} with metadata stripped.`}
@@ -504,40 +468,56 @@ export default function TargetCompressor() {
             disabled={isProcessing}
           />
 
-          {/* Image Portal Output Format Selector */}
-          <div className="p-3.5 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] flex items-center justify-between gap-3 shadow-sm">
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] font-bold block">
-                IMAGE OUTPUT FORMAT
-              </span>
-              <span className="text-[11px] font-mono text-[#5A628A] dark:text-slate-400">
-                {outputFormat === 'jpeg' ? 'Best for Govt & Exam Portals' : 'Smallest WebP encoding'}
-              </span>
+          {/* Image Portal Output Format Selector & Integrated AI Shortcut */}
+          <div className="p-4 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] shadow-sm space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#2D325A] dark:text-[#F8FAFC] font-bold block">
+                  IMAGE OUTPUT FORMAT
+                </span>
+                <span className="text-xs font-sans font-medium text-[#5A628A] dark:text-slate-400">
+                  {outputFormat === 'jpeg' ? 'Best for Govt & Exam Portals' : 'Smallest WebP encoding'}
+                </span>
+              </div>
+              <div className="flex p-1 rounded-xl bg-[#F4F6FA] dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] shrink-0">
+                <button
+                  type="button"
+                  disabled={isProcessing}
+                  onClick={() => { setOutputFormat('jpeg'); haptic(8); }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                    outputFormat === 'jpeg'
+                      ? 'pb-chip-active'
+                      : 'text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.06]'
+                  }`}
+                >
+                  .JPG
+                </button>
+                <button
+                  type="button"
+                  disabled={isProcessing}
+                  onClick={() => { setOutputFormat('webp'); haptic(8); }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                    outputFormat === 'webp'
+                      ? 'pb-chip-active'
+                      : 'text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.06]'
+                  }`}
+                >
+                  .WEBP
+                </button>
+              </div>
             </div>
-            <div className="flex p-1 rounded-xl bg-[#F4F6FA] dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] shrink-0">
+
+            <div className="pt-2.5 border-t border-[#E4E7F2] dark:border-white/[0.08] flex items-center justify-between gap-2">
+              <span className="text-xs font-sans text-[#848DB3] dark:text-slate-400">
+                Need natural-language sizing?
+              </span>
               <button
                 type="button"
-                disabled={isProcessing}
-                onClick={() => { setOutputFormat('jpeg'); haptic(8); }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                  outputFormat === 'jpeg'
-                    ? 'pb-chip-active'
-                    : 'text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.06]'
-                }`}
+                onClick={() => navigate('/assistant')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F3FF] hover:bg-[#EDE9FE] dark:bg-[#191E32] dark:hover:bg-[#212842] text-[#6D28D9] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#A855F7]/30 text-[11px] font-sans font-semibold transition-colors cursor-pointer shrink-0"
               >
-                .JPG
-              </button>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={() => { setOutputFormat('webp'); haptic(8); }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                  outputFormat === 'webp'
-                    ? 'pb-chip-active'
-                    : 'text-[#5A628A] dark:text-slate-300 hover:text-[#2D325A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.06]'
-                }`}
-              >
-                .WEBP
+                <Sparkles className="w-3 h-3 text-[#7C3AED] dark:text-[#C084FC]" />
+                <span>Ask AI to optimize...</span>
               </button>
             </div>
           </div>
@@ -608,9 +588,9 @@ export default function TargetCompressor() {
             )}
 
             <div className="space-y-1.5 pt-1">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-[#848DB3] dark:text-slate-400 font-semibold">Target Ceiling</span>
-                <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC]">
+              <div className="flex justify-between items-center text-[11px]">
+                <span className="font-sans text-[#5A628A] dark:text-slate-400 font-medium">Target Ceiling</span>
+                <span className="font-mono font-bold tabular-nums text-[#2D325A] dark:text-[#F8FAFC]">
                   {result.compressedSize.toLocaleString()} / {result.targetBytes.toLocaleString()} B
                 </span>
               </div>
@@ -620,8 +600,11 @@ export default function TargetCompressor() {
                   style={{ width: `${Math.min(100, (result.compressedSize / result.targetBytes) * 100)}%` }}
                 />
               </div>
-              <div className="text-[10px] font-mono text-right text-[#848DB3] dark:text-slate-400">
-                {((result.compressedSize / result.targetBytes) * 100).toFixed(1)}% of maximum budget used
+              <div className="text-[11px] font-sans text-right text-[#848DB3] dark:text-slate-400">
+                <span className="font-mono tabular-nums font-semibold">
+                  {((result.compressedSize / result.targetBytes) * 100).toFixed(1)}%
+                </span>{' '}
+                of maximum budget used
               </div>
             </div>
           </div>
@@ -654,7 +637,7 @@ export default function TargetCompressor() {
                 compressedFileRef.current = null;
                 setResult(null);
               }}
-              className="w-full h-11 md:h-10 text-xs font-mono font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
+              className="w-full h-11 md:h-10 text-xs font-sans font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
             >
               ← Compress Another File
             </button>
@@ -664,88 +647,12 @@ export default function TargetCompressor() {
     </div>
   );
 
-  // ─── Collapsible AI Assistant Command Drawer ───
-  const aiDrawerContent = (
-    <div className="space-y-2 rounded-xl p-3 bg-[#F5F3FF]/80 dark:bg-[#131726] border border-[#DDD6FE] dark:border-[#A855F7]/25 mb-4 md:mb-0">
-      <button
-        type="button"
-        onClick={() => setIsAiDrawerOpen(!isAiDrawerOpen)}
-        className="w-full flex items-center justify-between text-xs font-mono font-bold text-[#2D325A] dark:text-[#F8FAFC] hover:text-[#6D28D9] dark:hover:text-[#C4B5FD] transition-colors cursor-pointer"
-      >
-        <span className="flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#C084FC]" />
-          <span>AI ASSISTANT COMMAND DRAWER</span>
-        </span>
-        <span className="text-[10px] text-[#848DB3] flex items-center gap-1">
-          {isAiDrawerOpen ? (
-            <>
-              <ChevronUp className="w-3 h-3" />
-              <span>Close</span>
-            </>
-          ) : (
-            <>
-              <ChevronDown className="w-3 h-3" />
-              <span>Expand</span>
-            </>
-          )}
-        </span>
-      </button>
-
-      {isAiDrawerOpen && (
-        <div className="pt-2 space-y-2.5">
-          <div className="flex gap-1.5">
-            <input
-              type="text"
-              value={aiPrompt}
-              onChange={(e) => setAiPrompt(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') handleAiCommandSubmit(); }}
-              placeholder="e.g. Fit SSC photo 50KB or 1MB"
-              className="flex-1 px-3 py-1.5 text-xs font-mono rounded-lg outline-none border border-[#DDD6FE] dark:border-white/[0.12] bg-white dark:bg-[#191E32] focus:border-[#7C3AED] text-[#2D325A] dark:text-[#F8FAFC]"
-            />
-            <button
-              type="button"
-              onClick={handleAiCommandSubmit}
-              className="px-3.5 py-1.5 text-xs font-mono font-bold pb-prism-btn rounded-lg cursor-pointer"
-            >
-              Set
-            </button>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { label: 'SSC Signature (20KB)', kb: 20, fmt: 'jpeg' as TargetOutputFormat },
-              { label: 'UPSC Photo (50KB)', kb: 50, fmt: 'jpeg' as TargetOutputFormat },
-              { label: 'Email Safe (1MB)', kb: 1000, fmt: 'webp' as TargetOutputFormat },
-            ].map((c) => (
-              <button
-                key={c.label}
-                type="button"
-                onClick={() => {
-                  setTargetKB(c.kb);
-                  setOutputFormat(c.fmt);
-                  toast.success(`Loaded ${c.label}`);
-                }}
-                className="px-2.5 py-1 text-[10px] font-mono font-semibold pb-chip-idle rounded-md cursor-pointer"
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-
   return (
     <ToolShell
       title="Target File Size"
-      accentColor="bg-blue-500"
       badgeText="EXACT SIZE LIMIT"
       canvas={canvasContent}
       inspector={inspectorContent}
-      aiDrawer={aiDrawerContent}
-      onToggleAiDrawer={() => setIsAiDrawerOpen(!isAiDrawerOpen)}
-      isAiDrawerOpen={isAiDrawerOpen}
     />
   );
 }

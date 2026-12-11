@@ -8,6 +8,7 @@ import {
   Briefcase,
   Mail,
   Zap,
+  Pencil,
 } from 'lucide-react';
 
 interface TargetScrubberProps {
@@ -21,6 +22,8 @@ interface TargetScrubberProps {
 
 /** Real-world submission portal limits and presets */
 const DETENTS = [
+  { kb: 10, label: '10K' },
+  { kb: 25, label: '25K' },
   { kb: 50, label: '50K' },
   { kb: 100, label: '100K' },
   { kb: 200, label: '200K' },
@@ -128,17 +131,17 @@ export default function TargetScrubber({
           </span>
 
           {isAtDetent && (
-            <span className="text-[10px] sm:text-[11px] font-mono text-[#C7D2FE] font-bold flex items-center gap-1 shrink-0">
+            <span className="text-[11px] font-sans text-[#C7D2FE] font-medium flex items-center gap-1 shrink-0">
               <Zap className="w-3 h-3 text-[#00E5FF]" />
               <span>Guaranteed Under Limit</span>
             </span>
           )}
         </div>
 
-        {/* Center Readout */}
+        {/* Center Readout (Seamless Inline Click-to-Edit) */}
         <div className="relative z-10 flex flex-col items-center justify-center py-1">
           {isEditing ? (
-            <div className="flex items-baseline gap-2 px-4 py-1.5 rounded-xl bg-white/10 border border-[#5668FF] shadow-[0_0_20px_rgba(86,104,255,0.3)]">
+            <div className="min-h-[54px] flex items-baseline justify-center gap-2 px-3">
               <input
                 ref={inputRef}
                 type="number"
@@ -155,7 +158,8 @@ export default function TargetScrubber({
                 min={min}
                 max={max}
                 aria-label="Target file size in kilobytes"
-                className="w-32 text-4xl sm:text-5xl font-extrabold font-mono tabular-nums text-center bg-transparent outline-none text-white tracking-tight"
+                style={{ width: `${Math.max(2, String(editValue || value).length) + 0.5}ch` }}
+                className="text-4xl sm:text-5xl font-extrabold font-mono tabular-nums text-center bg-transparent border-b-2 border-[#00E5FF] outline-none text-white tracking-tight leading-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <span className="text-xl sm:text-2xl font-black font-mono chromatic-accent">KB</span>
             </div>
@@ -163,46 +167,48 @@ export default function TargetScrubber({
             <button
               type="button"
               onClick={() => {
+                if (disabled) return;
                 setEditValue(String(value));
                 setIsEditing(true);
               }}
               disabled={disabled}
-              className="group flex items-baseline gap-2 px-4 py-0.5 rounded-xl hover:bg-white/[0.08] transition-all cursor-text"
+              className="group relative min-h-[54px] inline-flex items-baseline justify-center gap-2 px-5 py-0.5 rounded-xl hover:bg-white/[0.06] transition-colors cursor-text disabled:cursor-not-allowed"
               aria-label={`Target: ${value} KB. Click to directly type size.`}
-              title="Click to type exact byte size"
+              title="Click to edit target size"
             >
-              <span className="text-4xl sm:text-5xl font-extrabold font-mono tabular-nums text-white tracking-tight drop-shadow-md">
+              <span className="text-4xl sm:text-5xl font-extrabold font-mono tabular-nums text-white tracking-tight leading-none border-b border-dashed border-transparent group-hover:border-white/40 transition-colors drop-shadow-md">
                 {value.toLocaleString()}
               </span>
               <span className="text-xl sm:text-2xl font-black font-mono chromatic-accent">KB</span>
-              <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#C7D4FF] font-mono transition-opacity ml-1.5">
-                [EDIT]
-              </span>
+              <Pencil className="w-3.5 h-3.5 text-[#C7D4FF]/80 opacity-0 group-hover:opacity-100 transition-opacity absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" />
             </button>
           )}
 
-          {/* Clean Sub-Text: Your file will be saved under {value} KB */}
-          <div className="mt-1 text-xs font-mono text-[#C7D2FE]">
-            Your file will be saved under {value} KB
+          {/* Clean Sub-Text: Human sans copy with crisp tabular mono limit */}
+          <div className="mt-1.5 text-xs font-sans font-medium text-[#C7D2FE]">
+            Your file will be saved under{' '}
+            <span className="font-mono font-bold text-white tabular-nums">
+              {value.toLocaleString()} KB
+            </span>
           </div>
         </div>
       </div>
 
       {/* ─── Unified Tactile Ruler Scrubber Track ─── */}
-      <div className="space-y-1.5 pt-0.5">
-        <div className="relative py-2 flex items-center">
-          {/* Single unified custom slider track with Logo Prism fill */}
-          <div className="relative h-2 w-full rounded-full bg-[#E4E7F2] dark:bg-[#191E32] overflow-hidden">
+      <div className="space-y-1.5 pt-1">
+        <div className="group/slider relative py-2.5 flex items-center">
+          {/* 4px Precision Slider Track with Cyan-to-Indigo Prism Fill */}
+          <div className="relative h-1 w-full rounded-full bg-[#E4E7F2] dark:bg-[#191E32] overflow-hidden">
             <div
-              className="absolute left-0 top-0 h-full rounded-full pb-prism-bar"
+              className="absolute left-0 top-0 h-full rounded-full pb-prism-bar transition-[width] duration-75"
               style={{ width: `${sliderPercent}%` }}
             />
           </div>
 
-          {/* Active Thumb centered vertically on track */}
+          {/* Tactile 18px White Thumb */}
           <div
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 md:w-5 md:h-5 rounded-full bg-white dark:bg-[#191E32] border-2 border-[#5668FF] shadow-[0_2px_10px_rgba(86,104,255,0.5),-2px_0_8px_rgba(0,229,255,0.35),2px_0_8px_rgba(255,46,147,0.3)] z-10 transition-transform active:scale-110"
-            style={{ left: `calc(10px + (${sliderPercent} / 100) * (100% - 20px))` }}
+            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[18px] h-[18px] rounded-full bg-white border-2 border-[#5668FF] shadow-[0_2px_10px_rgba(86,104,255,0.45),-2px_0_8px_rgba(0,229,255,0.28),2px_0_8px_rgba(255,46,147,0.22)] z-10 transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slider:scale-110 group-active/slider:scale-110"
+            style={{ left: `calc(9px + (${sliderPercent} / 100) * (100% - 18px))` }}
           />
 
           {/* Invisible interactive range input covering the full slider */}
@@ -219,11 +225,13 @@ export default function TargetScrubber({
           />
         </div>
 
-        {/* SVG Ruler Tick Marks & Crisp Unstretched Graduations */}
-        <div className="relative w-full px-2.5 select-none">
-          <svg className="w-full h-3.5 select-none" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true">
+        {/* SVG Ruler Tick Marks & Full-Rail Graduations */}
+        <div className="relative w-full px-[9px] select-none">
+          <svg className="w-full h-3.5 select-none overflow-visible" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true">
             {Array.from({ length: 41 }, (_, i) => {
               const x = (i / 40) * 1000;
+              const pctPos = (i / 40) * 100;
+              const isFilled = pctPos <= sliderPercent;
               return (
                 <line
                   key={`fine-${i}`}
@@ -233,7 +241,11 @@ export default function TargetScrubber({
                   y2={i % 4 === 0 ? 7 : 3.5}
                   stroke="currentColor"
                   strokeWidth="1"
-                  className="text-[#C7D4FF] dark:text-white/15"
+                  className={
+                    isFilled
+                      ? 'text-[#5668FF]/45 dark:text-[#00E5FF]/40'
+                      : 'text-[#C7D4FF] dark:text-white/15'
+                  }
                 />
               );
             })}
@@ -242,7 +254,8 @@ export default function TargetScrubber({
               const pct = kbToPercent(d.kb, min, max);
               const x = (pct / 100) * 1000;
               const isSelected = d.kb === value;
-              const isMajor = ['50K', '200K', '1M', '10M'].includes(d.label);
+              const isPassed = d.kb <= value;
+              const isMajor = ['10K', '50K', '200K', '1M', '10M'].includes(d.label);
 
               return (
                 <line
@@ -251,19 +264,25 @@ export default function TargetScrubber({
                   y1={0}
                   x2={x}
                   y2={isSelected ? 14 : 9}
-                  stroke={isSelected ? '#5668FF' : '#94A3B8'}
+                  stroke="currentColor"
                   strokeWidth={isSelected ? '3' : '1.5'}
-                  className={isMajor ? '' : 'hidden md:block'}
+                  className={`${isMajor ? '' : 'hidden md:block'} ${
+                    isSelected
+                      ? 'text-[#5668FF] dark:text-[#00E5FF]'
+                      : isPassed
+                        ? 'text-[#5668FF]/70 dark:text-[#00E5FF]/60'
+                        : 'text-[#94A3B8] dark:text-slate-500'
+                  }`}
                 />
               );
             })}
           </svg>
 
-          <div className="relative w-full h-4 mt-0.5">
+          <div className="relative w-full h-4 mt-1">
             {DETENTS.map((d) => {
               const pct = kbToPercent(d.kb, min, max);
               const isSelected = d.kb === value;
-              const isMajor = ['50K', '200K', '1M', '10M'].includes(d.label);
+              const isMajor = ['10K', '50K', '200K', '1M', '10M'].includes(d.label);
               const alignClass =
                 d.kb >= max ? '-translate-x-full' : d.kb <= min ? 'translate-x-0' : '-translate-x-1/2';
 
@@ -276,7 +295,7 @@ export default function TargetScrubber({
                     haptic(10);
                   }}
                   style={{ left: `${pct}%` }}
-                  className={`absolute top-0 ${alignClass} text-[10px] leading-none font-mono cursor-pointer transition-colors ${
+                  className={`absolute top-0 ${alignClass} text-[10px] leading-none font-mono tabular-nums cursor-pointer transition-colors ${
                     isMajor ? 'block' : 'hidden md:block'
                   } ${
                     isSelected
@@ -325,10 +344,10 @@ export default function TargetScrubber({
                   <IconComp className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
+                  <div className="text-xs font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
                     {p.label}
                   </div>
-                  <div className="text-[10px] font-mono text-[#5A628A] dark:text-slate-400 font-medium">
+                  <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 font-medium">
                     {p.sub}
                   </div>
                 </div>

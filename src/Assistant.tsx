@@ -34,6 +34,8 @@ import {
   ShieldCheck,
   Terminal,
   Upload,
+  Paperclip,
+  Layers,
   X,
   ArrowRight,
   Maximize2,
@@ -82,6 +84,12 @@ const STARTER_INTENTS = [
     title: 'Resize to 1080×1080',
     desc: 'Scale image cleanly to square social dimensions',
     prompt: 'resize to 1080x1080',
+  },
+  {
+    icon: Layers,
+    title: 'Bulk Compress Images',
+    desc: 'Optimize multiple images into a ZIP archive',
+    prompt: 'bulk compress all images',
   },
 ];
 
@@ -653,7 +661,7 @@ export default function Assistant() {
       onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
       onDragLeave={() => setIsDragging(false)}
       onDrop={handleDrop}
-      className={`flex flex-col min-h-[480px] md:h-[600px] w-full rounded-2xl border transition-all overflow-hidden relative shadow-sm ${
+      className={`flex flex-col min-h-[520px] md:h-[636px] w-full rounded-2xl border transition-all overflow-hidden relative shadow-sm ${
         isDragging
           ? 'border-[#7C3AED] ring-2 ring-[#7C3AED]/25 bg-[#7C3AED]/[0.04]'
           : 'border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726]/95 backdrop-blur-md'
@@ -670,50 +678,46 @@ export default function Assistant() {
       />
 
       {/* ─── Integrated Context Bar at Top of Console ─── */}
-      <div className="px-4 py-3 border-b border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D101B]/95 flex items-center justify-between gap-3 text-xs font-mono">
+      <div className="px-4 py-3 border-b border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D101B]/95 flex items-center justify-between gap-3 text-xs">
         {files.length > 0 ? (
           <div className="flex items-center gap-2 truncate">
             <span className="w-2 h-2 rounded-full bg-[#00E5FF] shrink-0" />
-            <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
+            <span className="font-mono font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
               {files.length === 1 ? files[0].name : `${files.length} files mounted (${files[0].name}...)`}
             </span>
-            <span className="text-[11px] text-[#5A628A] dark:text-slate-400">
+            <span className="font-mono tabular-nums text-[11px] text-[#5A628A] dark:text-slate-400">
               ({formatBytes(files.reduce((acc, f) => acc + f.size, 0))})
             </span>
             <button
               type="button"
               onClick={() => { setFiles([]); updateDownloadState(null); }}
               className="text-[#5A628A] hover:text-rose-500 ml-1 font-bold text-xs cursor-pointer"
-              title="Unmount files"
-              aria-label="Unmount files"
+              title="Clear attached files"
+              aria-label="Clear attached files"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 text-[#5668FF] dark:text-[#00E5FF] hover:opacity-80 font-semibold cursor-pointer"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Attach file(s) for AI editing</span>
-          </button>
+          <div className="flex items-center gap-2 font-sans text-[#5A628A] dark:text-slate-400 truncate">
+            <span className="w-2 h-2 rounded-full bg-[#CBD5E1] dark:bg-slate-600 shrink-0" />
+            <span>Drop files here or use the clip icon below</span>
+          </div>
         )}
 
-        <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-[#6D28D9] dark:text-[#C4B5FD] bg-[#F5F3FF] dark:bg-[#191E32] border border-[#DDD6FE] dark:border-[#8B5CF6]/30 px-2.5 py-0.5 rounded-full">
+        <div className="hidden sm:flex items-center gap-1.5 text-xs font-sans font-medium text-[#6D28D9] dark:text-[#C4B5FD] bg-[#F5F3FF] dark:bg-[#191E32] border border-[#DDD6FE] dark:border-[#8B5CF6]/30 px-2.5 py-0.5 rounded-full shrink-0">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Private AI Assistant</span>
+          <span>On-Device Planner</span>
         </div>
       </div>
 
       {/* ─── Main Console Stage ─── */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 font-sans [&::-webkit-scrollbar]:hidden">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-5 space-y-4 font-sans">
         {messages.length === 0 ? (
-          <div className="flex flex-col pt-5 pb-4 px-4 md:p-8 gap-4">
-            <div className="text-center mb-2">
-              <div className="relative w-12 h-12 rounded-2xl bg-[#F5F3FF] dark:bg-[#191E32] text-[#6D28D9] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-white/[0.1] flex items-center justify-center mx-auto mb-3 shadow-[0_8px_22px_rgba(139,92,246,0.22),-3px_0_12px_rgba(0,229,255,0.16),3px_0_12px_rgba(255,46,147,0.16)]">
-                <Sparkles className="w-6 h-6" />
+          <div className="flex flex-col pt-2 pb-5 px-2 sm:px-3 gap-3.5">
+            <div className="text-center">
+              <div className="relative w-10 h-10 rounded-2xl bg-[#F5F3FF] dark:bg-[#191E32] text-[#6D28D9] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-white/[0.1] flex items-center justify-center mx-auto mb-2 shadow-[0_8px_22px_rgba(139,92,246,0.22),-3px_0_12px_rgba(0,229,255,0.16),3px_0_12px_rgba(255,46,147,0.16)]">
+                <Sparkles className="w-5 h-5" />
               </div>
               <h4 className="text-lg md:text-xl font-bold text-[#2D325A] dark:text-[#F8FAFC] text-center mb-1">
                 Tell PerfectByte what you need
@@ -723,7 +727,7 @@ export default function Assistant() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-xl mx-auto w-full">
               {STARTER_INTENTS.map((intent) => {
                 const IconComp = intent.icon;
                 return (
@@ -731,21 +735,21 @@ export default function Assistant() {
                     key={intent.title}
                     type="button"
                     onClick={() => void executeCommand(intent.prompt)}
-                    className="p-3.5 rounded-xl pb-tile-idle hover:border-[#7C3AED]/55 text-left flex flex-col justify-between group cursor-pointer"
+                    className="p-3 rounded-xl pb-tile-idle hover:border-[#7C3AED]/55 text-left flex flex-col justify-between group cursor-pointer"
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] text-[#5668FF] dark:text-[#00E5FF] flex items-center justify-center border border-transparent dark:border-white/[0.06]">
-                        <IconComp className="w-4 h-4" />
+                    <div className="flex items-center justify-between mb-1.5">
+                      <div className="w-7 h-7 rounded-lg bg-white dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] text-[#5668FF] dark:text-[#00E5FF] flex items-center justify-center">
+                        <IconComp className="w-3.5 h-3.5" />
                       </div>
-                      <span className="pb-prism-text text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                      <span className="pb-prism-text text-[11px] font-bold opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
                         <span>Run</span>
                         <ArrowRight className="w-3 h-3 text-[#7C3AED] dark:text-[#C4B5FD]" />
                       </span>
                     </div>
-                    <div className="font-bold text-xs text-[#2D325A] dark:text-[#F8FAFC] mb-1">
+                    <div className="font-sans font-bold text-xs text-[#2D325A] dark:text-[#F8FAFC] mb-0.5">
                       {intent.title}
                     </div>
-                    <div className="text-[11px] text-[#848DB3] dark:text-slate-400 leading-tight">
+                    <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 leading-snug">
                       {intent.desc}
                     </div>
                   </button>
@@ -846,8 +850,23 @@ export default function Assistant() {
       </div>
 
       {/* ─── Floating Command Input Dock ─── */}
-      <form onSubmit={handleSubmit} className="p-3 border-t border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D101B]/95 w-full">
+      <form onSubmit={handleSubmit} className="p-3 border-t border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D101B]/95 w-full shrink-0">
         <div className="flex items-center gap-2 w-full">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isBusy}
+            aria-label="Attach files"
+            title="Attach files (synced with tray)"
+            className="relative h-11 w-11 shrink-0 rounded-xl pb-btn-secondary flex items-center justify-center cursor-pointer disabled:opacity-50"
+          >
+            <Paperclip className="w-4 h-4" />
+            {files.length > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#5668FF] text-white text-[9px] font-mono tabular-nums font-bold flex items-center justify-center shadow-sm">
+                {files.length}
+              </span>
+            )}
+          </button>
           <input
             ref={commandInputRef}
             type="text"
@@ -855,12 +874,12 @@ export default function Assistant() {
             onChange={(e) => setInput(e.target.value)}
             disabled={isBusy}
             placeholder='Type a command (e.g. "compress to 100KB")...'
-            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-mono rounded-xl border border-[#E4E7F2] dark:border-white/[0.1] bg-white dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 outline-none transition-all shadow-inner"
+            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-sans rounded-xl border border-[#E4E7F2] dark:border-white/[0.1] bg-white dark:bg-[#191E32] text-[#2D325A] dark:text-[#F8FAFC] placeholder:text-[#848DB3] dark:placeholder:text-slate-500 focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 outline-none transition-all shadow-inner"
           />
           <button
             type="submit"
             disabled={isBusy || !input.trim()}
-            className="h-11 px-4 shrink-0 rounded-xl pb-prism-btn font-semibold text-sm transition-all disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
+            className="h-11 px-4 shrink-0 rounded-xl pb-prism-btn font-sans font-semibold text-sm transition-all disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
           >
             Run ↵
           </button>
@@ -871,11 +890,11 @@ export default function Assistant() {
 
   // ─── Right Precision Inspector ───
   const inspectorContent = (
-    <div className="flex flex-col justify-between h-full space-y-4">
+    <div className="flex flex-col justify-start content-start gap-4">
       <div className="p-5 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726] backdrop-blur-md shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 font-bold block">
-            SELECTED FILE
+            ATTACHED FILES
           </span>
           {files.length > 0 && (
             <span className="flex items-center gap-1 text-[10px] font-mono font-semibold text-[#00B4D8] dark:text-[#00E5FF]">
@@ -886,23 +905,23 @@ export default function Assistant() {
         </div>
 
         {files.length > 0 ? (
-          <div className="space-y-2 text-xs font-mono">
+          <div className="space-y-2 text-xs">
             <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] space-y-1.5">
               <div className="flex justify-between items-center">
-                <span className="text-[#848DB3] dark:text-slate-400">File{files.length > 1 ? 's' : ''}</span>
-                <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate max-w-[150px]">
+                <span className="font-sans text-[#848DB3] dark:text-slate-400">File{files.length > 1 ? 's' : ''}</span>
+                <span className="font-mono font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate max-w-[150px]">
                   {files.length === 1 ? files[0].name : `${files.length} items`}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#848DB3] dark:text-slate-400">Total Size</span>
-                <span className="font-semibold text-[#5A628A] dark:text-slate-300">
+                <span className="font-sans text-[#848DB3] dark:text-slate-400">Total Size</span>
+                <span className="font-mono tabular-nums font-semibold text-[#5A628A] dark:text-slate-300">
                   {formatBytes(files.reduce((acc, f) => acc + f.size, 0))}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#848DB3] dark:text-slate-400">Primary Format</span>
-                <span className="font-semibold text-[#5A628A] dark:text-slate-300">
+                <span className="font-sans text-[#848DB3] dark:text-slate-400">Primary Format</span>
+                <span className="font-mono font-semibold text-[#5A628A] dark:text-slate-300">
                   {files[0].type || 'Binary Document'}
                 </span>
               </div>
@@ -911,7 +930,7 @@ export default function Assistant() {
             <button
               type="button"
               onClick={() => { setFiles([]); updateDownloadState(null); }}
-              className="w-full py-2 text-xs font-mono font-semibold pb-btn-danger rounded-lg text-center cursor-pointer"
+              className="w-full py-2 text-xs font-sans font-semibold pb-btn-danger rounded-xl text-center cursor-pointer"
             >
               Remove File{files.length > 1 ? 's' : ''}
             </button>
@@ -920,11 +939,13 @@ export default function Assistant() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-full py-8 px-4 rounded-xl border-2 border-dashed border-[#C7D4FF] dark:border-white/[0.14] hover:border-[#8B5CF6] text-xs font-mono text-[#7C3AED] dark:text-[#E879F9] bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] transition-colors flex flex-col items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-6 px-4 rounded-xl border-2 border-dashed border-[#C7D4FF] dark:border-white/[0.14] hover:border-[#8B5CF6] text-xs text-[#7C3AED] dark:text-[#E879F9] bg-[#F4F6FA] hover:bg-[#EAEFF7] dark:bg-[#191E32] dark:hover:bg-[#212842] transition-colors flex flex-col items-center justify-center gap-1.5 cursor-pointer"
           >
             <Upload className="w-5 h-5 text-[#7C3AED] dark:text-[#00E5FF]" />
-            <span className="font-bold">Drop or click to attach files</span>
-            <span className="text-[10px] text-[#848DB3] dark:text-slate-400">PDF, PNG, JPEG, WebP, AVIF</span>
+            <span className="font-sans font-bold">Drop or click to attach files</span>
+            <span className="text-[10px] font-mono text-[#848DB3] dark:text-slate-400">
+              PDF, PNG, JPEG, WebP, AVIF
+            </span>
           </button>
         )}
       </div>
@@ -947,15 +968,17 @@ export default function Assistant() {
                 commandInputRef.current?.focus();
                 haptic(8);
               }}
-              className="w-full text-left p-2.5 rounded-xl pb-tile-idle hover:border-[#7C3AED]/45 text-xs font-mono flex items-center justify-between group cursor-pointer"
+              className="w-full text-left p-2.5 rounded-xl pb-tile-idle hover:border-[#7C3AED]/45 text-xs flex items-center justify-between gap-2 group cursor-pointer"
             >
               <div>
-                <span className="font-bold text-[#2D325A] dark:text-[#F8FAFC] group-hover:text-[#7C3AED] dark:group-hover:text-[#E879F9] block">
+                <span className="font-mono font-bold text-[#2D325A] dark:text-[#F8FAFC] group-hover:text-[#7C3AED] dark:group-hover:text-[#E879F9] block">
                   &quot;{item.label}&quot;
                 </span>
-                <span className="text-[10px] text-[#848DB3] dark:text-[#6E78A3] block">{item.desc}</span>
+                <span className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 block">
+                  {item.desc}
+                </span>
               </div>
-              <span className="text-[10px] text-[#5268FF] font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-[10px] font-sans text-[#5268FF] dark:text-[#818EFF] font-bold opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                 + Fill
               </span>
             </button>
@@ -970,6 +993,7 @@ export default function Assistant() {
       title="AI Command Center"
       accentColor="bg-[#5268FF]"
       badgeText="GEMINI AI"
+      privacyText="Files stay on-device • AI plans actions only"
       canvas={canvasContent}
       inspector={inspectorContent}
     />
