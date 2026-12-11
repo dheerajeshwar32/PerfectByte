@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, type ChangeEvent, type DragEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Search, MoveHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Search, MoveHorizontal, X } from 'lucide-react';
 import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import ToolShell from './ToolShell';
 import TargetScrubber from './TargetScrubber';
@@ -440,13 +440,34 @@ export default function TargetCompressor() {
       )}
 
       {isProcessing && (
-        <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs font-mono text-blue-500">
-          <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
+        <div
+          className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full text-xs font-sans font-medium"
+          style={{
+            background: 'var(--surface-porcelain)',
+            border: '1px solid var(--hairline-sapphire)',
+            boxShadow: 'var(--shadow-porcelain)',
+            color: 'var(--ink-primary)',
+          }}
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="animate-spin shrink-0"
+            style={{ color: 'var(--brand-sapphire)' }}
+            aria-hidden="true"
+          >
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+          </svg>
           <span>{progressMsg || `Running convergence search (Pass ${passCount})...`}</span>
           <button
             type="button"
             onClick={handleCancel}
-            className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 font-bold cursor-pointer transition-colors"
+            className="ml-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold pb-btn-danger cursor-pointer"
             aria-label="Cancel compression"
           >
             <X className="w-3 h-3" />
@@ -653,9 +674,10 @@ export default function TargetCompressor() {
                 compressedFileRef.current = null;
                 setResult(null);
               }}
-              className="w-full h-11 md:h-10 text-xs font-sans font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center"
+              className="w-full h-11 md:h-10 text-xs font-sans font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center gap-1.5"
             >
-              ← Compress Another File
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Compress Another File</span>
             </button>
           </div>
         </div>

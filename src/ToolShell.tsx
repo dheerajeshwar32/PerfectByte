@@ -63,7 +63,7 @@ const TOOL_AMBIENT_TINTS: Record<string, string> = {
   '/pdf-tools': 'radial-gradient(65% 55% at 92% 6%, rgba(234, 88, 12, 0.07) 0%, transparent 72%)',
   '/resize': 'radial-gradient(65% 55% at 92% 6%, rgba(225, 29, 72, 0.07) 0%, transparent 72%)',
   '/convert': 'radial-gradient(65% 55% at 92% 6%, rgba(2, 132, 199, 0.08) 0%, transparent 72%)',
-  '/assistant': 'radial-gradient(65% 55% at 92% 6%, rgba(139, 92, 246, 0.09) 0%, transparent 72%)',
+  '/assistant': 'radial-gradient(65% 55% at 92% 6%, rgba(6, 182, 212, 0.075) 0%, rgba(75, 94, 255, 0.06) 38%, transparent 72%)',
 };
 
 export default function ToolShell({
@@ -225,7 +225,7 @@ export default function ToolShell({
       {/* ─── Main Studio Stage (Centered 12-Column Glassmorphic Bento Frame) ─── */}
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-3.5 sm:px-5 md:px-8 py-3 sm:py-6 flex flex-col pb-28 md:pb-8 box-border overflow-x-hidden">
         <div
-          className="w-full flex-1 rounded-2xl md:rounded-3xl border-0 md:border border-[#E4E7F2] dark:border-white/[0.08] bg-transparent md:bg-white/95 md:dark:bg-[#0D101B]/95 shadow-none md:shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:md:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-2xl relative overflow-hidden flex flex-col"
+          className="w-full flex-1 rounded-2xl md:rounded-3xl border-0 md:border border-[#E4E7F2] dark:border-white/[0.08] bg-transparent md:bg-white/95 md:dark:bg-[#0D101B]/95 shadow-none md:shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:md:shadow-[0_24px_80px_-15px_rgba(4,6,18,0.68),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-2xl relative overflow-hidden flex flex-col"
         >
           {/* Subtle Per-Tool Pastel Wash Matching Homepage Card Identity */}
           <div className="hidden md:block absolute inset-0 pointer-events-none" style={{ background: ambientBackground }} />

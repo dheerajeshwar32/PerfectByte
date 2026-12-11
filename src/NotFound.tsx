@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useDocumentTitle } from './useDocumentTitle';
@@ -17,18 +18,31 @@ export default function NotFound() {
         <span className="text-7xl md:text-8xl font-black font-mono chromatic-accent leading-none mb-3">
           404
         </span>
-        <h1 className="text-xl md:text-2xl font-black text-[#1E2448] dark:text-white mb-2">
+        <h1
+          className="text-xl md:text-2xl font-bold tracking-[-0.02em] mb-2"
+          style={{ color: 'var(--ink-primary)' }}
+        >
           Destination Unreachable
         </h1>
-        <p className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 max-w-sm mb-6">
-          The requested route is not available. Precision client-side tools are available in the workspace.
+        <p
+          className="text-xs md:text-sm max-w-sm mb-6 leading-relaxed"
+          style={{ color: 'var(--ink-secondary)' }}
+        >
+          The requested route is not available. Precision client-side tools remain ready in the workspace.
         </p>
 
         <Link
           to="/"
-          className="px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider pb-prism-btn transition-all"
+          className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-sans text-sm font-semibold pb-btn-secondary transition-all"
         >
-          Return to Tools
+          <ArrowLeft
+            size={14}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="transition-transform duration-150 group-hover:-translate-x-0.5"
+            style={{ color: 'var(--brand-sapphire)' }}
+          />
+          <span>Return to Studio</span>
         </Link>
       </main>
 

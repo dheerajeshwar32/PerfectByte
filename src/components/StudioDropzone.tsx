@@ -80,7 +80,7 @@ export default function StudioDropzone({
 
           {/* Squircle icon card */}
           <div
-            className={`relative w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-white dark:bg-[#191E32] shadow-[0_8px_22px_rgba(45,50,90,0.08),-3px_0_12px_rgba(0,229,255,0.12),3px_0_12px_rgba(255,46,147,0.10)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.55),-3px_0_16px_rgba(0,229,255,0.16),3px_0_16px_rgba(255,46,147,0.16)] border border-[#E4E7F2] dark:border-white/[0.12] flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] text-[#5668FF] dark:text-[#818EFF] ${
+            className={`relative w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-white dark:bg-[#191E32] shadow-[0_8px_22px_rgba(45,50,90,0.08),-3px_0_12px_rgba(0,229,255,0.12),3px_0_12px_rgba(255,46,147,0.10)] dark:shadow-[0_10px_28px_rgba(4,6,18,0.58),-3px_0_16px_rgba(0,229,255,0.16),3px_0_16px_rgba(255,46,147,0.16)] border border-[#E4E7F2] dark:border-white/[0.12] flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] text-[#5668FF] dark:text-[#818EFF] ${
               isDragging
                 ? 'scale-110 -translate-y-1.5 border-[#5668FF]/60 shadow-[0_14px_30px_rgba(86,104,255,0.24)]'
                 : 'group-hover:scale-105 group-hover:-translate-y-1'

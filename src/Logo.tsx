@@ -5,7 +5,7 @@ export default function Logo() {
     <Link to="/" className="flex items-center gap-4 select-none w-fit hover:opacity-80 transition-opacity">
       {/* Glitch Monogram - font-semibold for a bolder, more solid fill */}
       <span 
-        className="text-[46px] font-semibold text-[#5668FF] leading-none"
+        className="text-[46px] font-semibold text-[#5668FF] dark:text-[#818EFF] leading-none"
         style={{
           fontFamily: "'Montserrat', sans-serif",
           textShadow: '-1px 0px 0px #00FFFF, 1px 0px 0px #FF00FF'
@@ -15,7 +15,7 @@ export default function Logo() {
       </span>
       {/* Wordmark */}
       <span 
-        className="text-[14px] font-medium text-[#5668FF] tracking-[0.45em] uppercase mt-1"
+        className="text-[14px] font-medium text-[#5668FF] dark:text-[#9CA6C4] tracking-[0.45em] uppercase mt-1"
         style={{ fontFamily: "'Montserrat', sans-serif" }}
       >
         PERFECTBYTE

@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, type DragEvent } from 'react';
+import { useState, useEffect, useCallback, type DragEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Logo from './Logo';
 import Footer from './Footer';
+import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import { useDocumentTitle } from './useDocumentTitle';
 
 export default function Home() {
@@ -19,7 +20,24 @@ export default function Home() {
     }
   }, []);
 
-  const tools = [
+  interface HomeToolCard {
+    id: string;
+    title: string;
+    desc: string;
+    path: string;
+    cardBg: string;
+    cardBorder: string;
+    iconColor: string;
+    glowColor: string;
+    badge: {
+      icon: ReactNode;
+      label: ReactNode;
+    };
+    svg?: ReactNode;
+    customIcon?: ReactNode;
+  }
+
+  const tools: HomeToolCard[] = [
     {
       id: 'target-compress',
       title: 'Target File Size',
@@ -118,25 +136,21 @@ export default function Home() {
     {
       id: 'ai-assistant',
       title: 'AI Command Center',
-      desc: 'Type what you want to do in plain English and let AI handle the settings.',
+      desc: 'Type what you want to do in plain English and let the planner handle the settings.',
       path: '/assistant',
-      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#F3E8FF_0%,#FAF5FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#2F164A_0%,#131726_58%,#0D101B_100%)]',
-      cardBorder: 'border-[#E9D5FF] dark:border-[#4C2878]',
-      iconColor: 'text-[#8B5CF6] dark:text-[#C084FC]',
-      glowColor: 'bg-[#8B5CF6]',
+      cardBg: 'bg-[radial-gradient(120%_100%_at_85%_15%,#E0F7FF_0%,#EEF2FF_48%,#FFFFFF_100%)] dark:bg-[radial-gradient(120%_100%_at_85%_15%,#0F2942_0%,#141B38_58%,#0D101B_100%)]',
+      cardBorder: 'border-[#BFE3FF] dark:border-[#24417A]',
+      iconColor: 'text-[#4B5EFF] dark:text-[#6B7BFF]',
+      glowColor: 'bg-[#4B5EFF]',
       badge: {
-        icon: (
-          <svg className="w-3.5 h-3.5 text-[#8B5CF6] dark:text-[#C084FC]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        ),
+        icon: <PerfectByteAiIcon size={14} />,
         label: (
-          <span className="text-[11px] font-mono font-semibold tracking-wider text-[#2D325A] dark:text-[#F0F4FF] uppercase">
-            GEMINI ENGINE
+          <span className="text-[11px] font-mono font-semibold tracking-wider text-[#1E2448] dark:text-[#F1F5FF] uppercase">
+            ON-DEVICE PLANNER
           </span>
-        )
+        ),
       },
-      svg: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"></path>
+      customIcon: <PerfectByteAiIcon className="w-6 h-6 md:w-8 md:h-8" />,
     }
   ];
 
@@ -187,13 +201,13 @@ export default function Home() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 backdrop-blur-md bg-[#080A12]/85 border-2 border-dashed border-[#5668FF] shadow-[inset_0_0_60px_rgba(86,104,255,0.2)] flex flex-col items-center justify-center gap-4 text-center p-6"
           >
-            <div className="w-16 h-16 rounded-2xl bg-[#5668FF]/20 text-[#5668FF] flex items-center justify-center animate-bounce">
+            <div className="w-16 h-16 rounded-2xl bg-[#4B5EFF]/15 text-[#4B5EFF] dark:text-[#6B7BFF] border border-[#4B5EFF]/30 flex items-center justify-center transition-transform duration-300 scale-105">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
               </svg>
             </div>
             <p className="text-2xl font-black text-white tracking-tight">Drop Files to Launch Tool</p>
-            <p className="text-xs font-mono text-zinc-400">
+            <p className="text-xs font-mono text-[#9CA6C4]">
               1 file opens <span className="text-[#5668FF] font-bold">Target Compressor</span> · Multiple files open <span className="text-teal-400 font-bold">Bulk Processor</span>
             </p>
           </motion.div>
@@ -227,7 +241,7 @@ export default function Home() {
           </AnimatePresence>
         </div>
 
-        <h1 className="text-[34px] leading-[1.08] sm:text-5xl md:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-indigo-900 to-slate-600 dark:from-white dark:to-slate-300 mb-2 md:mb-4 transition-colors px-3 pb-2 text-center">
+        <h1 className="text-[34px] leading-[1.08] sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#1E2448] dark:text-[#F1F5FF] mb-2 md:mb-4 transition-colors px-3 pb-2 text-center">
           Flawless files. <br className="hidden sm:block" />
           <span
             className="text-[#5668FF] drop-shadow-sm inline-block"
@@ -252,7 +266,7 @@ export default function Home() {
           setTouchStart(null);
         }}
         style={{ touchAction: 'pan-y' }}
-        className="relative w-full max-w-7xl h-[360px] md:h-[420px] mx-auto flex items-center justify-center z-20 touch-pan-y"
+        className="relative w-full max-w-7xl h-[320px] md:h-[360px] mx-auto flex items-center justify-center z-20 touch-pan-y"
       >
         {tools.map((tool, index) => {
           const isActive = index === activeIndex;
@@ -288,11 +302,11 @@ export default function Home() {
                 onClick={() => {
                   if (!isActive) setActiveIndex(index);
                 }}
-                className={`relative overflow-hidden ${tool.cardBg} border ${tool.cardBorder} backdrop-blur-3xl p-5 sm:p-6 md:p-10 rounded-3xl md:rounded-[2.5rem] ${
+                className={`relative overflow-hidden ${tool.cardBg} border ${tool.cardBorder} backdrop-blur-3xl p-5 sm:p-6 md:p-8 rounded-3xl md:rounded-[2.25rem] ${
                   isActive
-                    ? 'shadow-[0_30px_60px_-15px_rgba(82,104,255,0.18)] dark:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] ring-1 ring-[#5268FF]/30 cursor-default'
+                    ? 'shadow-[0_30px_60px_-15px_rgba(82,104,255,0.18)] dark:shadow-[0_30px_60px_-15px_rgba(4,6,18,0.65)] ring-1 ring-[#5268FF]/30 cursor-default'
                     : 'cursor-pointer shadow-none'
-                } flex flex-col items-start text-left transition-[transform,opacity] duration-500 will-change-[transform,opacity] h-[360px] md:h-[420px] group`}
+                } flex flex-col items-start text-left transition-[transform,opacity] duration-500 will-change-[transform,opacity] h-[320px] md:h-[360px] group`}
               >
                 {/* Soft ambient corner glow (Apple Frosted Glass Highlight) */}
                 <div
@@ -308,37 +322,39 @@ export default function Home() {
 
                 <div className="relative z-10 w-full flex flex-col flex-grow">
                   <div
-                    className={`w-12 h-12 md:w-16 md:h-16 rounded-xl md:rounded-2xl flex items-center justify-center mb-5 md:mb-8 bg-white dark:bg-[#191E32] ${tool.iconColor} shadow-sm border border-[#E4E7F2] dark:border-white/10 transition-transform duration-500 ${
+                    className={`w-12 h-12 md:w-14 md:h-14 rounded-xl md:rounded-2xl flex items-center justify-center mb-4 md:mb-6 bg-white dark:bg-[#191E32] ${tool.iconColor} shadow-sm border border-[#E4E7F2] dark:border-white/10 transition-transform duration-500 ${
                       isActive ? 'scale-100' : 'scale-95'
                     }`}
                   >
-                    <svg className="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      {tool.svg}
-                    </svg>
+                    {tool.customIcon ?? (
+                      <svg className="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {tool.svg}
+                      </svg>
+                    )}
                   </div>
 
-                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#2D325A] dark:text-[#F0F4FF] mb-2 md:mb-4">
+                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#1E2448] dark:text-[#F1F5FF] mb-2 md:mb-3">
                     {tool.title}
                   </h2>
 
-                  <p className="text-slate-600 dark:text-slate-300 text-sm md:text-base font-normal leading-relaxed line-clamp-3 md:line-clamp-none">
+                  <p className="text-[#525B7A] dark:text-[#9CA6C4] text-sm md:text-base font-normal leading-relaxed line-clamp-3 md:line-clamp-none">
                     {tool.desc}
                   </p>
                 </div>
 
-                {isActive && (
+                {isActive ? (
                   <motion.button
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="relative z-10 w-full flex items-center justify-between mt-auto pt-4 md:pt-6 border-t border-[#E4E7F2] dark:border-white/[0.08] group/btn cursor-pointer bg-transparent"
+                    transition={{ delay: 0.15 }}
+                    className="relative z-10 w-full flex items-center justify-between mt-auto pt-4 md:pt-5 border-t border-[#E4E7F2] dark:border-white/[0.08] group/btn cursor-pointer bg-transparent"
                     aria-label={`Open ${tool.title}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       navigate(tool.path);
                     }}
                   >
-                    <span className="text-xs font-bold tracking-wider text-[#2D325A] dark:text-[#F8FAFC] uppercase group-hover/btn:text-[#5668FF] transition-colors">
+                    <span className="text-xs font-bold tracking-wider text-[#1E2448] dark:text-[#F1F5FF] uppercase group-hover/btn:text-[#4B5EFF] transition-colors">
                       OPEN TOOL
                     </span>
                     <div className="w-8 h-8 md:w-10 md:h-10 rounded-full pb-prism-btn flex items-center justify-center transition-transform duration-300 group-hover/btn:scale-105 group-hover/btn:translate-x-1">
@@ -347,6 +363,20 @@ export default function Home() {
                       </svg>
                     </div>
                   </motion.button>
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="relative z-10 w-full flex items-center justify-between mt-auto pt-4 md:pt-5 border-t border-[#E4E7F2]/70 dark:border-white/[0.06] opacity-50"
+                  >
+                    <span className="text-xs font-bold tracking-wider text-[#525B7A] dark:text-[#9CA6C4] uppercase">
+                      OPEN TOOL
+                    </span>
+                    <div className="w-8 h-8 md:w-10 md:h-10 rounded-full pb-btn-secondary flex items-center justify-center">
+                      <svg className="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                      </svg>
+                    </div>
+                  </div>
                 )}
               </div>
             </motion.div>

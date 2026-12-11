@@ -6,7 +6,7 @@ import { formatBytes } from './utils';
 import { toast } from './toast';
 import { mergePDFs, splitPDF, getPdfPageCount, parsePageRange } from './pdfUtils';
 import { haptic } from './usePWA';
-import { FileText, Scissors, SlidersHorizontal, Check } from 'lucide-react';
+import { FileText, Scissors, SlidersHorizontal, Check, ArrowUp, ArrowDown, X } from 'lucide-react';
 
 export default function PdfTools() {
   useDocumentTitle('PDF Studio');
@@ -347,26 +347,26 @@ export default function PdfTools() {
                         onClick={() => moveMergeFile(idx, 'up')}
                         disabled={idx === 0}
                         aria-label={`Move ${file.name} up`}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono pb-chip-idle disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center pb-chip-idle disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        ↑
+                        <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => moveMergeFile(idx, 'down')}
                         disabled={idx === mergeFiles.length - 1}
                         aria-label={`Move ${file.name} down`}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono pb-chip-idle disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center pb-chip-idle disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        ↓
+                        <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => removeMergeFile(idx)}
                         aria-label={`Remove ${file.name}`}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs pb-btn-danger ml-1 cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center pb-btn-danger ml-1 cursor-pointer"
                       >
-                        ✕
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>

@@ -837,7 +837,7 @@ export default function Assistant() {
             {isBusy && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3 items-center">
                 <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-xs"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                   style={{
                     background: 'var(--surface-sapphire-tint)',
                     border: '1px solid rgba(75, 94, 255, 0.16)',
@@ -845,10 +845,19 @@ export default function Assistant() {
                 >
                   <PerfectByteAiIcon size={15} className="animate-spin" />
                 </div>
-                <div className="flex gap-1">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-bounce" />
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#5668FF] animate-bounce [animation-delay:150ms]" />
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#FF2E93] animate-bounce [animation-delay:300ms]" />
+                <div
+                  className="px-3.5 py-2 rounded-2xl rounded-tl-sm text-xs font-medium inline-flex items-center gap-2"
+                  style={{
+                    background: 'var(--surface-porcelain)',
+                    border: '1px solid var(--hairline-indigo)',
+                    color: 'var(--ink-secondary)',
+                  }}
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full animate-pulse"
+                    style={{ background: 'var(--brand-sapphire)' }}
+                  />
+                  <span>Planning action...</span>
                 </div>
               </motion.div>
             )}

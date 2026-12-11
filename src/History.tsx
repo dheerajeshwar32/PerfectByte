@@ -70,12 +70,25 @@ export default function History() {
     <div className="min-h-dvh bg-[#F7F8FC] dark:bg-[#080A12] flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-300">
       <Navbar />
 
-      <main className="flex-1 bg-white dark:bg-[#0D101B]/95 p-6 md:p-10 rounded-3xl max-w-4xl w-[calc(100%-2rem)] mx-auto text-center relative z-10 mt-2 mb-16 border border-[#E4E7F2] dark:border-white/[0.08] shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.07)]">
-        <span className="text-[10px] font-mono uppercase tracking-widest pb-prism-text font-bold block mb-2">
-          YOUR ACTIVITY
-        </span>
+      <main className="flex-1 bg-white dark:bg-[#0D101B]/95 p-6 md:p-10 rounded-3xl max-w-4xl w-[calc(100%-2rem)] mx-auto text-center relative z-10 mt-2 mb-16 border border-[#E4E7F2] dark:border-white/[0.08] shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:shadow-[0_24px_80px_-15px_rgba(4,6,18,0.68),inset_0_1px_0_0_rgba(255,255,255,0.07)]">
+        <div className="inline-flex items-center gap-2 mb-2.5">
+          <span
+            className="w-1.5 h-1.5 rounded-full"
+            style={{ background: 'var(--brand-sapphire)' }}
+            aria-hidden="true"
+          />
+          <span
+            className="text-[11px] font-semibold uppercase tracking-[0.12em]"
+            style={{ color: 'var(--ink-tertiary)' }}
+          >
+            Local Activity Ledger
+          </span>
+        </div>
 
-        <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#2D325A] dark:text-[#F8FAFC] mb-6">
+        <h1
+          className="text-3xl md:text-5xl font-black tracking-[-0.03em] mb-6"
+          style={{ color: 'var(--ink-primary)' }}
+        >
           Storage History
         </h1>
 

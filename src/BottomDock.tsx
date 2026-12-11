@@ -15,7 +15,7 @@ const TABS: DockTab[] = [
   { path: '/pdf-tools', label: 'PDF Studio', icon: FileText },
   { path: '/resize', label: 'Resizer', icon: Maximize2 },
   { path: '/convert', label: 'Convert', icon: ArrowLeftRight },
-  { path: '/assistant', label: 'AI Command', icon: PerfectByteAiIcon },
+  { path: '/assistant', label: 'AI', icon: PerfectByteAiIcon },
 ];
 
 const ROUTE_ALIASES: Record<string, string> = {
@@ -61,7 +61,7 @@ export default function BottomDock() {
             >
               <Icon className="w-4 h-4" />
             </div>
-            <span className="text-[9.5px] sm:text-[10px] tracking-tight truncate max-w-[54px]">
+            <span className="text-[9.5px] sm:text-[10px] tracking-tight truncate max-w-[58px]">
               {tab.label}
             </span>
           </Link>
