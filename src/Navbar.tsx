@@ -17,8 +17,9 @@ export default function Navbar() {
       )}
       <div className="pb-nav-actions">
         <CommandPalette />
-        <Link to="/history" aria-label="History" title="History" aria-current={pathname === '/history' ? 'page' : undefined}>
-          <Clock3 size={16} /> <span>History</span>
+        <Link to="/history" aria-label="History" title="History" aria-current={pathname === '/history' ? 'page' : undefined}
+          className="group">
+          <Clock3 size={16} className="pb-history-clock" /> <span>History</span>
         </Link>
         <button type="button" aria-label="Toggle Dark Mode" aria-pressed={isDark}
           title={isDark ? 'Use light theme' : 'Use dark theme'} onClick={toggleTheme}>

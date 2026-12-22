@@ -11,7 +11,7 @@ import {
   FileText,
   Maximize2,
   ArrowLeftRight,
-  History as HistoryIcon,
+  Clock3,
   Sun,
   Moon,
   ArrowLeft,
@@ -183,9 +183,9 @@ export default function ToolShell({
             <Link
               to="/history"
               aria-label="View History"
-              className="w-10 h-10 sm:w-auto sm:h-auto sm:px-3 sm:py-1 rounded-full pb-btn-secondary text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0"
+              className="group h-10 w-10 sm:w-auto sm:px-3.5 rounded-full bg-[var(--pb-surface)] border border-[var(--pb-border)] text-[var(--ink-primary)] text-[13px] font-semibold flex items-center justify-center gap-1.5 shrink-0 shadow-[0_2px_6px_#16224208] hover:bg-[var(--pb-control)] hover:text-[var(--brand-sapphire)] hover:border-[var(--hairline-sapphire)] hover:shadow-[0_6px_18px_-6px_rgba(86,104,255,0.20)] active:scale-[0.96] transition-all duration-200"
             >
-              <HistoryIcon className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-300" />
+              <Clock3 className="w-4 h-4 text-[var(--ink-secondary)] group-hover:text-[var(--brand-sapphire)] transition-transform duration-700 ease-in-out group-hover:rotate-[360deg] group-focus-visible:rotate-[360deg] motion-reduce:transition-none motion-reduce:group-hover:rotate-0" />
               <span className="hidden sm:inline">History</span>
             </Link>
 
@@ -194,7 +194,7 @@ export default function ToolShell({
               onClick={toggleTheme}
               aria-label="Toggle Theme"
               aria-pressed={isDark}
-              className="w-10 h-10 rounded-full pb-btn-secondary flex items-center justify-center cursor-pointer shrink-0"
+              className="w-10 h-10 rounded-full bg-[var(--pb-surface)] border border-[var(--pb-border)] flex items-center justify-center cursor-pointer shrink-0 shadow-[0_2px_6px_#16224208] hover:bg-[var(--pb-control)] hover:border-[var(--hairline-sapphire)] hover:shadow-[0_6px_18px_-6px_rgba(86,104,255,0.20)] active:scale-[0.96] transition-all duration-200"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-amber-400" />
