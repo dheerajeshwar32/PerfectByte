@@ -1,4 +1,4 @@
-import { Lock, ChevronRight } from 'lucide-react';
+import { ShieldCheck, ChevronRight } from 'lucide-react';
 
 interface StudioWorkspaceHeaderProps {
   /** Active tool name (e.g. Target File Size) */
@@ -50,30 +50,21 @@ export default function StudioWorkspaceHeader({
         </h1>
 
         <span
-          className="text-[11.5px] font-[550] tracking-[-0.005em] rounded-full truncate"
-          style={{
-            background: 'var(--surface-sapphire-tint)',
-            border: '1px solid rgba(75, 94, 255, 0.14)',
-            color: 'var(--brand-sapphire)',
-            padding: '2px 9px',
-          }}
+          className="pb-header-pill text-[11.5px] font-[600] tracking-[-0.005em] rounded-full truncate"
+          style={{ padding: '2.5px 10px' }}
         >
           {descriptor}
         </span>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        <Lock
+      <div className="pb-header-privacy flex items-center gap-1.5 shrink-0 rounded-full px-3 py-1">
+        <ShieldCheck
           size={13}
-          strokeWidth={1.6}
+          strokeWidth={1.9}
           aria-hidden="true"
           className="shrink-0"
-          style={{ color: 'var(--brand-sapphire)', opacity: 0.78 }}
         />
-        <span
-          className="text-[12.5px] font-medium"
-          style={{ color: 'var(--ink-secondary)' }}
-        >
+        <span className="text-[12px] font-medium">
           {privacyText}
         </span>
       </div>

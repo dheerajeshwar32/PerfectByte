@@ -510,9 +510,11 @@ export default function TargetCompressor() {
               </strong>
             </div>
             <div className="font-mono text-4xl sm:text-[42px] font-bold tracking-tight mt-4">{formatBytes(result.compressedSize)}</div>
-            <div className="h-1.5 mt-5 mb-3 overflow-hidden rounded-full bg-white/20">
-              <div className={result.isOverTarget ? 'pb-meter h-full bg-amber-300' : 'pb-meter h-full pb-prism-bar'}
-                style={{width: Math.min(100, result.compressedSize / result.targetBytes * 100) + '%'}} />
+            <div className="h-1.5 mt-5 mb-3 rounded-full bg-white/15 p-[1px]">
+              <div className={result.isOverTarget ? 'pb-meter relative h-full rounded-full bg-amber-300' : 'pb-meter relative h-full rounded-full pb-prism-bar'}
+                style={{width: Math.min(100, result.compressedSize / result.targetBytes * 100) + '%'}}>
+                <span className="pb-meter-cap" aria-hidden="true" />
+              </div>
             </div>
             <div className="flex justify-between flex-wrap gap-1 text-sm">
               <span>{result.targetBytes / 1000} KB limit</span>

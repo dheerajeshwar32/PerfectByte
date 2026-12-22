@@ -166,7 +166,7 @@ export default function Workflow() {
         </div>
         <div className="pb-frames" role="group" aria-label="Workflow stages">
           {frames.map((frame: EditFrame, index) => (
-            <button type="button" key={frame.name} aria-pressed={index === cursor} disabled={!!running} onClick={() => select(index)}>
+            <button type="button" key={frame.name} data-done={index < cursor} aria-pressed={index === cursor} disabled={!!running} onClick={() => select(index)}>
               <FrameImage file={frame.file} alt="" />{frame.name}
             </button>
           ))}

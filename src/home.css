@@ -176,6 +176,8 @@
  .pb-intro p{font-size:14px;padding:0 6%}.pb-local{font-size:12px;padding:6px 12px 6px 10px}
  .pb-deck{--center:calc(100% - 76px);overflow:clip;overflow-clip-margin:0; padding-block:22px;margin-block:-22px}
  .pb-flank{inset-block:12%;width:90px}
+ .pb-flank .pb-tint{opacity:.88}
+ .dark .pb-flank .pb-tint{border-color:color-mix(in srgb,var(--tint) 52%,#1c243d)}
  .pb-flank[data-side=left]{left:6px;padding:0}.pb-flank[data-side=right]{right:6px;padding:0}
  .pb-side-label{display:none}.pb-card-icon{height:48px;width:48px;border-radius:14px}.pb-card-icon svg{width:23px}
  .pb-feature{border-radius:26px;min-height:345px;gap:14px;padding:20px 19px 16px;box-shadow:0 11px 22px -10px #28377a32}

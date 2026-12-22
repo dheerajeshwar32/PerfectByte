@@ -698,14 +698,14 @@ export default function Assistant() {
           <div className="pb-jewel-card rounded-2xl text-white p-4 space-y-3">
             <div className="flex flex-wrap justify-between gap-1 text-sm items-baseline">
               <strong className="min-w-0 truncate" title={downloadUrl.name}>{downloadUrl.name}</strong>
-              <span className="font-mono text-lg font-bold text-cyan-200">{formatBytes(downloadUrl.compressedSize ?? 0)}</span>
+              <span className="font-mono text-lg font-bold text-amber-200">{formatBytes(downloadUrl.compressedSize ?? 0)}</span>
             </div>
             {lastTargetKB !== null &&
               <div className="flex flex-wrap gap-2 items-center justify-between text-sm">
                 <span className={over ? 'text-amber-200' : 'text-teal-200'}>{over ? 'Over' : 'Within'} {lastTargetKB} KB</span>
                 <div className="flex gap-2">{[-25,25].map(n =>
                   <button key={n} disabled={isBusy} onClick={() => void handleNudgeTarget(lastTargetKB+n)}
-                    className="px-2 min-h-10 rounded-lg border border-white/30">{n > 0 ? '+' : ''}{n} KB</button>)}</div>
+                    className="px-2.5 min-h-10 rounded-lg border border-amber-200/30 bg-white/[0.04] hover:bg-amber-200/15 transition-colors">{n > 0 ? '+' : ''}{n} KB</button>)}</div>
               </div>}
             <a className="pb-prism-btn pb-export"
               href={downloadUrl.url} download={downloadUrl.name} aria-label={'Download ' + downloadUrl.name}>

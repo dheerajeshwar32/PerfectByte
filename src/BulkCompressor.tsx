@@ -364,9 +364,6 @@ export default function BulkCompressor() {
     <div className="space-y-4">
       {/* Signature Dusk Navy Jewel Telemetry Card */}
       <div className="relative overflow-hidden p-5 rounded-2xl pb-jewel-card text-white space-y-3">
-        <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-[#00E5FF]/14 blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#FF2E93]/14 blur-2xl pointer-events-none" />
-
         <div className="relative z-10 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#C7D4FF] font-bold">
             {successfulFiles.length ? (totalCompressed > totalOriginal ? 'BATCH SIZE INCREASE' : 'SAVED THIS BATCH') : 'SAVED IN RECENT ACTIVITY'}
@@ -445,7 +442,7 @@ export default function BulkCompressor() {
               }`}
             >
               <div className="text-xs font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">Smallest File Size</div>
-              <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 mt-0.5">Prioritise smaller downloads</div>
+              <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 mt-0.5">Prioritize smaller downloads</div>
             </button>
             <button
               type="button"

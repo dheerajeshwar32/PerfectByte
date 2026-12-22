@@ -525,10 +525,7 @@ export default function PdfTools() {
 
       {/* Signature Dusk Navy Jewel PDF Summary Card */}
       <div className="relative overflow-hidden p-5 rounded-2xl pb-jewel-card text-white space-y-3">
-        <div className="absolute -top-10 -left-10 w-28 h-28 rounded-full bg-[#00E5FF]/14 blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-10 -right-10 w-28 h-28 rounded-full bg-[#FF2E93]/14 blur-2xl pointer-events-none" />
-
-        <span className="relative z-10 text-[10px] font-mono uppercase tracking-wider text-[#C7D4FF] block font-bold">
+        <span className="relative z-10 text-[10px] font-mono uppercase tracking-wider text-rose-100/85 block font-bold">
           SUMMARY
         </span>
 
@@ -540,7 +537,7 @@ export default function PdfTools() {
             </div>
             <div className="flex justify-between items-center text-[#94A3B8]">
               <span className="font-sans">Total Size</span>
-              <span className="font-mono tabular-nums font-bold text-[#00E5FF]">{formatBytes(totalMergeBytes)}</span>
+              <span className="font-mono tabular-nums font-bold text-rose-200">{formatBytes(totalMergeBytes)}</span>
             </div>
           </div>
         ) : (
@@ -559,7 +556,7 @@ export default function PdfTools() {
             </div>
             <div className="flex justify-between items-center text-[#94A3B8]">
               <span className="font-sans">Pages to Keep</span>
-              <span className="font-mono tabular-nums font-bold text-[#00E5FF]">
+              <span className="font-mono tabular-nums font-bold text-rose-200">
                 {pageRange || '—'}
               </span>
             </div>

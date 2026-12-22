@@ -20,9 +20,10 @@ function Preview({ pixels, reference, label }: {
     for (let i = 0; i < diff.data.length; i += 4) {
       let distance = 0;
       for (let c = i; c < i + 3; c++) distance = Math.max(distance, Math.abs(reference.data[c] - pixels.data[c]));
-      diff.data[i] = 19 + distance * 15;
-      diff.data[i+1] = 24 + distance * 8;
-      diff.data[i+2] = 52;
+      const heat = distance === 0 ? 0 : Math.min(1, Math.pow(distance / 18, 0.62));
+      diff.data[i] = Math.round(18 + heat * 237);
+      diff.data[i+1] = Math.round(23 + heat * 179);
+      diff.data[i+2] = Math.round(48 + heat * 22);
       diff.data[i+3] = 255;
     }
     ctx.putImageData(diff, 0, 0);

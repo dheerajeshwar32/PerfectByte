@@ -117,12 +117,6 @@ export default function TargetScrubber({
     <div className="space-y-3 md:space-y-4 rounded-2xl p-3.5 sm:p-5 border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] backdrop-blur-xl shadow-[0_10px_30px_-12px_rgba(45,50,90,0.06)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
       {/* ─── Digital Byte Readout Hardware Card ─── */}
       <div className="relative overflow-hidden rounded-2xl p-3.5 md:p-6 pb-jewel-card text-white">
-        {/* Subtle Cyan + Magenta Chromatic Corner Sparks */}
-        <div className="absolute -top-12 -left-12 w-36 h-36 rounded-full bg-[#00E5FF]/15 blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -right-12 w-36 h-36 rounded-full bg-[#FF2E93]/15 blur-2xl pointer-events-none" />
-        {/* Subtle grid mesh background */}
-        <div className="absolute inset-0 pb-dot-matrix opacity-20 pointer-events-none" />
-
         <div className="relative z-10 flex items-center justify-between gap-2 whitespace-nowrap text-[10px] sm:text-[11px] mb-1.5">
           <span className="text-[10px] sm:text-[11px] font-mono uppercase font-bold tracking-widest text-[#C7D4FF]">
             MAXIMUM FILE SIZE

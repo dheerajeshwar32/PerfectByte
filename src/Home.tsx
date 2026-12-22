@@ -72,7 +72,8 @@ export default function Home() {
   const [selections, setSelections] = useState<number[]>(() => tools.map(tool => {
     if (tool.path !== '/target-size') return tool.initial;
     const limit = favoriteLimit();
-    return limit ? homeChoices[tool.path].findIndex(v => parseInt(v, 10) === limit) : tool.initial;
+    const index = limit ? homeChoices[tool.path].findIndex(v => parseInt(v, 10) === limit) : -1;
+    return index >= 0 ? index : tool.initial;
   }));
   const [preview, setPreview] = useState<File>();
   const picker = useRef<HTMLInputElement>(null);

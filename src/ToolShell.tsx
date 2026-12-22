@@ -58,12 +58,13 @@ function normalizeToolRoute(pathname: string): string {
 }
 
 const TOOL_AMBIENT_TINTS: Record<string, string> = {
-  '/target-size': 'radial-gradient(65% 55% at 92% 6%, rgba(86, 104, 255, 0.08) 0%, transparent 72%)',
-  '/bulk-compress': 'radial-gradient(65% 55% at 92% 6%, rgba(13, 148, 136, 0.08) 0%, transparent 72%)',
-  '/pdf-tools': 'radial-gradient(65% 55% at 92% 6%, rgba(234, 88, 12, 0.07) 0%, transparent 72%)',
-  '/resize': 'radial-gradient(65% 55% at 92% 6%, rgba(145, 99, 255, 0.12) 0%, transparent 72%)',
-  '/convert': 'radial-gradient(65% 55% at 92% 6%, rgba(2, 132, 199, 0.08) 0%, transparent 72%)',
-  '/assistant': 'radial-gradient(65% 55% at 92% 6%, rgba(235, 182, 78, .16), transparent 72%)',
+  '/target-size': 'radial-gradient(65% 55% at 92% 6%, rgba(86, 104, 255, 0.11) 0%, transparent 72%)',
+  '/bulk-compress': 'radial-gradient(65% 55% at 92% 6%, rgba(16, 201, 162, 0.11) 0%, transparent 72%)',
+  '/pdf-tools': 'radial-gradient(65% 55% at 92% 6%, rgba(255, 128, 103, 0.10) 0%, transparent 72%)',
+  '/resize': 'radial-gradient(65% 55% at 92% 6%, rgba(165, 121, 250, 0.13) 0%, transparent 72%)',
+  '/convert': 'radial-gradient(65% 55% at 92% 6%, rgba(35, 190, 233, 0.11) 0%, transparent 72%)',
+  '/assistant': 'radial-gradient(65% 55% at 92% 6%, rgba(236, 185, 72, 0.18) 0%, transparent 72%)',
+  '/workflow': 'radial-gradient(65% 55% at 92% 6%, rgba(117, 113, 253, 0.12) 0%, transparent 72%)',
 };
 
 export default function ToolShell({
@@ -158,12 +159,18 @@ export default function ToolShell({
                   {isActive && (
                     <motion.div
                       layoutId="activeToolPill"
-                      className="absolute inset-0 rounded-full bg-white dark:bg-[#191E32] shadow-[0_2px_8px_rgba(45,50,90,0.08)] border border-[#E4E7F2] dark:border-white/15"
+                      className="pb-active-tab-pill absolute inset-0 rounded-full bg-white dark:bg-[#191E32] shadow-[0_2px_10px_rgba(45,50,90,0.09)] border border-[#E4E7F2] dark:border-white/15 overflow-hidden"
                       transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                    />
+                    >
+                      <span className="pb-active-tab-edge" aria-hidden="true" />
+                    </motion.div>
                   )}
                   <span className="relative z-10 flex items-center">
-                    <IconComp className={`w-3.5 h-3.5 ${isActive ? 'text-[#5668FF] dark:text-[#818EFF]' : ''}`} />
+                    <IconComp
+                      className={`w-3.5 h-3.5 transition-colors ${
+                        isActive ? 'pb-active-tab-icon' : tab.path === '/assistant' ? 'text-amber-600/80 dark:text-amber-300/80' : ''
+                      }`}
+                    />
                   </span>
                   <span className="relative z-10">{tab.label}</span>
                 </Link>
@@ -207,8 +214,7 @@ export default function ToolShell({
           {/* Subtle Per-Tool Pastel Wash Matching Homepage Card Identity */}
           <div className="hidden md:block absolute inset-0 pointer-events-none" style={{ background: ambientBackground }} />
           {/* Optical Prism Top Specular Hairline */}
-          <div className="hidden md:block absolute top-0 inset-x-12 h-[1px] bg-gradient-to-r from-transparent via-[#00E5FF]/45 to-transparent opacity-55 dark:opacity-75 pointer-events-none" />
-          <div className="hidden md:block absolute top-0 right-12 left-1/2 h-[1px] bg-gradient-to-r from-[#5668FF]/35 via-[#FF2E93]/40 to-transparent opacity-55 dark:opacity-75 pointer-events-none" />
+          <div className="hidden md:block pb-frame-hairline absolute top-0 inset-x-10 h-[1px] pointer-events-none" />
 
           <StudioWorkspaceHeader
             title={title}

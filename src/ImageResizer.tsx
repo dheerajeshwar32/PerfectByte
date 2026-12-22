@@ -398,10 +398,6 @@ export default function ImageResizer() {
     <div className="pb-dimensions flex flex-col gap-4">
       {/* Signature Dark Pitch-Navy Dimension Readout Card */}
       <div className="relative overflow-hidden p-5 rounded-2xl pb-jewel-card text-white space-y-2.5">
-        <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-[#00E5FF]/14 blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#A855F7]/20 blur-2xl pointer-events-none" />
-        <div className="absolute inset-0 pb-dot-matrix opacity-20 pointer-events-none" />
-
         <div className="relative z-10 flex items-center justify-between gap-2">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#C7D4FF] font-bold">
             TARGET DIMENSIONS
