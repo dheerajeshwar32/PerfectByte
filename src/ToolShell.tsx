@@ -121,11 +121,11 @@ export default function ToolShell({
               state={{ returnCard: normalizedRoute }}
               aria-label="Back to Home"
               title="Back to Home"
-              className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full pb-btn-secondary shrink-0"
+              className="group inline-flex h-10 items-center justify-center gap-2 px-4 rounded-full bg-[var(--pb-surface)] border border-[var(--pb-border)] shadow-[0_2px_6px_#16224208] hover:bg-[var(--pb-control)] hover:border-[var(--hairline-sapphire)] hover:shadow-[0_6px_18px_-6px_rgba(86,104,255,0.20)] active:scale-[0.96] transition-all duration-200 shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-300 transition-transform duration-200 group-hover:-translate-x-0.5" />
+              <ArrowLeft className="w-4 h-4 text-[var(--ink-secondary)] group-hover:text-[var(--brand-sapphire)] transition-all duration-200 group-hover:-translate-x-0.5" />
               <span
-                className="text-sm font-extrabold tracking-tighter leading-none text-[#5668FF] dark:text-[#818EFF]"
+                className="text-[15px] font-extrabold tracking-tighter leading-none text-[#5668FF] dark:text-[#818EFF]"
                 style={{
                   fontFamily: "'Montserrat', var(--font-sans)",
                   textShadow: '-1px 0px 0px #00FFFF, 1px 0px 0px #FF00FF',

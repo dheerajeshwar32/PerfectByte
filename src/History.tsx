@@ -97,8 +97,6 @@ export default function History() {
         </h1>
 
         {entries.length > 0 && <div className="relative overflow-hidden pb-jewel-card p-6 rounded-2xl mb-8 max-w-md mx-auto text-white">
-          <div className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-[#00E5FF]/15 blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#FF2E93]/15 blur-2xl pointer-events-none" />
           <span className="relative z-10 text-xs font-mono text-[#C7D4FF] uppercase tracking-wider block mb-1">
             {totalSaved < 0 ? 'Net size increase' : 'Net space saved'}
           </span>

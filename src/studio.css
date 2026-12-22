@@ -45,7 +45,7 @@
 }
 .pb-header-privacy svg { color:#0d9488; }
 .dark .pb-header-privacy svg { color:#5eead4; }
-.pb-jewel-card > * { position:relative; z-index:1; }
+.pb-jewel-card > :not(.absolute) { position:relative; z-index:1; }
 .pb-studio main > div { border-color:color-mix(in srgb,var(--wash) 18%,var(--pb-border)); }
 .pb-search {
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
