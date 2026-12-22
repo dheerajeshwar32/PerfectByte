@@ -6,7 +6,7 @@ import {
   type AssistantErrorResponse,
   type AssistantFileMeta,
   type AssistantResponse,
-} from '../src/types/assistant.ts';
+} from '../src/types/assistant.js';
 
 const GEMINI_MODEL = 'gemini-3.5-flash';
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
