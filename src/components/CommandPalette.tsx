@@ -51,12 +51,9 @@ export default function CommandPalette() {
     else navigate(path);
   }
 
-  const shortcutHint = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
-
   return <>
     <button type="button" className="pb-search" aria-label="Search tools" aria-haspopup="dialog" title="Search tools (Ctrl / ⌘ K)" onClick={open}>
-      <Search size={14} aria-hidden="true" />
-      <kbd className="pb-search-kbd" aria-hidden="true">{shortcutHint}</kbd>
+      <Search size={15} aria-hidden="true" />
     </button>
     <dialog ref={dialog} className="pb-palette" aria-label="Quick commands" onClick={e => {
       if (e.target === e.currentTarget) dialog.current?.close();
