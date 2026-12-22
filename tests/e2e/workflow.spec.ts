@@ -3,6 +3,15 @@ import { test, expect } from '@playwright/test';
 test('flank previews, card navigation and command search retain keyboard control', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Preview Bulk Compression' }).click();
+  await expect(page.locator('.pb-tint')).toHaveCount(3);
+  await expect.poll(() => page.evaluate(() =>
+    [...document.querySelectorAll('.pb-tint')].every(el => {
+      const r = el.getBoundingClientRect();
+      const pr = el.parentElement!.getBoundingClientRect();
+      return Math.abs(r.left - pr.left) <= 2 && Math.abs(r.width - pr.width) <= 2 &&
+        Number(getComputedStyle(el).opacity) >= 0.5 && (el as HTMLElement).style.opacity !== '0';
+    })
+  )).toBe(true);
   await page.getByRole('link', { name: 'Open Bulk Compression' }).click();
   await page.getByLabel('Back to Home').click();
   await expect(page.getByRole('link', { name: 'Open Bulk Compression' })).toBeVisible();

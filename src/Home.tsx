@@ -219,7 +219,7 @@ export default function Home() {
             {[previous, next].map((side, i) => (
               <button key={i} type="button" className="pb-flank" onPointerMove={lightCard} data-side={i ? 'right' : 'left'}
                 data-tool={side.path} onClick={() => move(i ? 1 : -1)} aria-label={'Preview ' + side.title}>
-                <motion.span className="pb-tint" layoutId={'surface' + side.path} transition={{ duration: 0.32 }} />
+                <motion.span key={'tint-' + side.path} className="pb-tint" layoutId={'surface' + side.path} transition={{ duration: 0.32 }} />
                 <span key={side.path} className="pb-side-label">
                   <CardIcon tool={side} /><strong>{side.title}</strong>
                 </span>
