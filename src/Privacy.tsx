@@ -6,20 +6,20 @@ import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import { useDocumentTitle } from './useDocumentTitle';
 
 const ARCHITECTURE_METRICS = [
-  { value: '0 Bytes', label: 'Cloud Telemetry', monoValue: true },
-  { value: '100%', label: 'In-Browser WASM', monoValue: true },
-  { value: 'TLS 1.3', label: 'Transport Security', monoValue: true },
-  { value: 'IndexedDB', label: 'Local-Only Storage', monoValue: false },
+  { value: 'Local', label: 'File processing', monoValue: false },
+  { value: 'Gemini', label: 'AI planning', monoValue: false },
+  { value: '50 files', label: 'History limit', monoValue: true },
+  { value: 'Browser', label: 'History storage', monoValue: false },
 ] as const;
 
 export default function Privacy() {
   useDocumentTitle('Privacy & Security Policy');
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F8FC] dark:bg-[#080A12] pt-14 md:pt-16 flex flex-col font-sans antialiased transition-colors duration-300">
+    <div className="min-h-screen w-full bg-[#F7F8FC] dark:bg-[#080A12] flex flex-col font-sans antialiased transition-colors duration-300">
       <Navbar />
 
-      <main className="w-full max-w-[780px] mx-auto px-[28px] pt-[56px] pb-[80px] flex-1">
+      <main className="w-full max-w-[780px] mx-auto px-6 sm:px-7 pt-6 sm:pt-12 pb-16 flex-1">
         {/* Editorial Header Block */}
         <header>
           <div className="inline-flex items-center gap-2">
@@ -28,7 +28,7 @@ export default function Privacy() {
               className="text-[11px] font-semibold tracking-[0.12em] uppercase"
               style={{ color: 'var(--ink-tertiary)' }}
             >
-              ZERO-KNOWLEDGE ARCHITECTURE
+              WHAT STAYS ON YOUR DEVICE
             </span>
           </div>
 
@@ -43,14 +43,14 @@ export default function Privacy() {
             className="text-[16px] leading-[1.65] max-w-[58ch]"
             style={{ color: 'var(--ink-secondary)' }}
           >
-            PerfectByte is engineered on a strict client-side architecture. By eliminating backend
-            file ingestion, your sensitive documents and media never leave your hardware perimeter.
+            PerfectByte processes files on your device. AI Command uses a remote service to
+            plan tasks. Here’s what each part of the app can see.
           </p>
         </header>
 
         {/* 4-Column Architectural Telemetry Strip */}
         <section
-          aria-label="Security Telemetry"
+          aria-label="Processing and storage"
           className="grid grid-cols-2 md:grid-cols-4 gap-y-5 md:gap-y-0"
           style={{
             margin: '40px 0 16px',
@@ -114,16 +114,15 @@ export default function Privacy() {
                 className="text-[17.5px] font-semibold tracking-[-0.02em] leading-snug mb-2"
                 style={{ color: 'var(--ink-primary)' }}
               >
-                Client-Side Sandboxing &amp; Zero Server Ingestion
+                Local tools and website analytics
               </h2>
               <p
                 className="text-[14.5px] leading-[1.72] max-w-[58ch]"
                 style={{ color: 'var(--ink-secondary)' }}
               >
-                All file parsing, image compression, format conversion, and cryptographic PDF
-                operations execute 100% locally inside your browser runtime utilizing WebAssembly
-                and hardware acceleration. We operate zero file-storage servers, ensuring absolute
-                data sovereignty.
+                Image and PDF tools process your files in the browser. The installed app caches
+                code, fonts and codecs for offline use. A file shared with the app can be cached
+                locally until it opens. Outside local preview, Vercel Analytics collects site usage data.
               </p>
             </div>
           </section>
@@ -148,19 +147,16 @@ export default function Privacy() {
                 className="text-[17.5px] font-semibold tracking-[-0.02em] leading-snug mb-2"
                 style={{ color: 'var(--ink-primary)' }}
               >
-                Zero-Knowledge AI Assistant Routing
+                What AI Command sends
               </h2>
               <p
                 className="text-[14.5px] leading-[1.72] max-w-[58ch]"
                 style={{ color: 'var(--ink-secondary)' }}
               >
-                When executing operations via the AI Command Center, only your abstract text intent
-                and non-sensitive file parameters (such as container format and byte length) are
-                transmitted for parsing.{' '}
-                <strong className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
-                  Your raw file contents and binary payloads are never routed to any LLM model or
-                  external endpoint.
-                </strong>
+                When you run a command, our API sends the text to Google Gemini with file numbers,
+                types, sizes and available page counts or dimensions. The app leaves out original
+                filenames and file contents. Avoid entering sensitive details in the command itself.
+                The API may use your IP address with Upstash to limit requests.
               </p>
             </div>
           </section>
@@ -190,36 +186,31 @@ export default function Privacy() {
                 className="text-[17.5px] font-semibold tracking-[-0.02em] leading-snug mb-2"
                 style={{ color: 'var(--ink-primary)' }}
               >
-                Deterministic Metadata Scrubbing &amp; Local Persistence
+                Metadata and recent activity
               </h2>
               <p
                 className="text-[14.5px] leading-[1.72] max-w-[58ch]"
                 style={{ color: 'var(--ink-secondary)' }}
               >
-                To safeguard your digital footprint, processing routines automatically purge
-                embedded EXIF telemetry, geolocation tags, and device identifiers. Activity
-                histories and audit ledgers persist exclusively within your browser&apos;s private
-                indexed storage and can be purged instantly.
+                Unchanged files retain their metadata. The PDF metadata option removes document
+                information and XMP references. Comments, embedded files and image metadata may
+                remain. Check sensitive documents before sharing. The browser’s localStorage
+                keeps up to 50 recent records including filenames, sizes, dates and tool names.
+                Your theme, favorite file limit and saved workflow settings also stay in this browser.
+                An active image workflow holds its files in memory in this tab. Replacing the image,
+                clearing history, ending the workflow or reloading the page releases those files.
               </p>
               <Link
                 to="/history"
-                className="mt-3.5 inline-flex items-center gap-1.5 text-[13px] font-medium border-b transition-colors pb-0.5 border-[rgba(75,94,255,0.28)] hover:border-[var(--brand-sapphire)]"
+                className="min-h-7 mt-3.5 inline-flex items-center gap-1.5 text-[13px] font-medium border-b transition-colors pb-0.5 border-[rgba(75,94,255,0.28)] hover:border-[var(--brand-sapphire)]"
                 style={{ color: 'var(--brand-sapphire)' }}
               >
-                <span>Manage or purge local history →</span>
+                <span>Manage recent activity →</span>
               </Link>
             </div>
           </section>
         </div>
 
-        {/* Minimal Verification Footer */}
-        <footer
-          className="pt-[28px] flex justify-between flex-wrap gap-[12px] text-[12px]"
-          style={{ color: 'var(--ink-tertiary)' }}
-        >
-          <span>GDPR &amp; SOC-2 Aligned Architecture</span>
-          <span>Client-Side Sandbox · Zero File Retention</span>
-        </footer>
       </main>
 
       <Footer />

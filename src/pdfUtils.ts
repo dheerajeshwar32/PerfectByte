@@ -1,3 +1,4 @@
+import { appendPages } from './pdfPages';
 import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocument, PDFName } from 'pdf-lib';
 
@@ -6,9 +7,6 @@ import pdfjsWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 if (typeof pdfjsLib !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 }
-
-const BLANK_THRESHOLD = 0.005;
-const RENDER_TARGET_PX = 400;
 
 export interface PdfSaveOptions {
   stripMetadata?: boolean;
@@ -201,46 +199,18 @@ export function parsePageRange(rangeStr: string, maxPages: number): number[] {
   return Array.from(pages).sort((a, b) => a - b);
 }
 
-async function isPageBlank(
-  pdf: pdfjsLib.PDFDocumentProxy,
-  pageNumber: number,
-  threshold: number
-): Promise<boolean> {
+// Only discard pages with no drawing operations. A faint mark, a scanned
+// signature or a form field can be meaningful at any pixel coverage.
+async function isPageBlank(pdf: pdfjsLib.PDFDocumentProxy, pageNumber: number) {
   const page = await pdf.getPage(pageNumber);
-  const baseViewport = page.getViewport({ scale: 1 });
-  const scale = RENDER_TARGET_PX / Math.max(baseViewport.width, baseViewport.height);
-  const viewport = page.getViewport({ scale });
-
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.ceil(viewport.width));
-  canvas.height = Math.max(1, Math.ceil(viewport.height));
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    canvas.width = 0;
-    canvas.height = 0;
-    throw new Error('Canvas context failed');
-  }
-
   try {
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-
-    const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const totalPixels = width * height;
-    let nonWhitePixels = 0;
-
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i] < 250 || data[i + 1] < 250 || data[i + 2] < 250) {
-        nonWhitePixels++;
-      }
-    }
-
-    return nonWhitePixels / totalPixels < threshold;
+    if ((await page.getAnnotations()).length) return false;
+    const text = await page.getTextContent();
+    if (text.items.some(item => 'str' in item && item.str.trim())) return false;
+    const ops = await page.getOperatorList();
+    return ops.fnArray.length === 0;
   } finally {
-    canvas.width = 0;
-    canvas.height = 0;
-    page.cleanup?.();
+    page.cleanup();
   }
 }
 
@@ -248,13 +218,10 @@ export interface RemoveBlankPagesResult {
   bytes: Uint8Array;
   totalPages: number;
   removedPages: number[];
+  allBlank: boolean;
 }
 
-export async function removeBlankPages(
-  file: File,
-  threshold = BLANK_THRESHOLD
-): Promise<RemoveBlankPagesResult> {
-  const effectiveThreshold = Math.max(0.0005, Math.min(0.1, threshold));
+export async function removeBlankPages(file: File): Promise<RemoveBlankPagesResult> {
   let pdfJsDoc: pdfjsLib.PDFDocumentProxy | null = null;
 
   try {
@@ -265,13 +232,13 @@ export async function removeBlankPages(
 
     const blankPages: number[] = [];
     for (let i = 1; i <= totalPages; i++) {
-      if (await isPageBlank(pdfJsDoc, i, effectiveThreshold)) {
+      if (!sourceDoc.getPage(i - 1).node.Annots()?.size() && await isPageBlank(pdfJsDoc, i)) {
         blankPages.push(i);
       }
     }
 
     if (blankPages.length === 0 || blankPages.length === totalPages) {
-      return { bytes: new Uint8Array(arrayBuffer), totalPages, removedPages: [] };
+      return { bytes: new Uint8Array(await file.arrayBuffer()), totalPages, removedPages: [], allBlank: blankPages.length === totalPages };
     }
 
     const newDoc = await PDFDocument.create({ updateMetadata: false });
@@ -279,12 +246,11 @@ export async function removeBlankPages(
       (index) => !blankPages.includes(index + 1)
     );
 
-    const copiedPages = await newDoc.copyPages(sourceDoc, keepIndexes);
-    copiedPages.forEach((page) => newDoc.addPage(page));
+    appendPages(sourceDoc, newDoc, keepIndexes, true);
     stripPdfMetadata(newDoc);
 
     const bytes = await newDoc.save({ useObjectStreams: true });
-    return { bytes, totalPages, removedPages: blankPages };
+    return { bytes, totalPages, removedPages: blankPages, allBlank: false };
   } catch (err) {
     throw formatPdfError(err);
   } finally {
@@ -453,7 +419,10 @@ export async function compressPDFToTarget(
       };
     }
 
-    const fallback = smallestBytes ?? new Uint8Array(arrayBuffer);
+    if (!smallestBytes || smallestSize >= file.size) {
+      return { blob: file, isUnderTarget: false, isAlreadyUnderTarget: false, passes, quality: 1, scale: 1 };
+    }
+    const fallback: Uint8Array = smallestBytes;
     return {
       blob: new Blob([fallback as BlobPart], { type: 'application/pdf' }),
       isUnderTarget: fallback.byteLength <= targetBytes,
@@ -487,8 +456,7 @@ export async function mergePDFs(files: File[], options: PdfSaveOptions = {}): Pr
           copyBasicMetadata(pdf, mergedPdf);
           metadataCopied = true;
         }
-        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-        copiedPages.forEach((page) => mergedPdf.addPage(page));
+        appendPages(pdf, mergedPdf, pdf.getPageIndices(), stripMeta);
       }
 
       if (stripMeta) {
@@ -549,8 +517,7 @@ export async function splitPDF(
       if (!stripMeta) {
         copyBasicMetadata(sourcePdf, newPdf);
       }
-      const copiedPages = await newPdf.copyPages(sourcePdf, pageIndices);
-      copiedPages.forEach((page) => newPdf.addPage(page));
+      appendPages(sourcePdf, newPdf, pageIndices, stripMeta);
       if (stripMeta) {
         stripPdfMetadata(newPdf);
       }

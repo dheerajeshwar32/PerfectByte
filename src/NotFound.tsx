@@ -8,7 +8,7 @@ export default function NotFound() {
   useDocumentTitle('404 - Page Not Found');
 
   return (
-    <div className="min-h-dvh pb-canvas flex flex-col items-center justify-start pt-20 md:pt-24 relative overflow-x-hidden font-sans transition-colors duration-200">
+    <div className="min-h-dvh pb-canvas flex flex-col items-center justify-start relative overflow-x-hidden font-sans transition-colors duration-200">
       <Navbar />
 
       <main
@@ -22,13 +22,13 @@ export default function NotFound() {
           className="text-xl md:text-2xl font-bold tracking-[-0.02em] mb-2"
           style={{ color: 'var(--ink-primary)' }}
         >
-          Destination Unreachable
+          Page not found
         </h1>
         <p
           className="text-xs md:text-sm max-w-sm mb-6 leading-relaxed"
           style={{ color: 'var(--ink-secondary)' }}
         >
-          The requested route is not available. Precision client-side tools remain ready in the workspace.
+          This link may be out of date. Choose a tool from the homepage.
         </p>
 
         <Link
@@ -42,7 +42,7 @@ export default function NotFound() {
             className="transition-transform duration-150 group-hover:-translate-x-0.5"
             style={{ color: 'var(--brand-sapphire)' }}
           />
-          <span>Return to Studio</span>
+          <span>Back to home</span>
         </Link>
       </main>
 

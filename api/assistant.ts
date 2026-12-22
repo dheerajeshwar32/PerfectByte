@@ -34,6 +34,23 @@ function createRateLimiter(): Ratelimit | null {
 }
 
 const ratelimit = createRateLimiter();
+const localRequests = new Map<string, number[]>();
+
+// Local development only. Deployed instances must share counters.
+function localLimit(ip: string) {
+  const now = Date.now();
+  const times = (localRequests.get(ip) ?? []).filter(t => t > now - 60_000);
+  const success = times.length < 5;
+  if (success) times.push(now);
+  if (localRequests.size >= 1000 && !localRequests.has(ip)) {
+    for (const [key, values] of localRequests) {
+      if (values[values.length - 1] <= now - 60_000) localRequests.delete(key);
+    }
+    if (localRequests.size >= 1000) return { success: false, reset: now + 60_000 };
+  }
+  localRequests.set(ip, times);
+  return { success, reset: times[0] + 60_000 };
+}
 
 export function extractClientIp(req: Pick<VercelRequest, 'headers' | 'socket'>): string {
   const rawForwarded = req.headers?.['x-forwarded-for'];
@@ -76,7 +93,7 @@ function sanitizeFilesMeta(rawFiles: unknown): AssistantFileMeta[] | null {
     }
 
     normalized.push({
-      name: candidate.name.slice(0, 255),
+      name: `File ${normalized.length + 1}`,
       size: candidate.size,
       type: candidate.type.slice(0, 128),
       width:
@@ -124,6 +141,7 @@ const SYSTEM_INSTRUCTION = {
         'You are the PerfectByte Intent Router for client-side browser WASM & PDF tools.',
         'Select the single most accurate function tool from the mounted files context and user command:',
         '- Use compress_pdf_to_target when the primary file is a PDF and the user wants a smaller size or target KB/MB.',
+        '- Use image_workflow instead of individual tools when the user combines exact pixel width and height with a KB/MB limit for one JPEG or WebP image. Use crop for a full frame, fit for padding, and stretch only when explicitly requested. The user reviews settings locally before processing.',
         '- Use compress_to_target when the user mounts an image and asks for a target size, KB/MB ceiling, or a strict portal/social limit (default outputFormat to "jpeg" if they mention government, SSC, UPSC, exam, passport, or JPG).',
         '- Use bulk_compress when multiple image files are mounted without a single-file exact KB target.',
         '- Use convert_format when the user asks to change format to WebP, JPEG/JPG, or PNG.',
@@ -138,6 +156,20 @@ const SYSTEM_INSTRUCTION = {
 const TOOLS = [
   {
     functionDeclarations: [
+      {
+        name: 'image_workflow',
+        description: 'Prepare a reviewable plan to frame, resize and compress one image. Use decimal KB.',
+        parameters: {
+          type: 'object',
+          properties: {
+            width: { type: 'integer' }, height: { type: 'integer' },
+            targetKB: { type: 'integer' },
+            mode: { type: 'string', enum: ['crop', 'fit', 'stretch'] },
+            outputFormat: { type: 'string', enum: ['jpeg', 'webp'] },
+          },
+          required: ['width', 'height', 'targetKB', 'mode', 'outputFormat'],
+        },
+      },
       {
         name: 'compress_to_target',
         description:
@@ -240,13 +272,7 @@ const TOOLS = [
           'Scan an uploaded PDF document and remove blank or empty pages.',
         parameters: {
           type: 'object',
-          properties: {
-            threshold: {
-              type: 'number',
-              description:
-                'Optional fraction (0.001 - 0.05) of non-white pixels below which a page is considered blank.',
-            },
-          },
+          properties: {},
         },
       },
     ],
@@ -278,26 +304,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  // 1. Safe module-scoped rate limiter
-  if (ratelimit) {
-    try {
-      const ip = extractClientIp(req);
-      const { success, reset } = await ratelimit.limit(ip);
-      if (!success) {
-        const retryAfter = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
-        res.setHeader('Retry-After', String(retryAfter));
-        return sendError(res, 429, {
-          error: "You're moving too fast! Please wait a moment before sending another request.",
-          code: 'RATE_LIMITED',
-          retryAfter,
-        });
-      }
-    } catch (error) {
-      console.warn('Rate limiter encountered an issue, allowing request through:', error);
-    }
-  }
-
-  // 2. Request validation
+  // Validate before charging a request against the rate limit.
   const body = (req.body ?? {}) as Record<string, unknown>;
   const rawMessage = body.message;
   if (typeof rawMessage !== 'string' || rawMessage.trim().length === 0) {
@@ -332,11 +339,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
+  const deployed = process.env.VERCEL_ENV === 'production' || process.env.VERCEL_ENV === 'preview'
+    || process.env.NODE_ENV === 'production';
+  const unavailable = () => sendError(res, 503, {
+    code: 'CONFIG_ERROR', error: 'AI planning is temporarily unavailable. The local tools still work.',
+  });
+  if (!ratelimit && deployed) return unavailable();
+  const ip = extractClientIp(req);
+  try {
+    const result = ratelimit ? await ratelimit.limit(ip) : localLimit(ip);
+    if ('reason' in result && result.reason === 'timeout') return unavailable();
+    if (!result.success) {
+      const retryAfter = Math.max(1, Math.ceil((result.reset - Date.now()) / 1000));
+      res.setHeader('Retry-After', String(retryAfter));
+      return sendError(res, 429, { code: 'RATE_LIMITED', retryAfter,
+        error: 'Please wait a moment before sending another request.' });
+    }
+  } catch {
+    return unavailable();
+  }
+
   const contextNote = buildFileContextNote(files);
 
   try {
     const geminiResponse = await fetch(GEMINI_URL, {
       method: 'POST',
+      signal: AbortSignal.timeout(20_000),
       headers: {
         'x-goog-api-key': apiKey,
         'Content-Type': 'application/json',
@@ -354,8 +382,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
 
     if (!geminiResponse.ok) {
-      const errorText = await geminiResponse.text();
-      console.error('Gemini API error:', geminiResponse.status, errorText);
+      console.error('Gemini API error:', geminiResponse.status);
       return sendError(res, 502, {
         error: 'The AI service returned an error. Please try again in a moment.',
         code: 'UPSTREAM_ERROR',

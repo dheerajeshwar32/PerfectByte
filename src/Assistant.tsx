@@ -1,4 +1,9 @@
+import DownloadLabel from './components/DownloadLabel';
+import WorkflowLink from './components/WorkflowLink';
+import { parsePlan, type Plan } from './workflowState';
+import { useHomeChoice } from './homeChoices';
 import { useState, useRef, useEffect, type FormEvent, type ChangeEvent, type DragEvent } from 'react';
+import { archiveNames } from './archiveNames';
 import JSZip from 'jszip';
 import ToolShell from './ToolShell';
 import {
@@ -9,10 +14,9 @@ import {
 } from './compressionService';
 import { compressPDFToTarget, getPdfPageCount, removeBlankPages } from './pdfUtils';
 import { addHistoryEntry } from './historyService';
-import { formatBytes, getImageMeta } from './utils';
+import { formatBytes, getImageMeta, imageAccept, withImageType } from './utils';
 import { useDocumentTitle } from './useDocumentTitle';
 import { toast } from './toast';
-import { motion, AnimatePresence } from 'framer-motion';
 import { haptic } from './usePWA';
 import type {
   AssistantApiPayload,
@@ -22,21 +26,18 @@ import type {
   CompressPdfToTargetArgs,
   CompressToTargetArgs,
   ConvertFormatArgs,
-  RemoveBlankPagesArgs,
   ResizeImageArgs,
 } from './types/assistant';
 import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import {
+  Workflow,
   Landmark,
   FileText,
   Scissors,
   Zap,
-  Terminal,
-  Upload,
   Paperclip,
   Layers,
   X,
-  ArrowRight,
   Maximize2,
 } from 'lucide-react';
 
@@ -56,26 +57,32 @@ interface DownloadState {
 const STARTER_INTENTS = [
   {
     icon: Landmark,
-    title: 'Compress for Govt Portal (50KB)',
+    title: 'Government portal · 50 KB',
     desc: 'Shrink image under 50 KB as portal-ready JPEG',
     prompt: 'compress for government portal under 50KB as JPG',
   },
   {
     icon: FileText,
-    title: 'Shrink PDF under 100KB',
-    desc: 'Converge any PDF cleanly under 100 KB',
+    title: 'PDF · 100 KB limit',
+    desc: 'Reduce the file size for an upload',
     prompt: 'compress this PDF under 100KB',
+  },
+  {
+    icon: Workflow,
+    title: 'Square JPEG · 100 KB',
+    desc: 'Review a crop, resize and file limit together',
+    prompt: 'Center crop to 600 × 600 pixels and export JPEG under 100 KB',
   },
   {
     icon: Scissors,
     title: 'Remove Blank PDF Pages',
-    desc: 'Automatically scan and delete empty pages',
+    desc: 'Keep uncertain pages, including scans',
     prompt: 'remove blank pages from this PDF',
   },
   {
     icon: Zap,
-    title: 'Convert to WebP Format',
-    desc: 'Transcode image directly to lightweight WebP',
+    title: 'Convert to WebP',
+    desc: 'Create a lightweight web image',
     prompt: 'convert to webp',
   },
   {
@@ -92,14 +99,6 @@ const STARTER_INTENTS = [
   },
 ];
 
-const CHEAT_SHEET_COMMANDS = [
-  { label: 'compress to 85KB', desc: 'Shrinks image or PDF to exact target KB' },
-  { label: 'strip blank pages', desc: 'Deletes empty pages from PDF' },
-  { label: 'resize to 1080x1080', desc: 'Changes pixel width and height' },
-  { label: 'convert to jpeg', desc: 'Transcodes image directly to JPEG' },
-  { label: 'bulk compress all images', desc: 'Optimizes multiple images as ZIP' },
-];
-
 function isPdfFile(file: File): boolean {
   return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 }
@@ -113,17 +112,18 @@ function clampTargetKB(raw: unknown, fallback = 200): number {
 export default function Assistant() {
   useDocumentTitle('AI Command Center');
 
+  const [proposed, setProposed] = useState<Plan | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState('');
+  const draft = useHomeChoice('/assistant');
+  const [input, setInput] = useState<string>(draft ?? '');
   const [isBusy, setIsBusy] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [downloadUrl, setDownloadUrl] = useState<DownloadState | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [queuedIntent, setQueuedIntent] = useState<string | null>(null);
   const [lastTargetKB, setLastTargetKB] = useState<number | null>(null);
   const [lastOutputFormat, setLastOutputFormat] = useState<'webp' | 'jpeg'>('webp');
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const commandInputRef = useRef<HTMLInputElement>(null);
   const downloadUrlRef = useRef<string | null>(null);
@@ -146,14 +146,15 @@ export default function Assistant() {
   }, []);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const thread = threadRef.current;
+    if (thread) thread.scrollTop = thread.scrollHeight;
   }, [messages, downloadUrl, isBusy]);
 
   const buildFilesMetadata = async (targetFiles: File[]): Promise<AssistantFileMeta[]> => {
     return Promise.all(
-      targetFiles.map(async (f) => {
+      targetFiles.map(async (f, i) => {
         const base: AssistantFileMeta = {
-          name: f.name,
+          name: `File ${i + 1}`,
           size: f.size,
           type: f.type || (isPdfFile(f) ? 'application/pdf' : 'application/octet-stream'),
         };
@@ -191,7 +192,7 @@ export default function Assistant() {
       });
       return {
         url: URL.createObjectURL(pdfRes.blob),
-        name: pdfRes.isAlreadyUnderTarget
+        name: pdfRes.blob === file
           ? file.name
           : file.name.replace(/\.[^/.]+$/, '') + '_compressed.pdf',
         original: file.size,
@@ -232,7 +233,7 @@ export default function Assistant() {
     if (!trimmed || isBusy) return;
 
     if (currentFiles.length === 0) {
-      setQueuedIntent(trimmed);
+      setInput(trimmed);
       fileInputRef.current?.click();
       toast.info('Attach a file to run this command', {
         action: {
@@ -244,10 +245,13 @@ export default function Assistant() {
     }
 
     const file = currentFiles[0];
+    setProposed(null);
     const primaryIsPdf = isPdfFile(file);
 
     setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
     setInput('');
+    updateDownloadState(null);
+    setLastTargetKB(null);
     setIsBusy(true);
 
     try {
@@ -261,6 +265,7 @@ export default function Assistant() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
+        signal: AbortSignal.timeout(30000),
       });
 
       const rawText = await res.text();
@@ -301,6 +306,18 @@ export default function Assistant() {
 
       // Discriminated function_call execution across all 6 shared tools
       const { tool, args } = payload;
+      if (tool === 'image_workflow') {
+        const plan = parsePlan(args);
+        if (primaryIsPdf || currentFiles.length !== 1 || !plan) {
+          throw new Error('Choose one image and specify valid dimensions, format and size limit.');
+        }
+        setProposed(plan);
+        const summary = plan.mode + ' to ' + plan.width + ' × ' + plan.height + ' px, ' +
+          plan.outputFormat.toUpperCase() + ' with a ' + plan.targetKB + ' KB limit.';
+        setMessages(prev => [...prev, { role: 'assistant', text: 'Suggested edits · ' + summary +
+          ' Review the settings before running the workflow on your device.' }]);
+        return;
+      }
 
       if (tool === 'compress_to_target') {
         const typedArgs = args as unknown as CompressToTargetArgs;
@@ -308,14 +325,6 @@ export default function Assistant() {
         const fmt: 'webp' | 'jpeg' = typedArgs.outputFormat === 'jpeg' ? 'jpeg' : 'webp';
         setLastTargetKB(targetKB);
         setLastOutputFormat(fmt);
-
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            text: `Compressing ${file.name} under ${targetKB} KB (${primaryIsPdf ? 'PDF' : fmt.toUpperCase()}) locally...`,
-          },
-        ]);
 
         const result = await runCompressToTarget(targetKB, currentFiles, fmt);
         updateDownloadState({
@@ -335,7 +344,7 @@ export default function Assistant() {
               ? `${file.name} is already ${formatBytes(result.compressed)} (under ${targetKB} KB) — kept untouched.`
               : result.isUnderTarget
                 ? `Target reached in ${result.passes} pass${result.passes === 1 ? '' : 'es'}: ${formatBytes(result.compressed)} (Cap: ${targetKB} KB).`
-                : `Minimum safety floor reached at ${formatBytes(result.compressed)} (Target was ${targetKB} KB).`,
+                : `Over the ${targetKB} KB limit. Smallest available file is ${formatBytes(result.compressed)}.`,
           },
         ]);
       } else if (tool === 'compress_pdf_to_target') {
@@ -349,11 +358,6 @@ export default function Assistant() {
         const typedArgs = args as unknown as CompressPdfToTargetArgs;
         const targetKB = clampTargetKB(typedArgs.targetKB, 200);
         setLastTargetKB(targetKB);
-
-        setMessages((prev) => [
-          ...prev,
-          { role: 'assistant', text: `Running multi-pass PDF convergence on ${file.name} under ${targetKB} KB...` },
-        ]);
 
         const result = await runCompressToTarget(targetKB, currentFiles);
         updateDownloadState({
@@ -369,7 +373,9 @@ export default function Assistant() {
           ...prev,
           {
             role: 'assistant',
-            text: result.isAlreadyUnderTarget
+            text: !result.isUnderTarget
+              ? `Over the ${targetKB} KB limit. ${result.compressed === result.original ? 'Kept the original PDF.' : 'Smallest output is ' + formatBytes(result.compressed) + '.'}`
+              : result.isAlreadyUnderTarget
               ? `${file.name} is already ${formatBytes(result.compressed)} — kept untouched without rasterizing.`
               : `PDF compressed across ${result.passes} pass${result.passes === 1 ? '' : 'es'} to ${formatBytes(result.compressed)}.`,
           },
@@ -387,14 +393,6 @@ export default function Assistant() {
         const fmt = typedArgs.targetFormat ?? 'auto';
         const profile = typedArgs.optProfile ?? 'max_savings';
         setLastTargetKB(null);
-
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            text: `Compressing ${imageFiles.length} image${imageFiles.length === 1 ? '' : 's'} (${fmt.toUpperCase()} / ${profile}) locally...`,
-          },
-        ]);
 
         const totalOriginal = imageFiles.reduce((acc, f) => acc + f.size, 0);
 
@@ -422,6 +420,7 @@ export default function Assistant() {
           ]);
         } else {
           const zip = new JSZip();
+          const outputs: { name: string; blob: Blob }[] = [];
           let totalCompressed = 0;
 
           for (const imgFile of imageFiles) {
@@ -434,15 +433,17 @@ export default function Assistant() {
               tool: 'Bulk',
             });
             const outName = `${imgFile.name.replace(/\.[^/.]+$/, '')}.${out.extension}`;
-            zip.file(outName, out.blob);
+            outputs.push({ name: outName, blob: out.blob });
           }
 
+          const names = archiveNames(outputs.map(out => out.name));
+          outputs.forEach((out, index) => zip.file(names[index], out.blob));
           const zipBlob = await zip.generateAsync({ type: 'blob' });
           updateDownloadState({
             url: URL.createObjectURL(zipBlob),
             name: `perfectbyte_batch_${new Date().toISOString().slice(0, 10)}.zip`,
             originalSize: totalOriginal,
-            compressedSize: totalCompressed,
+            compressedSize: zipBlob.size,
           });
           haptic([12, 40, 20]);
           setMessages((prev) => [
@@ -467,11 +468,6 @@ export default function Assistant() {
             ? typedArgs.targetFormat
             : 'webp';
         setLastTargetKB(null);
-
-        setMessages((prev) => [
-          ...prev,
-          { role: 'assistant', text: `Transcoding ${file.name} directly to ${targetFormat.toUpperCase()} via WebAssembly...` },
-        ]);
 
         const converted = await convertImageFormat(file, targetFormat, 85);
         addHistoryEntry({
@@ -521,13 +517,6 @@ export default function Assistant() {
         }
 
         setLastTargetKB(null);
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            text: `Resizing ${file.name} locally to ${width ?? 'auto'} × ${height ?? 'auto'} px...`,
-          },
-        ]);
 
         const resized = await resizeImage(file, {
           width,
@@ -562,13 +551,9 @@ export default function Assistant() {
           ]);
           return;
         }
-        const typedArgs = args as unknown as RemoveBlankPagesArgs;
         setLastTargetKB(null);
-        setMessages((prev) => [
-          ...prev,
-          { role: 'assistant', text: `Scanning ${file.name} for blank pages via local PDF engine...` },
-        ]);
-        const { bytes, totalPages, removedPages } = await removeBlankPages(file, typedArgs.threshold);
+
+        const { bytes, totalPages, removedPages, allBlank } = await removeBlankPages(file);
         const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
         addHistoryEntry({
           fileName: file.name,
@@ -578,7 +563,7 @@ export default function Assistant() {
         });
         updateDownloadState({
           url: URL.createObjectURL(blob),
-          name: `${file.name.replace(/\.[^/.]+$/, '')}_cleaned.pdf`,
+          name: removedPages.length ? `${file.name.replace(/\.[^/.]+$/, '')}_cleaned.pdf` : file.name,
           originalSize: file.size,
           compressedSize: blob.size,
         });
@@ -590,7 +575,8 @@ export default function Assistant() {
             text:
               removedPages.length > 0
                 ? `Removed ${removedPages.length} blank page${removedPages.length === 1 ? '' : 's'} (pages ${removedPages.join(', ')} of ${totalPages}).`
-                : `Scanned all ${totalPages} page${totalPages === 1 ? '' : 's'} — no blank pages found.`,
+                : allBlank ? 'All pages are empty. Kept the original PDF.'
+                : 'No completely empty pages found. Kept the original PDF, including scans and faint marks.',
           },
         ]);
       }
@@ -602,31 +588,30 @@ export default function Assistant() {
     }
   };
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const selected = Array.from(e.target.files);
-      setFiles(selected);
-      if (queuedIntent) {
-        const intent = queuedIntent;
-        setQueuedIntent(null);
-        void executeCommand(intent, selected);
-      }
+  const replaceFiles = (incoming: File[]) => {
+    if (isBusy) return;
+    const next = incoming.map(withImageType);
+    if (next.some(f => !isPdfFile(f) && !f.type.startsWith('image/'))) {
+      toast.error('Choose images or PDFs.');
+      return;
     }
-    e.target.value = '';
+    setFiles(next);
+    setProposed(null);
+    setMessages([]);
+    setLastTargetKB(null);
+    updateDownloadState(null);
   };
 
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(event.target.files ?? []);
+    if (picked.length) replaceFiles(picked);
+    event.target.value = '';
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
     setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const dropped = Array.from(e.dataTransfer.files);
-      setFiles(dropped);
-      if (queuedIntent) {
-        const intent = queuedIntent;
-        setQueuedIntent(null);
-        void executeCommand(intent, dropped);
-      }
-    }
+    if (event.dataTransfer.files.length) replaceFiles(Array.from(event.dataTransfer.files));
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -637,6 +622,7 @@ export default function Assistant() {
   const handleNudgeTarget = async (rawTargetKB: number) => {
     if (files.length === 0 || isBusy) return;
     const newTargetKB = clampTargetKB(rawTargetKB);
+    updateDownloadState(null);
     setLastTargetKB(newTargetKB);
     setIsBusy(true);
     setMessages((prev) => [...prev, { role: 'user', text: `Adjust target to ${newTargetKB} KB` }]);
@@ -652,7 +638,7 @@ export default function Assistant() {
       haptic([12, 40, 20]);
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', text: `Adjusted target to ${newTargetKB} KB (${formatBytes(result.compressed)}).` },
+        { role: 'assistant', text: `${result.isUnderTarget ? 'Within' : 'Over'} the ${newTargetKB} KB limit · ${formatBytes(result.compressed)}.` },
       ]);
     } catch (err: unknown) {
       setMessages((prev) => [...prev, { role: 'assistant', text: `Failed: ${(err as Error).message}` }]);
@@ -661,442 +647,108 @@ export default function Assistant() {
     }
   };
 
-  const hasSizes = Boolean(downloadUrl?.originalSize && downloadUrl?.compressedSize);
-  const reductionPercent = hasSizes
-    ? Math.max(0, Math.round((1 - downloadUrl!.compressedSize! / downloadUrl!.originalSize!) * 100))
-    : 0;
+  const examples = !files.length ? STARTER_INTENTS : STARTER_INTENTS.filter(({icon}) =>
+    isPdfFile(files[0]) ? icon === FileText || icon === Scissors :
+      icon !== FileText && icon !== Scissors && (icon !== Workflow || files.length === 1)
+  );
+  const over = downloadUrl?.targetKB && downloadUrl.compressedSize
+    ? downloadUrl.compressedSize > downloadUrl.targetKB * 1000 : false;
+  const suggestion = ({ title, prompt, desc, icon: Icon }: typeof STARTER_INTENTS[number]) => (
+    <button type="button" key={title} disabled={isBusy} onClick={() => {
+      setInput(prompt);
+      commandInputRef.current?.focus();
+    }} className="flex items-center gap-3 text-left rounded-xl px-3 py-3 w-full hover:bg-[var(--surface-sapphire-hover)]">
+      <Icon size={18} className="shrink-0 text-[var(--brand-sapphire)]" />
+      <span className="text-sm font-semibold">{title}
+        <span className="block text-xs mt-0.5 text-[var(--ink-secondary)] font-normal">{desc}</span>
+      </span>
+    </button>
+  );
 
-  // ─── Left Command Console (7 Columns) ───
   const canvasContent = (
-    <div
-      onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={handleDrop}
-      className={`flex flex-col min-h-[520px] md:h-[636px] w-full rounded-2xl border transition-all overflow-hidden relative shadow-sm ${
-        isDragging
-          ? 'border-[var(--brand-sapphire)] bg-[var(--surface-sapphire-tint)] ring-2 ring-[rgba(75,94,255,0.14)]'
-          : 'border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726]/95 backdrop-blur-md'
-      }`}
-    >
-      <input
-        ref={fileInputRef}
-        type="file"
-        multiple
-        accept=".pdf,.png,.jpg,.jpeg,.webp,.avif"
-        onChange={handleFileChange}
-        className="hidden"
-        aria-label="Mount files"
-      />
-
-      {/* ─── Integrated Context Bar at Top of Console ─── */}
-      <div className="px-4 py-3 border-b border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D101B]/95 flex items-center justify-between gap-3 text-xs">
-        {files.length > 0 ? (
-          <div className="flex items-center gap-2 truncate">
-            <span className="w-2 h-2 rounded-full bg-[#00E5FF] shrink-0" />
-            <span className="font-mono font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
-              {files.length === 1 ? files[0].name : `${files.length} files mounted (${files[0].name}...)`}
-            </span>
-            <span className="font-mono tabular-nums text-[11px] text-[#5A628A] dark:text-slate-400">
-              ({formatBytes(files.reduce((acc, f) => acc + f.size, 0))})
-            </span>
-            <button
-              type="button"
-              onClick={() => { setFiles([]); updateDownloadState(null); }}
-              className="text-[#5A628A] hover:text-rose-500 ml-1 font-bold text-xs cursor-pointer"
-              title="Clear attached files"
-              aria-label="Clear attached files"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 font-sans text-[#5A628A] dark:text-slate-400 truncate">
-            <span className="w-2 h-2 rounded-full bg-[#CBD5E1] dark:bg-slate-600 shrink-0" />
-            <span>Drop files here or use the clip icon below</span>
+    <div className={`rounded-2xl border border-[var(--hairline-indigo)] overflow-hidden bg-white dark:bg-[#131726] ${isDragging ? 'ring-2 ring-indigo-400' : ''}`}
+      onDragOver={event => { event.preventDefault(); setIsDragging(true); }}
+      onDragLeave={() => setIsDragging(false)} onDrop={handleDrop}>
+      <input type="file" multiple disabled={isBusy} accept={'application/pdf,' + imageAccept} className="hidden"
+        aria-label="Mount files" ref={fileInputRef} onChange={handleFileChange} />
+      <div className="flex gap-2 items-center p-3 bg-[var(--surface-sapphire-tint)] border-b border-[var(--hairline-indigo)]">
+        <button type="button" className="flex flex-1 items-center gap-2 text-left text-sm min-w-0 min-h-10 px-2"
+          disabled={isBusy} onClick={() => fileInputRef.current?.click()} aria-label="Attach files">
+          <Paperclip size={17} className="shrink-0 text-[var(--brand-sapphire)]"/>
+          {files.length ? <span className="font-semibold truncate" title={files[0].name}>{files[0].name}</span> : 'Attach images or PDFs'}
+          {files.length > 1 && <span className="shrink-0">+{files.length - 1}</span>}
+        </button>
+        {!!files.length && <button disabled={isBusy} aria-label="Clear attachments" className="p-3" onClick={() => replaceFiles([])}><X size={16} /></button>}
+      </div>
+      <div className="p-4 sm:p-6 flex flex-col gap-4">
+        {!messages.length && <div className="pb-ai-intro py-3 sm:py-7 flex flex-col gap-3 items-center text-center">
+          <span className="rounded-2xl p-3 border border-amber-300/40 bg-amber-100/50 dark:bg-amber-300/10"><PerfectByteAiIcon size={27} /></span>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">What should I do?</h2>
+        </div>}
+        {!!messages.length && (
+          <div ref={threadRef} role="log" aria-label="Conversation" className="space-y-3 text-sm overflow-y-auto max-h-[clamp(6rem,23dvh,16rem)]">
+            {messages.map((message, index) => message.role === 'user'
+              ? <p key={index} className="ml-auto w-fit max-w-[90%] rounded-xl bg-[var(--surface-sapphire-tint)] p-3">{message.text}</p>
+              : <div key={index} className="flex gap-2 items-start text-[var(--ink-secondary)]"><span className="shrink-0 pt-0.5"><PerfectByteAiIcon size={15} /></span><p>{message.text}</p></div>)}
+            {isBusy && <p className="font-semibold text-[var(--brand-sapphire)]">Working…</p>}
           </div>
         )}
-
-        <div
-          className="hidden sm:inline-flex items-center gap-[7px] rounded-full font-sans shrink-0"
-          style={{
-            background: 'var(--surface-porcelain)',
-            border: '1px solid var(--hairline-indigo)',
-            padding: '4px 11px',
-          }}
-        >
-          <span
-            className="w-1.5 h-1.5 rounded-full bg-[#10B981] dark:bg-[#30D158] shrink-0"
-            style={{ boxShadow: '0 0 0 3px rgba(16, 185, 129, 0.14)' }}
-          />
-          <span
-            className="text-[12px] font-medium tracking-[-0.01em]"
-            style={{ color: 'var(--ink-secondary)' }}
-          >
-            On-Device Planner
-          </span>
-        </div>
-      </div>
-
-      {/* ─── Main Console Stage ─── */}
-      <div className="flex-1 overflow-y-auto p-4 sm:px-5 sm:py-4 space-y-4 font-sans">
-        {messages.length === 0 ? (
-          <div className="flex flex-col py-1 px-2 sm:px-3 gap-3">
-            <div className="text-center">
-              <div className="pb-ai-emblem flex items-center justify-center mx-auto mb-3">
-                <PerfectByteAiIcon size={24} />
-              </div>
-              <h4
-                className="text-lg md:text-xl font-bold tracking-[-0.025em] text-center mb-1"
-                style={{ color: 'var(--ink-primary)' }}
-              >
-                Tell PerfectByte what you need
-              </h4>
-              <p
-                className="text-xs md:text-sm text-center max-w-sm mx-auto"
-                style={{ color: 'var(--ink-secondary)' }}
-              >
-                Pick a quick action below or type what you want in plain English.
-              </p>
+        {proposed && <WorkflowLink file={files[0]} plan={proposed} label="Review workflow" />}
+        {downloadUrl && (
+          <div className="pb-jewel-card rounded-2xl text-white p-4 space-y-3">
+            <div className="flex flex-wrap justify-between gap-1 text-sm items-baseline">
+              <strong className="min-w-0 truncate" title={downloadUrl.name}>{downloadUrl.name}</strong>
+              <span className="font-mono text-lg font-bold text-cyan-200">{formatBytes(downloadUrl.compressedSize ?? 0)}</span>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-xl mx-auto w-full">
-              {STARTER_INTENTS.map((intent) => {
-                const IconComp = intent.icon;
-                return (
-                  <button
-                    key={intent.title}
-                    type="button"
-                    onClick={() => void executeCommand(intent.prompt)}
-                    className="p-3 rounded-xl pb-ai-card text-left flex flex-col justify-between group cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <div
-                        className="w-[30px] h-[30px] rounded-lg flex items-center justify-center shrink-0"
-                        style={{
-                          background: 'var(--surface-sapphire-tint)',
-                          border: '1px solid rgba(75, 94, 255, 0.14)',
-                        }}
-                      >
-                        <IconComp
-                          className="w-3.5 h-3.5"
-                          style={{ color: 'var(--brand-sapphire)' }}
-                        />
-                      </div>
-                      <span
-                        className="text-[11px] font-medium opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1"
-                        style={{ color: 'var(--brand-sapphire)' }}
-                      >
-                        <span>Run</span>
-                        <ArrowRight className="w-3 h-3" style={{ color: 'var(--brand-sapphire)' }} />
-                      </span>
-                    </div>
-                    <div
-                      className="font-sans font-semibold text-xs mb-0.5"
-                      style={{ color: 'var(--ink-primary)' }}
-                    >
-                      {intent.title}
-                    </div>
-                    <div
-                      className="text-[11px] font-sans leading-snug"
-                      style={{ color: 'var(--ink-secondary)' }}
-                    >
-                      {intent.desc}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            {lastTargetKB !== null &&
+              <div className="flex flex-wrap gap-2 items-center justify-between text-sm">
+                <span className={over ? 'text-amber-200' : 'text-teal-200'}>{over ? 'Over' : 'Within'} {lastTargetKB} KB</span>
+                <div className="flex gap-2">{[-25,25].map(n =>
+                  <button key={n} disabled={isBusy} onClick={() => void handleNudgeTarget(lastTargetKB+n)}
+                    className="px-2 min-h-10 rounded-lg border border-white/30">{n > 0 ? '+' : ''}{n} KB</button>)}</div>
+              </div>}
+            <a className="pb-prism-btn pb-export"
+              href={downloadUrl.url} download={downloadUrl.name} aria-label={'Download ' + downloadUrl.name}>
+              <DownloadLabel bytes={downloadUrl.compressedSize}>Download file</DownloadLabel>
+            </a>
           </div>
-        ) : (
-          <AnimatePresence initial={false}>
-            {messages.map((msg, i) =>
-              msg.role === 'user' ? (
-                <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
-                  <div className="max-w-[80%] pb-chip-active rounded-2xl rounded-tr-sm px-4 py-2.5 text-xs sm:text-sm font-medium leading-relaxed">
-                    {msg.text}
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 items-start max-w-[85%]">
-                  <div
-                    className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                    style={{
-                      background: 'var(--surface-sapphire-tint)',
-                      border: '1px solid rgba(75, 94, 255, 0.16)',
-                    }}
-                  >
-                    <PerfectByteAiIcon size={15} />
-                  </div>
-                  <div className="text-xs sm:text-sm font-medium leading-relaxed text-[#2D325A] dark:text-slate-200 pt-0.5">
-                    {msg.text}
-                  </div>
-                </motion.div>
-              )
-            )}
-
-            {isBusy && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3 items-center">
-                <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                  style={{
-                    background: 'var(--surface-sapphire-tint)',
-                    border: '1px solid rgba(75, 94, 255, 0.16)',
-                  }}
-                >
-                  <PerfectByteAiIcon size={15} className="animate-spin" />
-                </div>
-                <div
-                  className="px-3.5 py-2 rounded-2xl rounded-tl-sm text-xs font-medium inline-flex items-center gap-2"
-                  style={{
-                    background: 'var(--surface-porcelain)',
-                    border: '1px solid var(--hairline-indigo)',
-                    color: 'var(--ink-secondary)',
-                  }}
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full animate-pulse"
-                    style={{ background: 'var(--brand-sapphire)' }}
-                  />
-                  <span>Planning action...</span>
-                </div>
-              </motion.div>
-            )}
-
-            {downloadUrl && (
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-10 my-2">
-                <div className="p-4 rounded-xl border border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#191E32] space-y-3 max-w-sm shadow-sm">
-                  {hasSizes && (
-                    <div className="flex items-baseline justify-between">
-                      <div>
-                        <span className="text-[10px] font-mono text-[#848DB3] dark:text-slate-400 font-bold">REDUCTION</span>
-                        <span className="text-3xl font-black font-mono tabular-nums chromatic-accent block">
-                          -{reductionPercent}%
-                        </span>
-                      </div>
-                      <div className="text-right font-mono text-xs">
-                        <span className="text-[#848DB3] dark:text-slate-400 line-through block">{formatBytes(downloadUrl.originalSize!)}</span>
-                        <span className="font-bold text-[#5668FF] dark:text-[#00E5FF]">{formatBytes(downloadUrl.compressedSize!)}</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {lastTargetKB !== null && (
-                    <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-[#E4E7F2] dark:border-white/10">
-                      <span className="text-[#848DB3] dark:text-slate-400">Stepper:</span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => void handleNudgeTarget(Math.max(10, lastTargetKB - 25))}
-                          disabled={isBusy}
-                          className="px-2.5 py-1 rounded-md pb-chip-idle text-xs font-bold cursor-pointer"
-                        >
-                          -25K
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleNudgeTarget(Math.min(10000, lastTargetKB + 25))}
-                          disabled={isBusy}
-                          className="px-2.5 py-1 rounded-md pb-chip-idle text-xs font-bold cursor-pointer"
-                        >
-                          +25K
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <a
-                    href={downloadUrl.url}
-                    download={downloadUrl.name}
-                    className="w-full py-2.5 pb-prism-btn font-mono font-bold text-xs rounded-lg text-center block transition-all"
-                  >
-                    Download {downloadUrl.name}
-                  </a>
-                </div>
-              </motion.div>
-            )}
-
-            <div ref={messagesEndRef} />
-          </AnimatePresence>
         )}
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="command" className="block text-sm font-semibold mb-2">Your command</label>
+          <div className="flex gap-2">
+            <input id="command" ref={commandInputRef} value={input} disabled={isBusy} maxLength={2000}
+              onChange={e => setInput(e.target.value)} placeholder="Make it 100 KB"
+              className="rounded-xl h-12 min-w-0 flex-1 border border-[var(--hairline-sapphire-active)] bg-transparent px-3" />
+            <button className="pb-prism-btn px-5 rounded-xl font-semibold" disabled={isBusy || !input.trim()}>Run</button>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            Gemini receives your command and file details (type, size, dimensions or page count). File contents and original filenames stay here unless you type them.
+          </p>
+        </form>
       </div>
-
-      {/* ─── Floating Command Input Dock ─── */}
-      <form onSubmit={handleSubmit} className="p-3 border-t border-[#E4E7F2] dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D101B]/95 w-full shrink-0">
-        <div className="flex items-center gap-2 w-full">
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isBusy}
-            aria-label="Attach files"
-            title="Attach files (synced with tray)"
-            className="relative h-11 w-11 shrink-0 rounded-xl pb-btn-secondary flex items-center justify-center cursor-pointer disabled:opacity-50"
-          >
-            <Paperclip className="w-4 h-4" />
-            {files.length > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#5668FF] text-white text-[9px] font-mono tabular-nums font-bold flex items-center justify-center shadow-sm">
-                {files.length}
-              </span>
-            )}
-          </button>
-          <input
-            ref={commandInputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            disabled={isBusy}
-            placeholder='Type a command (e.g. "compress to 100KB")...'
-            className="flex-1 min-w-0 h-11 px-3.5 text-base md:text-sm font-sans rounded-xl border border-[#E4E7F2] dark:border-white/[0.1] bg-white dark:bg-[#191E32] text-[#1E2448] dark:text-[#F1F5FF] placeholder:text-[#848DA8] dark:placeholder:text-[#6C7696] focus:border-[var(--hairline-sapphire-active)] focus:shadow-[0_0_0_3px_rgba(75,94,255,0.10)] outline-none transition-all shadow-inner"
-          />
-          <button
-            type="submit"
-            disabled={isBusy || !input.trim()}
-            className="h-11 px-4 shrink-0 rounded-xl pb-run-btn font-sans font-semibold text-sm disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
-          >
-            Run ↵
-          </button>
-        </div>
-      </form>
     </div>
   );
-
-  // ─── Right Precision Inspector ───
   const inspectorContent = (
-    <div className="flex flex-col justify-start content-start gap-4">
-      <div className="p-5 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726] backdrop-blur-md shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] dark:text-slate-400 font-bold block">
-            ATTACHED FILES
-          </span>
-          {files.length > 0 && (
-            <span className="flex items-center gap-1 text-[10px] font-mono font-semibold text-[#00B4D8] dark:text-[#00E5FF]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
-              READY
-            </span>
-          )}
-        </div>
-
-        {files.length > 0 ? (
-          <div className="space-y-2 text-xs">
-            <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#191E32] border border-[#E4E7F2] dark:border-white/[0.08] space-y-1.5">
-              <div className="flex justify-between items-center">
-                <span className="font-sans text-[#848DB3] dark:text-slate-400">File{files.length > 1 ? 's' : ''}</span>
-                <span className="font-mono font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate max-w-[150px]">
-                  {files.length === 1 ? files[0].name : `${files.length} items`}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="font-sans text-[#848DB3] dark:text-slate-400">Total Size</span>
-                <span className="font-mono tabular-nums font-semibold text-[#5A628A] dark:text-slate-300">
-                  {formatBytes(files.reduce((acc, f) => acc + f.size, 0))}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="font-sans text-[#848DB3] dark:text-slate-400">Primary Format</span>
-                <span className="font-mono font-semibold text-[#5A628A] dark:text-slate-300">
-                  {files[0].type || 'Binary Document'}
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => { setFiles([]); updateDownloadState(null); }}
-              className="w-full py-2 text-xs font-sans font-semibold pb-btn-danger rounded-xl text-center cursor-pointer"
-            >
-              Remove File{files.length > 1 ? 's' : ''}
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className={`w-full py-6 px-4 rounded-xl pb-attach-dropzone flex flex-col items-center justify-center gap-2 cursor-pointer ${
-              isDragging ? 'is-dragging' : ''
-            }`}
-          >
-            <div
-              className="w-9 h-9 rounded-[10px] flex items-center justify-center"
-              style={{
-                background: 'var(--surface-sapphire-tint)',
-                border: '1px solid rgba(75, 94, 255, 0.16)',
-              }}
-            >
-              <Upload className="w-4 h-4" style={{ color: 'var(--brand-sapphire)' }} />
-            </div>
-            <span
-              className="font-sans text-[13.5px] font-semibold"
-              style={{ color: 'var(--ink-primary)' }}
-            >
-              Drop or click to attach files
-            </span>
-            <span
-              className="text-[11.5px] font-mono"
-              style={{ color: 'var(--ink-tertiary)' }}
-            >
-              PDF, PNG, JPEG, WebP, AVIF
-            </span>
-          </button>
-        )}
-      </div>
-
-      <div className="p-5 rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white/95 dark:bg-[#131726] shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <span
-            className="text-[10px] font-mono uppercase tracking-wider font-bold block"
-            style={{ color: 'var(--ink-primary)' }}
-          >
-            EXAMPLE COMMANDS
-          </span>
-          <Terminal className="w-3.5 h-3.5" style={{ color: 'var(--ink-secondary)' }} />
-        </div>
-
-        <div className="space-y-1.5">
-          {CHEAT_SHEET_COMMANDS.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => {
-                setInput(item.label);
-                commandInputRef.current?.focus();
-                haptic(8);
-              }}
-              className="w-full text-left p-2.5 rounded-xl pb-ai-card text-xs flex items-center justify-between gap-2 group cursor-pointer"
-            >
-              <div>
-                <span
-                  className="font-mono font-bold block"
-                  style={{ color: 'var(--ink-primary)' }}
-                >
-                  &quot;{item.label}&quot;
-                </span>
-                <span
-                  className="text-[11px] font-sans block"
-                  style={{ color: 'var(--ink-secondary)' }}
-                >
-                  {item.desc}
-                </span>
-              </div>
-              <span
-                className="text-[11px] font-sans font-medium opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-                style={{ color: 'var(--brand-sapphire)' }}
-              >
-                + Fill
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
+    <div className="rounded-2xl border border-[var(--hairline-indigo)] p-3 sm:p-4 bg-[var(--surface-porcelain)]">
+      <h2 className="px-3 pt-2 pb-3 font-bold">Try a command</h2>
+      {examples.slice(0,3).map(suggestion)}
+      {examples.length > 3 && <details>
+        <summary className="text-sm text-[var(--brand-sapphire)] font-semibold p-3 cursor-pointer">More examples</summary>
+        {examples.slice(3).map(suggestion)}
+      </details>}
+      {(!files.length || (files.length === 1 && !isPdfFile(files[0]))) && !proposed && <>
+        {!isBusy && <WorkflowLink file={files[0]} label="Image workflow" />}
+      </>}
+      {!!files.length && <div className="mt-3 border-t border-[var(--hairline-indigo)] px-3 pt-4">
+        <h3 className="text-sm font-semibold">Attached files · {files.length}</h3>
+        <ul className="text-xs max-h-48 overflow-y-auto text-[var(--ink-secondary)]">
+          {files.map((file,i) => <li key={i} className="py-2 flex justify-between gap-3">
+            <span>{file.name}</span><span className="font-mono shrink-0">{formatBytes(file.size)}</span>
+          </li>)}
+        </ul>
+      </div>}
     </div>
   );
-
-  return (
-    <ToolShell
-      title="AI Command Center"
-      accentColor="bg-[#5268FF]"
-      badgeText="Natural-language planner"
-      privacyText="Files stay on-device · AI plans actions only"
-      canvas={canvasContent}
-      inspector={inspectorContent}
-    />
-  );
+  return <ToolShell title="AI Command" badgeText="Gemini" privacyText="Remote planning · Local file processing"
+    canvas={canvasContent} inspector={inspectorContent} />;
 }

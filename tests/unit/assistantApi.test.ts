@@ -61,6 +61,7 @@ describe('api/assistant', () => {
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
     process.env.GEMINI_API_KEY = 'test-gemini-key';
+    delete process.env.VERCEL_ENV;
   });
 
   afterEach(() => {
@@ -167,6 +168,7 @@ describe('api/assistant', () => {
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain('passport.png');
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).not.toContain('key=');
     expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-gemini-key');
@@ -215,6 +217,31 @@ describe('api/assistant', () => {
     await handler(createMockReq(), exRes.res);
     expect(exRes.state.statusCode).toBe(502);
     expect(exRes.state.body).toMatchObject({ code: 'UPSTREAM_EXCEPTION' });
+  });
+
+  it('keeps deployed planning offline without shared limits', async () => {
+    process.env.VERCEL_ENV = 'production';
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const { default: handler } = await import('../../api/assistant');
+    const { res, state } = createMockRes();
+    await handler(createMockReq(), res);
+    expect(state.statusCode).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('applies the fifth-request boundary locally and bounds provider calls', async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({}) }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { default: handler } = await import('../../api/assistant');
+    for (let i = 0; i < 6; i++) {
+      const { res, state } = createMockRes();
+      await handler(createMockReq(), res);
+      expect(state.statusCode).toBe(i === 5 ? 429 : 200);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.signal).toBeDefined();
   });
 
   it('enforces 429 RATE_LIMITED with Retry-After when Upstash limits the request', async () => {

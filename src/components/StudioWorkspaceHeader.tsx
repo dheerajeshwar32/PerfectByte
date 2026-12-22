@@ -16,11 +16,11 @@ interface StudioWorkspaceHeaderProps {
 export default function StudioWorkspaceHeader({
   title,
   descriptor,
-  privacyText = '100% Private · Processed on your device',
+  privacyText = 'Files processed on this device',
 }: StudioWorkspaceHeaderProps) {
   return (
     <header
-      className="relative z-10 hidden md:flex items-center justify-between font-sans select-none"
+      className="relative z-10 hidden lg:flex items-center justify-between font-sans select-none"
       style={{
         padding: '14px 24px',
         borderBottom: '1px solid var(--hairline-indigo)',
@@ -42,12 +42,12 @@ export default function StudioWorkspaceHeader({
           style={{ color: 'var(--ink-tertiary)', opacity: 0.55 }}
         />
 
-        <span
+        <h1
           className="text-[14px] font-[650] tracking-[-0.02em] truncate"
           style={{ color: 'var(--ink-primary)' }}
         >
           {title}
-        </span>
+        </h1>
 
         <span
           className="text-[11.5px] font-[550] tracking-[-0.005em] rounded-full truncate"

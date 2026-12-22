@@ -12,12 +12,18 @@ export default defineConfig({
       manifest: {
         name: 'PerfectByte | Zero Compromise Compression',
         short_name: 'PerfectByte',
-        description: 'Zero-Server Edge Compute File Compression & AI Assistant',
-        theme_color: '#0E1229',
-        background_color: '#0E1229',
+        description: 'Local file compression and conversion with optional Gemini planning',
+        theme_color: '#080A12',
+        background_color: '#080A12',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         start_url: '/target-size',
+        shortcuts: [
+          { name: 'All tools', url: '/' },
+          { name: 'Bulk Compression', url: '/bulk-compress' },
+          { name: 'PDF Studio', url: '/pdf-tools' },
+          { name: 'Image workflow', url: '/workflow' },
+        ],
         icons: [
           {
             src: 'pwa-192x192.png',
@@ -50,7 +56,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,wasm,mjs}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,pdf,wasm,mjs}', '**/*-latin-*.woff2'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
       }
     })

@@ -7,7 +7,6 @@ import {
   GraduationCap,
   Briefcase,
   Mail,
-  Zap,
   Pencil,
 } from 'lucide-react';
 
@@ -113,7 +112,6 @@ export default function TargetScrubber({
     setIsEditing(false);
   };
 
-  const isAtDetent = DETENTS.some((d) => d.kb === value);
 
   return (
     <div className="space-y-3 md:space-y-4 rounded-2xl p-3.5 sm:p-5 border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] backdrop-blur-xl shadow-[0_10px_30px_-12px_rgba(45,50,90,0.06)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
@@ -129,13 +127,6 @@ export default function TargetScrubber({
           <span className="text-[10px] sm:text-[11px] font-mono uppercase font-bold tracking-widest text-[#C7D4FF]">
             MAXIMUM FILE SIZE
           </span>
-
-          {isAtDetent && (
-            <span className="text-[11px] font-sans text-[#C7D2FE] font-medium flex items-center gap-1 shrink-0">
-              <Zap className="w-3 h-3 text-[#00E5FF]" />
-              <span>Guaranteed Under Limit</span>
-            </span>
-          )}
         </div>
 
         {/* Center Readout (Seamless Inline Click-to-Edit) */}
@@ -180,13 +171,13 @@ export default function TargetScrubber({
                 {value.toLocaleString()}
               </span>
               <span className="text-xl sm:text-2xl font-black font-mono chromatic-accent">KB</span>
-              <Pencil className="w-3.5 h-3.5 text-[#C7D4FF]/80 opacity-0 group-hover:opacity-100 transition-opacity absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Pencil className="w-3.5 h-3.5 text-[#C7D4FF]/80 opacity-80 group-hover:opacity-100 transition-opacity absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" />
             </button>
           )}
 
           {/* Clean Sub-Text: Human sans copy with crisp tabular mono limit */}
           <div className="mt-1.5 text-xs font-sans font-medium text-[#C7D2FE]">
-            Your file will be saved under{' '}
+            Aim to fit within{' '}
             <span className="font-mono font-bold text-white tabular-nums">
               {value.toLocaleString()} KB
             </span>
@@ -221,12 +212,23 @@ export default function TargetScrubber({
             onChange={(e) => handleSliderChange(Number(e.target.value))}
             disabled={disabled}
             aria-label="Target file size scrubber"
+            aria-valuetext={`${value} KB`}
+            onKeyDown={(event) => {
+              const steps: Record<string, number> = {
+                ArrowRight: value + 1, ArrowUp: value + 1, ArrowLeft: value - 1, ArrowDown: value - 1,
+                Home: min, End: max, PageUp: value + 25, PageDown: value - 25,
+              };
+              if (Object.hasOwn(steps, event.key)) {
+                event.preventDefault();
+                onChange(Math.max(min, Math.min(max, steps[event.key])));
+              }
+            }}
             className="absolute inset-0 w-full h-full opacity-0 cursor-grab active:cursor-grabbing z-20 touch-pan-y [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:h-6"
           />
         </div>
 
         {/* SVG Ruler Tick Marks & Full-Rail Graduations */}
-        <div className="relative w-full px-[9px] select-none">
+        <div className="pb-ruler relative w-full px-[9px] select-none">
           <svg className="w-full h-3.5 select-none overflow-visible" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true">
             {Array.from({ length: 41 }, (_, i) => {
               const x = (i / 40) * 1000;
@@ -266,7 +268,7 @@ export default function TargetScrubber({
                   y2={isSelected ? 14 : 9}
                   stroke="currentColor"
                   strokeWidth={isSelected ? '3' : '1.5'}
-                  className={`${isMajor ? '' : 'hidden md:block'} ${
+                  className={`${isMajor ? '' : 'hidden sm:block'} ${
                     isSelected
                       ? 'text-[#5668FF] dark:text-[#00E5FF]'
                       : isPassed
@@ -278,7 +280,7 @@ export default function TargetScrubber({
             })}
           </svg>
 
-          <div className="relative w-full h-4 mt-1">
+          <div className="pb-ruler-labels relative w-full h-7 mt-1">
             {DETENTS.map((d) => {
               const pct = kbToPercent(d.kb, min, max);
               const isSelected = d.kb === value;
@@ -289,17 +291,20 @@ export default function TargetScrubber({
               return (
                 <button
                   key={d.label}
+                  disabled={disabled}
+                  aria-label={`Set limit to ${d.kb} KB`}
+                  aria-pressed={isSelected}
                   type="button"
                   onClick={() => {
                     onChange(d.kb);
                     haptic(10);
                   }}
                   style={{ left: `${pct}%` }}
-                  className={`absolute top-0 ${alignClass} text-[10px] leading-none font-mono tabular-nums cursor-pointer transition-colors ${
-                    isMajor ? 'block' : 'hidden md:block'
+                  className={`absolute top-0 ${alignClass} min-w-6 min-h-7 text-[11px] leading-none font-mono tabular-nums cursor-pointer transition-colors ${
+                    isMajor ? 'block' : 'pb-ruler-minor'
                   } ${
                     isSelected
-                      ? 'font-bold text-[#5668FF] dark:text-[#00E5FF]'
+                      ? 'font-bold text-[#3F51D8] dark:text-[#00E5FF]'
                       : 'text-[#5A628A] dark:text-slate-400 hover:text-[#2D325A] dark:hover:text-white'
                   }`}
                 >
@@ -313,7 +318,7 @@ export default function TargetScrubber({
 
       {/* ─── Quick Portal Presets Grid (2-Column Bento Tiles) ─── */}
       <div className="space-y-2 pt-0.5">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-[#848DB3] font-bold block">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#616B8D] dark:text-[#A3AECE] font-bold block">
           QUICK PORTAL LIMITS
         </span>
         <div className="grid grid-cols-2 gap-2">
@@ -323,6 +328,7 @@ export default function TargetScrubber({
             return (
               <button
                 key={p.label}
+                aria-pressed={isCurrent}
                 type="button"
                 disabled={disabled}
                 onClick={() => {
@@ -330,12 +336,12 @@ export default function TargetScrubber({
                   onPresetSelect?.(p.label, p.kb);
                   haptic(10);
                 }}
-                className={`p-2.5 rounded-xl text-left flex items-center gap-2.5 cursor-pointer ${
+                className={`p-2 min-[400px]:p-2.5 rounded-xl text-left flex items-center gap-1.5 min-[400px]:gap-2.5 cursor-pointer ${
                   isCurrent ? 'pb-tile-active' : 'pb-tile-idle'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                  className={`hidden min-[360px]:flex w-8 h-8 rounded-lg items-center justify-center shrink-0 transition-colors ${
                     isCurrent
                       ? 'pb-chip-active border-transparent'
                       : 'bg-white dark:bg-[#131726] text-[#5668FF] dark:text-[#818EFF] border border-[#DCE4F2] dark:border-white/[0.08] shadow-sm'
@@ -344,7 +350,7 @@ export default function TargetScrubber({
                   <IconComp className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC] truncate">
+                  <div className="text-xs font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC] leading-tight">
                     {p.label}
                   </div>
                   <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 font-medium">

@@ -1,5 +1,5 @@
 # PerfectByte ⚡
-> **Zero-Server Edge Compute File Optimization, Conversion & AI Command Suite**
+> **Local file tools with optional Gemini planning**
 
 [![Live Production Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black.svg?style=for-the-badge&logo=vercel)](https://perfectbyte.vercel.app)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-Repository-181717.svg?style=for-the-badge&logo=github)](https://github.com/dheerajeshwar32/PerfectByte)
@@ -21,28 +21,35 @@
 
 ## ✨ Features
 
-- 🏛️ **Target Size Compressor**: Compress images and PDFs to an exact byte threshold (e.g. 50 KB, 100 KB, 200 KB) with precision binary search and safety margins tailored for strict government, university, and employment portals.
+- 🏛️ **Target Size Compressor**: Optimise images and PDFs for a size limit (e.g. 50 KB, 100 KB, 200 KB) with precision binary search and safety margins tailored for strict government, university, and employment portals.
 - 📦 **Bulk WebP Optimizer**: Compress high-volume directories of images in parallel with instant client-side ZIP packaging via JSZip.
 - 🔄 **Format Converter**: Seamlessly convert between WebP, PNG, JPEG, and AVIF in the browser using `@jsquash` WASM encoders.
 - 📐 **Pixel-Perfect Resizer**: Scale dimensions with locked aspect ratios and live visual previews.
 - 📑 **PDF Studio**: Split, merge, rasterize, compress, and strip blank pages with zero server upload.
 - 🤖 **AI Command Center**: Natural language assistant powered by Google Gemini that translates conversational prompts (e.g., *"compress this PDF to 100KB"*) into client-side function executions.
-- 📴 **Offline PWA**: Full service-worker caching with pre-cached WASM decoders and fonts for seamless offline operation.
+- 📴 **Offline PWA**: The service worker caches local tools, WASM codecs and Latin WOFF2 fonts. AI planning requires a connection.
 
 ---
+
+## Working with images
+
+- Use the side cards or arrow keys to preview a tool, then choose its settings. The dock opens a tool directly. Search with Ctrl+K or ⌘K.
+- Open **Detail check** after compressing an image to compare real 25, 50, 100 and 200 KB exports. The 34 dB guide compares RGB previews up to 640 pixels on white. Inspect text and textures at full size before choosing an export.
+- Select **Continue editing** or open **Image workflow** in search. A workflow can crop, fit or stretch an image, resize it and export JPEG or WebP. The workflow keeps the requested dimensions and flags a missed file limit. Outputs are limited to 16 megapixels, with a maximum of 16,000 pixels per side.
+- Use Undo and Redo to inspect each processing stage. The active image and intermediate files stay in the current tab. Changing settings clears the stages. Ending or replacing the workflow, clearing history or reloading the page releases the active workflow. Saved settings and a favorite size limit persist in local storage until removed.
 
 ## 🔬 How the Precision Algorithm Works
 
 ### 1. Decimal Target Standard & Safety Margin
-Government portals (e.g., SSC, UPSC, state boards) calculate size limits in decimal (`N × 1,000` bytes) rather than binary (`N × 1,024` bytes). A file of 102,000 bytes submitted to a "100 KB" portal will be rejected. PerfectByte treats every $N\text{ KB}$ input as $N \times 1,000\text{ bytes}$ and targets a $98.8\%$ safety ceiling, guaranteeing acceptance across both decimal and binary validation portals.
+PerfectByte counts 1 KB as 1,000 bytes. It aims slightly below the selected limit when possible and checks the final byte count. A receiving portal may impose other requirements.
 
 ### 2. Already-Under-Target Guard
-If an uploaded file is already below the user's target threshold, PerfectByte bypasses re-encoding completely, returning the pristine original file untouched to avoid unnecessary generational quality loss.
+Small PDFs and images that already match the requested format may pass through unchanged, including their metadata. An explicit format change always runs the encoder.
 
 ### 3. Two-Stage Fallback Strategy
 - **Stage 1 (Quality Search)**: Performs binary search across encoding quality levels down to a strict $0.15$ quality floor at native image resolution. Tracks the highest quality result that satisfies $\text{size} \le \text{target}$.
 - **Stage 2 (Adaptive Resolution Scaling)**: If the quality floor at full resolution cannot reach the target size, the engine dynamically downscales resolution ($0.85 \to 0.70 \to 0.55 \to 0.40 \to 0.25 \to 0.15$) and searches quality again.
-- **Ceiling Guarantee**: The algorithm tracks the largest valid output $\le \text{targetBytes}$ and will never return an overshooting iteration.
+- The result shows any amount over the limit. If a compressed PDF would be larger, the app keeps the original. PDF Studio can remove document information and XMP references. It does not redact content, comments or embedded files.
 
 ---
 
@@ -52,8 +59,8 @@ If an uploaded file is already below the user's target threshold, PerfectByte by
 |---|---|---|
 | **File Compression & Conversion** | Client Browser (WASM / CPU) | **Zero bytes** (Never leaves your device) |
 | **PDF Manipulation & Merging** | Client Browser (pdf-lib / pdfjs) | **Zero bytes** (Never leaves your device) |
-| **History & Analytics** | LocalStorage / Vercel Web Analytics | Metadata only (file size & savings count) |
-| **AI Command Assistant** | Google Gemini (via Vercel Serverless) | **Prompt text & file metadata only** (file name, type, size) — file contents are never transmitted |
+| **History & Analytics** | Browser localStorage and Vercel Analytics | Up to 50 records with names, sizes, dates and tools remain local. Vercel receives website usage events outside local preview. |
+| **AI Command** | Vercel API, Google Gemini and Upstash | Command text, numbered file identifiers, types, sizes, dimensions and page counts go to Gemini. Upstash uses the client IP for rate limiting. |
 
 ---
 
@@ -66,14 +73,14 @@ If an uploaded file is already below the user's target threshold, PerfectByte by
   - `pdf-lib` and `pdfjs-dist` (Local PDF manipulation)
   - `jszip` (Client-side batch archive generation)
 - **Offline / PWA**: `vite-plugin-pwa`, `workbox`, `@fontsource/montserrat`
-- **Serverless AI**: `@google/generative-ai` (Gemini API via `/api/assistant.ts`), `@upstash/ratelimit`
+- **Serverless AI**: `fetch` (Gemini API via `/api/assistant.ts`), `@upstash/ratelimit`
 
 ---
 
 ## 🚀 Getting Started Locally
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 24 (tested on 24.14.1)
 - npm or pnpm
 
 ### Installation
@@ -84,14 +91,17 @@ git clone https://github.com/dheerajeshwar32/PerfectByte.git
 cd PerfectByte
 
 # 2. Install dependencies
-npm install
+npm ci
 
 # 3. Configure environment variables (optional for AI mode)
 cp .env.example .env
-# Add GEMINI_API_KEY if testing AI Assistant locally
+# Set GEMINI_API_KEY in the local environment for AI testing
 
 # 4. Start local development server
 npm run dev
+
+# For the serverless AI endpoint use the Vercel CLI instead of Vite alone
+vercel dev
 ```
 
 ### Build & Lint
@@ -99,6 +109,8 @@ npm run dev
 ```bash
 # Run ESLint validation
 npm run lint
+npm run typecheck
+npm test
 
 # Production TypeScript compile & Vite bundle
 npm run build
@@ -111,3 +123,11 @@ npm run preview
 
 ## 📄 License
 MIT © [Nagula Dheeraj Eshwar Prudhvi](https://github.com/dheerajeshwar32)
+
+## AI deployment
+
+Set `GEMINI_API_KEY`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the preview and production environments. AI planning returns 503 without the shared limiter or during a limiter outage. Local development uses an in-memory fallback. The default allows five requests per IP per minute and the provider request times out after 20 seconds. Configure a provider quota and billing alerts for your budget before enabling public traffic. Verify the deployed route with a synthetic file.
+
+Run `npm run test:e2e` after building. Chrome is required. Browser tests intercept AI calls locally.
+
+For additional UI checks, install the Playwright browsers with `npx playwright install firefox webkit`. Run `npm run test:studio` for Firefox, WebKit and an installed Microsoft Edge, or select one with `npm run test:studio -- --project=webkit`. On machines using a project-local browser cache, set `PLAYWRIGHT_BROWSERS_PATH` to the same directory for installation and testing. These checks cover the home presets, comparison preview, image framing, keyboard controls, file downloads and the mobile dock. Playwright WebKit is a browser engine test. Physical Safari and native share sheets still need separate verification.

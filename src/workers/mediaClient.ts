@@ -130,6 +130,7 @@ export async function runTargetCompressionWorker(
       targetBytes,
       outputFormat,
       strictFormat,
+      preserveDimensions: options.preserveDimensions,
     }),
     options.signal,
     options.onProgress

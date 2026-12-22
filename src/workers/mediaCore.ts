@@ -1,5 +1,6 @@
 import { encode as encodeWebp } from '@jsquash/webp';
 import { encode as encodeJpeg } from '@jsquash/jpeg';
+import { imagePlacement, type ResizeMode } from '../resizeGeometry';
 
 export type TargetOutputFormat = 'webp' | 'jpeg';
 export type ConvertibleFormat = 'webp' | 'jpeg' | 'png' | 'avif';
@@ -50,7 +51,8 @@ export function bitmapToImageData(
   width = bitmap.width,
   height = bitmap.height,
   flattenBackground?: string,
-  createCanvas: CanvasFactory = defaultCanvasFactory
+  createCanvas: CanvasFactory = defaultCanvasFactory,
+  framing?: { mode: ResizeMode; position?: number },
 ): ImageData {
   const safeW = Math.max(1, Math.round(width));
   const safeH = Math.max(1, Math.round(height));
@@ -72,7 +74,9 @@ export function bitmapToImageData(
       ctx.fillStyle = flattenBackground;
       ctx.fillRect(0, 0, safeW, safeH);
     }
-    ctx.drawImage(bitmap, 0, 0, safeW, safeH);
+    const rect = imagePlacement(bitmap.width, bitmap.height, safeW, safeH,
+      framing?.mode ?? 'stretch', framing?.position);
+    ctx.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height);
     return ctx.getImageData(0, 0, safeW, safeH);
   } finally {
     canvas.width = 0;
@@ -111,6 +115,7 @@ export async function encodeImageData(
 export interface TargetCompressionOptions {
   outputFormat?: TargetOutputFormat;
   strictFormat?: boolean;
+  preserveDimensions?: boolean;
   fileName?: string;
   onProgress?: (message: string, pass: number) => void;
   signal?: AbortSignal;
@@ -245,7 +250,7 @@ export async function compressToTargetCore(
       };
     }
 
-    const scaleSteps = [0.85, 0.70, 0.55, 0.40, 0.25, 0.15];
+    const scaleSteps = options.preserveDimensions ? [] : [0.85, 0.70, 0.55, 0.40, 0.25, 0.15];
 
     for (let sIdx = 0; sIdx < scaleSteps.length; sIdx++) {
       throwIfAborted(signal);
@@ -273,6 +278,9 @@ export async function compressToTargetCore(
         if (size < smallestAchievedBytes) {
           smallestAchievedBytes = size;
           smallestBuffer = buffer;
+          bestScale = scale;
+          bestWidth = curWidth;
+          bestHeight = curHeight;
         }
 
         if (size <= safetyTargetBytes || (size <= targetBytes && !bestValidBuffer)) {
@@ -320,9 +328,9 @@ export async function compressToTargetCore(
       isUnderTarget: false,
       isAlreadyUnderTarget: false,
       quality: 15,
-      scale: 0.15,
-      width: Math.max(1, Math.round(origWidth * 0.15)),
-      height: Math.max(1, Math.round(origHeight * 0.15)),
+      scale: bestScale,
+      width: bestWidth,
+      height: bestHeight,
       smallestAchievedBytes: fallbackBuffer.byteLength,
       iterations: totalPasses,
     };
@@ -414,6 +422,8 @@ export interface ResizeImageOptions {
   width?: number;
   height?: number;
   maintainAspect?: boolean;
+  mode?: ResizeMode;
+  position?: number;
   outputFormat?: ConvertibleFormat;
   quality?: number;
 }
@@ -457,8 +467,11 @@ export async function resizeImageCore(
             ? 'avif'
             : 'png');
 
+    const mode = options.mode ?? (maintainAspect ? 'fit' : 'stretch');
     const flatten = inferredFormat === 'jpeg' ? '#FFFFFF' : undefined;
-    const resizedData = bitmapToImageData(bitmap, targetW, targetH, flatten, createCanvas);
+    const resizedData = bitmapToImageData(bitmap, targetW, targetH, flatten, createCanvas, {
+      mode, position: options.position,
+    });
     const { buffer, mimeType, extension } = await encodeImageData(
       resizedData,
       inferredFormat,

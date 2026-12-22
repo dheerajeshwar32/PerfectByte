@@ -112,8 +112,8 @@ test.describe('PerfectByte critical user flows', () => {
     );
 
     await expect(page).toHaveURL(/\/target-size$/);
-    await expect(page.getByText('CONVERGENCE TELEMETRY')).toBeVisible();
-    await expect(page.getByText('OUTPUT', { exact: true })).toBeVisible();
+    await expect(page.getByText('OUTPUT SIZE')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Adjust limit/ })).toBeVisible();
     expect(runtimeErrors).toEqual([]);
   });
 
@@ -134,8 +134,9 @@ test.describe('PerfectByte critical user flows', () => {
       buffer: largePng,
     });
 
-    await expect(page.getByText('CONVERGENCE TELEMETRY')).toBeVisible();
-    await expect(page.getByText(/PASS(ES)? CONVERGED/)).toBeVisible();
+    await expect(page.getByText('OUTPUT SIZE')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Compression result' }).getByText('✓ Within limit')).toBeVisible();
+    await page.getByText('Encoding details').click();
 
     const budgetText = await page.getByText(/\/ 100,000 B$/).textContent();
     expect(budgetText).toBeTruthy();
@@ -216,7 +217,7 @@ test.describe('PerfectByte critical user flows', () => {
 
     await page.goto('/non-existent-route-404');
 
-    await expect(page.getByRole('heading', { name: 'Destination Unreachable' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
     await expect(page.getByText('404', { exact: true })).toBeVisible();
     await expect(page.locator('a[aria-label="History"]')).toBeVisible();
     await expect(page.locator('button[aria-label="Toggle Dark Mode"]')).toBeVisible();

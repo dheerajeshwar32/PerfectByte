@@ -1,4 +1,7 @@
-import { useState, useRef, useEffect, type ChangeEvent, type DragEvent } from 'react';
+import BulkPreview from './components/BulkPreview';
+import DownloadLabel from './components/DownloadLabel';
+import { useHomeChoice } from './homeChoices';
+import { useState, useRef, useEffect, type ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ToolShell from './ToolShell';
 import StudioDropzone from './components/StudioDropzone';
@@ -10,10 +13,11 @@ import {
 import { addHistoryEntry, getHistoryStats } from './historyService';
 import { toast } from './toast';
 import { useDocumentTitle } from './useDocumentTitle';
-import { formatBytes } from './utils';
+import { formatBytes, imageAccept, withImageType } from './utils';
 import { haptic } from './usePWA';
+import { archiveNames } from './archiveNames';
 import JSZip from 'jszip';
-import { Settings2, Download, RefreshCw, X } from 'lucide-react';
+import { Settings2, RefreshCw, X } from 'lucide-react';
 
 export type BulkItemResult =
   | {
@@ -36,15 +40,16 @@ export default function BulkCompressor() {
   const initialIncomingFiles = (location.state as { initialFiles?: File[] } | null)?.initialFiles;
   const [files, setFiles] = useState<File[]>(() => {
     if (!initialIncomingFiles || initialIncomingFiles.length === 0) return [];
-    return initialIncomingFiles.filter((f) => f.type.startsWith('image/'));
+    return initialIncomingFiles.map(withImageType).filter((f) => f.type.startsWith('image/'));
   });
   const [compressedFiles, setCompressedFiles] = useState<Array<BulkItemResult | null>>([]);
+  const [packaging, setPackaging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
   const [stats, setStats] = useState(() => getHistoryStats());
   const [progress, setProgress] = useState({ current: 0, total: 0 });
   const [targetFormat, setTargetFormat] = useState<BulkFormat>('auto');
-  const [optProfile, setOptProfile] = useState<BulkProfile>('max_savings');
+  const choice = useHomeChoice('/bulk-compress');
+  const [optProfile, setOptProfile] = useState<BulkProfile>(choice === 'Best quality' ? 'visually_lossless' : 'max_savings');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activeUrlsRef = useRef<string[]>([]);
@@ -69,15 +74,16 @@ export default function BulkCompressor() {
     if (consumedInitialRef.current) return;
     if (initialIncomingFiles && initialIncomingFiles.length > 0) {
       consumedInitialRef.current = true;
-      if (initialIncomingFiles.some((f) => !f.type.startsWith('image/'))) {
+      if (initialIncomingFiles.length !== files.length) {
         toast.error('Only image formats (JPEG, PNG, WebP, AVIF) are supported in batch mode');
       }
       navigate(location.pathname, { replace: true, state: null });
     }
-  }, [initialIncomingFiles, location.pathname, navigate]);
+  }, [initialIncomingFiles, files.length, location.pathname, navigate]);
 
   const handleFilesAdded = (incomingFiles: FileList | File[]) => {
-    const list = Array.from(incomingFiles);
+    if (isProcessing || packaging) return;
+    const list = Array.from(incomingFiles, withImageType);
     const valid = list.filter((f) => f.type.startsWith('image/'));
 
     if (valid.length !== list.length) {
@@ -101,12 +107,14 @@ export default function BulkCompressor() {
     e.target.value = '';
   };
 
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleFilesAdded(e.dataTransfer.files);
-    }
+  const changeSettings = (format: BulkFormat, profile: BulkProfile) => {
+    if (packaging || isProcessing) return;
+    if (format === targetFormat && profile === optProfile) return;
+    revokeAllResultUrls();
+    setCompressedFiles([]);
+    setTargetFormat(format);
+    setOptProfile(profile);
+    haptic(8);
   };
 
   const handleCancel = () => {
@@ -165,7 +173,6 @@ export default function BulkCompressor() {
           console.error(`Failed to compress ${file.name}`, err);
           const msg = err instanceof Error ? err.message : 'Compression failed';
           results[taskIndex] = { status: 'error', error: msg };
-          toast.error(`Failed: ${file.name}`);
         } finally {
           completedCount++;
           setProgress({ current: Math.min(files.length, completedCount), total: files.length });
@@ -192,7 +199,9 @@ export default function BulkCompressor() {
     haptic([12, 40, 20]);
 
     const succeeded = results.filter((r) => r?.status === 'success').length;
-    toast.success(`Batch complete: ${succeeded} of ${files.length} files processed`);
+    if (succeeded === files.length) return;
+    if (succeeded) toast.warning(`${succeeded} ready · ${files.length - succeeded} failed. Only ready files will download.`);
+    else toast.error('No files could be compressed. Check the queue.');
   };
 
   const successfulFiles = compressedFiles.filter(
@@ -200,7 +209,7 @@ export default function BulkCompressor() {
   );
 
   const handleDownloadAll = async () => {
-    if (successfulFiles.length === 0) return;
+    if (packaging || successfulFiles.length === 0) return;
 
     if (successfulFiles.length === 1) {
       const file = successfulFiles[0];
@@ -212,48 +221,52 @@ export default function BulkCompressor() {
       return;
     }
 
-    const zip = new JSZip();
-    for (const file of successfulFiles) {
-      const response = await fetch(file.url);
-      const blob = await response.blob();
-      zip.file(file.name, blob);
-    }
+    setPackaging(true);
+    try {
+      const zip = new JSZip();
+      const names = archiveNames(successfulFiles.map(file => file.name));
+      for (const [index, file] of successfulFiles.entries()) {
+        const response = await fetch(file.url);
+        const blob = await response.blob();
+        zip.file(names[index], blob);
+      }
 
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    const zipUrl = URL.createObjectURL(zipBlob);
-    const a = document.createElement('a');
-    a.href = zipUrl;
-    a.download = `perfectbyte_batch_${new Date().toISOString().slice(0, 10)}.zip`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(zipUrl), 1000);
-    haptic(10);
-    toast.success('ZIP package downloaded');
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const zipUrl = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = zipUrl;
+      a.download = `perfectbyte_batch_${new Date().toISOString().slice(0, 10)}.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(zipUrl), 1000);
+      haptic(10);
+      toast.success('ZIP package downloaded');
+    } catch {
+      toast.error('Could not package the files. Please try downloading again.');
+    } finally {
+      setPackaging(false);
+    }
   };
 
   const totalOriginal = successfulFiles.reduce((acc, f) => acc + f.originalSize, 0);
   const totalCompressed = successfulFiles.reduce((acc, f) => acc + f.compressedSize, 0);
-  const totalReduction = Math.max(0, totalOriginal - totalCompressed);
+  const totalReduction = Math.abs(totalOriginal - totalCompressed);
 
   // ─── 7-Column Left Interactive Stage ───
   const canvasContent = (
     <div className="w-full h-full flex flex-col justify-center">
       {files.length === 0 ? (
         <StudioDropzone
-          isDragging={isDragging}
-          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={handleDrop}
+          kind="bulk" detail="ZIP" onFiles={handleFilesAdded}
           onClick={() => fileInputRef.current?.click()}
-          title="Drop multiple images to compress at once"
-          subtitle="Shrink dozens of photos in seconds without losing visual quality."
+          title="Drop images to compress"
+          subtitle="Choose a quality setting, then save the results in one ZIP."
           formats={['PNG', 'JPEG', 'WebP']}
-          iconColor="text-[#5268FF]"
           fileInput={
             <input
               ref={fileInputRef}
               type="file"
               multiple
-              accept="image/*"
+              accept={imageAccept}
               onChange={handleFileChange}
               aria-label="Upload multiple images to compress"
               className="hidden"
@@ -261,28 +274,28 @@ export default function BulkCompressor() {
           }
         />
       ) : (
-        <div className="w-full flex-1 min-h-[460px] rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
+        <div className="pb-queue w-full flex-1 lg:min-h-[380px] rounded-2xl border border-[#E4E7F2] dark:border-white/[0.08] bg-white dark:bg-[#131726] backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-sm">
           <div>
             {/* Header strip */}
-            <div className="flex items-center justify-between pb-4 border-b border-[#E4E7F2] dark:border-white/[0.08]">
+            <div className="flex flex-wrap gap-3 items-center justify-between pb-4 border-b border-[#E4E7F2] dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center font-mono text-xs font-bold border border-teal-500/20">
                   {files.length}
                 </div>
                 <div>
-                  <h3 className="text-sm font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">Batch Queue</h3>
-                  <p className="text-xs font-sans text-[#5A628A] dark:text-slate-400">
-                    {compressedFiles.length > 0 ? 'Batch execution completed' : 'Staged for 4x worker execution'}
+                  <h3 className="text-sm font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">{successfulFiles.length ? 'Batch results' : 'Batch Queue'}</h3>
+                  <p role="status" className="text-xs font-sans text-[#5A628A] dark:text-slate-400">
+                    {compressedFiles.length > 0 ? `${successfulFiles.length} of ${files.length} files ready` : 'Check your files before starting'}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="pb-queue-actions flex items-center gap-2">
                 <input
                   ref={fileInputRef}
                   type="file"
                   multiple
-                  accept="image/*"
+                  accept={imageAccept}
                   onChange={handleFileChange}
                   aria-label="Add more images"
                   className="hidden"
@@ -290,10 +303,10 @@ export default function BulkCompressor() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={isProcessing}
+                  disabled={isProcessing || packaging}
                   className="px-3.5 py-1.5 rounded-lg text-xs font-semibold pb-btn-secondary cursor-pointer"
                 >
-                  + Add More
+                  + Add
                 </button>
                 <button
                   type="button"
@@ -302,7 +315,7 @@ export default function BulkCompressor() {
                     setFiles([]);
                     setCompressedFiles([]);
                   }}
-                  disabled={isProcessing}
+                  disabled={isProcessing || packaging}
                   className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold pb-btn-danger cursor-pointer"
                 >
                   Clear
@@ -313,15 +326,15 @@ export default function BulkCompressor() {
             {/* Progress bar during active run */}
             {isProcessing && (
               <div className="mt-4 p-4 rounded-xl bg-[#F4F6FA] dark:bg-[#191E32] border border-[#5668FF]/30 space-y-2">
-                <div className="flex justify-between text-xs">
+                <div className="flex flex-wrap gap-1 justify-between text-xs">
                   <span className="font-sans font-semibold text-[#2D325A] dark:text-[#F8FAFC]">
-                    Executing Parallel Optimization...
+                    Compressing images…
                   </span>
                   <span className="font-mono tabular-nums font-bold text-[#5668FF] dark:text-[#00E5FF]">
                     {progress.current} / {progress.total} files ({progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0}%)
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#E4E7F2] dark:bg-[#0D101B] overflow-hidden">
+                <div role="progressbar" aria-label="Images processed" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.current} className="w-full h-2 rounded-full bg-[#E4E7F2] dark:bg-[#0D101B] overflow-hidden">
                   <div
                     className="h-full pb-prism-bar rounded-full transition-all duration-200"
                     style={{ width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%` }}
@@ -330,65 +343,16 @@ export default function BulkCompressor() {
               </div>
             )}
 
-            {/* File Table / Queue Grid */}
-            <div className="mt-4 space-y-2 max-h-[380px] overflow-y-auto pr-1">
-              {files.map((file, idx) => {
-                const comp = compressedFiles[idx];
-                const isSuccess = comp?.status === 'success';
-                const isError = comp?.status === 'error';
-                const savedBytes = isSuccess ? Math.max(0, comp.originalSize - comp.compressedSize) : 0;
-                const savedPct =
-                  isSuccess && comp.originalSize > 0
-                    ? Math.round((savedBytes / comp.originalSize) * 100)
-                    : 0;
-
-                return (
-                  <div
-                    key={`${file.name}-${file.size}-${idx}`}
-                    className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#191E32] hover:bg-white dark:hover:bg-[#212842] border border-[#E4E7F2] dark:border-white/[0.08] transition-all text-xs font-mono shadow-sm"
-                  >
-                    <div className="flex items-center gap-2.5 truncate pr-3">
-                      <span className="w-5 h-5 rounded bg-white dark:bg-[#131726] text-[#2D325A] dark:text-[#818EFF] flex items-center justify-center text-[10px] shrink-0 font-bold border border-[#E4E7F2] dark:border-white/[0.08]">
-                        {idx + 1}
-                      </span>
-                      <span className="truncate font-medium text-[#2D325A] dark:text-[#F8FAFC]">{file.name}</span>
-                      <span className="text-[10px] text-[#848DB3] dark:text-slate-400 shrink-0">({formatBytes(file.size)})</span>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {isSuccess ? (
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold text-[10px]">
-                            -{savedPct}%
-                          </span>
-                          <span className="font-bold text-slate-700 dark:text-slate-200">
-                            {formatBytes(comp.compressedSize)}
-                          </span>
-                        </div>
-                      ) : isError ? (
-                        <span
-                          className="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 border border-rose-500/20 font-bold text-[10px]"
-                          title={comp.error}
-                        >
-                          Failed
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 text-[11px]">Queued</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <BulkPreview key={successfulFiles[0]?.url ?? 'queue'} files={files} results={compressedFiles} />
           </div>
 
           {/* Bottom Telemetry Bar */}
           <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5 font-sans">
               <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
-              <span>SIMD In-Memory WebAssembly</span>
+              <span>Processed locally</span>
             </span>
-            <span className="font-mono tabular-nums">{files.length} items queued</span>
+            <span className="font-mono tabular-nums">{files.length} files</span>
           </div>
         </div>
       )}
@@ -405,44 +369,28 @@ export default function BulkCompressor() {
 
         <div className="relative z-10 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-[#C7D4FF] font-bold">
-            LIFETIME SPACE SAVED
+            {successfulFiles.length ? (totalCompressed > totalOriginal ? 'BATCH SIZE INCREASE' : 'SAVED THIS BATCH') : 'SAVED IN RECENT ACTIVITY'}
           </span>
         </div>
 
         {successfulFiles.length > 0 ? (
           <div className="relative z-10 space-y-2">
-            <div>
-              <span className="text-4xl sm:text-5xl font-black font-mono tabular-nums text-white tracking-tight">
-                {formatBytes(totalReduction).replace(/\s+\S+$/, '')}{' '}
-                <span className="chromatic-accent">{formatBytes(totalReduction).split(' ').slice(-1)[0]}</span>
-              </span>
-            </div>
-            <div className="text-xs font-sans text-[#C7D2FE]">
-              Reduced from{' '}
-              <span className="font-mono tabular-nums font-semibold text-white">
-                {formatBytes(totalOriginal)}
-              </span>{' '}
-              by{' '}
-              <span className="font-mono tabular-nums text-[#00E5FF] font-bold">
-                {totalOriginal > 0 ? ((totalReduction / totalOriginal) * 100).toFixed(0) : 0}%
-              </span>
+            <strong className="text-4xl sm:text-[42px] font-bold font-mono tabular-nums tracking-tight">
+              {formatBytes(totalReduction)}
+            </strong>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-sm text-indigo-100">
+              <span>{formatBytes(totalOriginal)} → {formatBytes(totalCompressed)}</span>
+              <strong className={totalCompressed > totalOriginal ? 'text-amber-200' : 'text-teal-200'}>
+                {totalCompressed > totalOriginal ? '+' : totalCompressed < totalOriginal ? '−' : ''}
+                {totalOriginal > 0 ? Math.round(totalReduction / totalOriginal * 100) : 0}%
+              </strong>
             </div>
           </div>
         ) : (
           <div className="relative z-10 space-y-3">
-            <div>
-              {(() => {
-                const lifetimeSaved = Math.max(0, stats.totalOriginal - stats.totalCompressed);
-                const [val, unit] =
-                  lifetimeSaved <= 0 ? ['0.00', 'MB'] : formatBytes(lifetimeSaved).split(' ');
-                return (
-                  <span className="text-4xl sm:text-5xl font-black font-mono tabular-nums text-white tracking-tight">
-                    {val} <span className="chromatic-accent">{unit}</span>
-                  </span>
-                );
-              })()}
-            </div>
-
+            <strong className="text-4xl sm:text-[42px] font-bold font-mono tabular-nums tracking-tight">
+              {formatBytes(Math.max(0, stats.totalOriginal - stats.totalCompressed))}
+            </strong>
             <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10">
               <span className="font-sans text-[#94A3B8]">Files Processed</span>
               <span className="font-mono tabular-nums font-bold text-white">{stats.count} files</span>
@@ -469,8 +417,9 @@ export default function BulkCompressor() {
               <button
                 key={fmt}
                 type="button"
-                disabled={isProcessing}
-                onClick={() => { setTargetFormat(fmt); haptic(8); }}
+                disabled={isProcessing || packaging}
+                aria-pressed={targetFormat === fmt}
+                onClick={() => changeSettings(fmt, optProfile)}
                 className={`min-h-[40px] py-2 rounded-lg text-xs font-mono font-bold cursor-pointer flex items-center justify-center ${
                   targetFormat === fmt ? 'pb-chip-active' : 'pb-chip-idle'
                 }`}
@@ -488,45 +437,51 @@ export default function BulkCompressor() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               type="button"
-              disabled={isProcessing}
-              onClick={() => { setOptProfile('max_savings'); haptic(8); }}
+              disabled={isProcessing || packaging}
+              aria-pressed={optProfile === 'max_savings'}
+              onClick={() => changeSettings(targetFormat, 'max_savings')}
               className={`p-2.5 rounded-xl text-left cursor-pointer ${
                 optProfile === 'max_savings' ? 'pb-tile-active' : 'pb-tile-idle'
               }`}
             >
               <div className="text-xs font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">Smallest File Size</div>
-              <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 mt-0.5">Balanced q=68 compression</div>
+              <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 mt-0.5">Prioritise smaller downloads</div>
             </button>
             <button
               type="button"
-              disabled={isProcessing}
-              onClick={() => { setOptProfile('visually_lossless'); haptic(8); }}
+              disabled={isProcessing || packaging}
+              aria-pressed={optProfile === 'visually_lossless'}
+              onClick={() => changeSettings(targetFormat, 'visually_lossless')}
               className={`p-2.5 rounded-xl text-left cursor-pointer ${
                 optProfile === 'visually_lossless' ? 'pb-tile-active' : 'pb-tile-idle'
               }`}
             >
               <div className="text-xs font-sans font-bold text-[#2D325A] dark:text-[#F8FAFC]">Best Visual Quality</div>
-              <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 mt-0.5">High-detail q=90 sharpness</div>
+              <div className="text-[11px] font-sans text-[#5A628A] dark:text-slate-400 mt-0.5">Preserve more detail</div>
             </button>
           </div>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="space-y-2 pt-1">
+      <div className={files.length ? "pb-task lg:space-y-2" : "space-y-2 pt-1"}>
         {successfulFiles.length > 0 ? (
           <>
             <button
               type="button"
               onClick={() => void handleDownloadAll()}
-              className="w-full h-12 md:h-11 rounded-xl font-bold text-sm pb-prism-btn flex items-center justify-center gap-2 cursor-pointer"
+              className="pb-prism-btn pb-export"
+              aria-label={packaging ? 'Preparing ZIP' : successfulFiles.length === 1 ? 'Download file' : 'Download All (' + successfulFiles.length + ')'}
+              disabled={packaging} aria-busy={packaging}
             >
-              <Download className="w-4 h-4" />
-              <span>Download All ({successfulFiles.length})</span>
+              <DownloadLabel bytes={totalCompressed} count={successfulFiles.length} busy={packaging}>
+                {packaging ? 'Preparing ZIP' : successfulFiles.length > 1 ? 'Download all' : 'Download file'}
+              </DownloadLabel>
             </button>
 
             <button
               type="button"
+              disabled={packaging}
               onClick={() => {
                 revokeAllResultUrls();
                 setCompressedFiles([]);
@@ -535,7 +490,7 @@ export default function BulkCompressor() {
               className="w-full h-11 md:h-10 text-xs font-sans font-semibold rounded-xl pb-btn-secondary text-center cursor-pointer flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="w-3 h-3" />
-              <span>Clear &amp; Add More</span>
+              <span>Start over</span>
             </button>
           </>
         ) : (

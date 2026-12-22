@@ -1,0 +1,33 @@
+.pb-history { color:var(--ink-primary); }
+.pb-history:has(.pb-records) {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse 60% 48% at 50% 42%,var(--surface-sapphire-tint),transparent),var(--pb-surface);
+}
+.pb-history:has(.pb-records) h1 { margin-bottom:0; font-size:clamp(30px,4.5vw,44px); letter-spacing:-.055em; }
+.pb-empty-history { margin:0 auto; max-width:440px; padding:4px 0 10px; text-align:center; }
+.pb-empty-history h2 { font-size:21px; font-weight:650; letter-spacing:-.035em; }
+.pb-empty-history p { margin:7px auto 0; max-width:40ch; text-wrap:pretty; font-size:14px; line-height:1.65; color:var(--ink-secondary); }
+.pb-records { display:grid; place-items:center; height:148px; }
+.pb-records span {
+  grid-area:1/1; display:grid; place-items:center; width:64px; height:76px; border-radius:17px;
+  border:1px solid var(--pb-border); box-shadow:0 6px 18px -7px #1a215520;
+}
+.pb-records span:first-child { transform:translate(-40px,4px) rotate(-16deg); color:#216e65; background:#d2f8ec; }
+.pb-records span:nth-child(2) { transform:translate(40px,4px) rotate(16deg); color:#85582c; background:#fff1cd; }
+.pb-records span:last-child { width:72px; height:84px; color:#465cca; background:linear-gradient(145deg,white,#dde4ff); z-index:1; }
+.dark .pb-records span { border-color:#ffffff24; }
+.dark .pb-records span:first-child { background:#123231; color:#8be5d1; }
+.dark .pb-records span:nth-child(2) { background:#352b22; color:#ffdb98; }
+.dark .pb-records span:last-child { color:#bdc7ff; background:linear-gradient(150deg,#353f75,#1c2443); }
+.pb-history-start { display:flex; gap:10px; margin-top:24px; justify-content:center; }
+.pb-history-start > :is(a,button) {
+  min-height:48px; padding:10px 16px; display:inline-flex; gap:9px;
+  justify-content:center; align-items:center; font:600 14px/1.4 var(--font-sans); border-radius:14px;
+}
+.pb-history-start .pb-work-link { width:auto; }
+.pb-history-start .pb-work-link svg:last-child { display:none; }
+@media(max-width:560px) {
+  .pb-history-start { flex-direction:column; max-width:280px; margin-inline:auto; }
+  .pb-history { margin-bottom:32px; padding:24px 16px; }
+  .pb-records { height:130px; }
+}

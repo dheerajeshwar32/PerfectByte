@@ -44,44 +44,19 @@ export function haptic(pattern: number | number[] = 10): void {
   }
 }
 
-/** Share a file via native share sheet, with download fallback */
-export async function shareOrDownload(file: File, url: string): Promise<void> {
-  if (
-    typeof navigator !== 'undefined' &&
-    navigator.canShare &&
-    navigator.canShare({ files: [file] })
-  ) {
-    try {
-      await navigator.share({ files: [file], title: file.name });
-      return;
-    } catch {
-      // User cancelled or share failed — fall through to download
-    }
-  }
-  // Fallback: standard download
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = file.name;
-  a.click();
-}
-
 /** Sync the theme-color meta tag when dark mode changes */
 export function syncThemeColor(isDark: boolean): void {
-  const lightMeta = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: light)"]');
-  const darkMeta = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]');
-  
-  // Also set a non-media theme-color for browsers that don't support media
-  let genericMeta = document.querySelector('meta[name="theme-color"]:not([media])') as HTMLMetaElement | null;
-  if (!genericMeta) {
-    genericMeta = document.createElement('meta');
-    genericMeta.name = 'theme-color';
-    document.head.appendChild(genericMeta);
+  // A manual theme selection takes precedence over the system preference.
+  const theme = isDark ? '#080A12' : '#F7F8FC';
+  let fallback = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])');
+  if (!fallback) {
+    fallback = document.createElement('meta');
+    fallback.name = 'theme-color';
+    document.head.appendChild(fallback);
   }
-  genericMeta.content = isDark ? '#080A12' : '#F7F8FC';
-  
-  // Update the media-specific ones too
-  if (lightMeta) (lightMeta as HTMLMetaElement).content = '#F7F8FC';
-  if (darkMeta) (darkMeta as HTMLMetaElement).content = '#080A12';
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
+    meta.content = theme;
+  });
 }
 
 /** Ensure returning PWA tabs activate and load newly deployed bundles automatically. */

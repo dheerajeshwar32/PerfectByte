@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 12" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="mist">
+      <stop offset="0" stop-opacity="0"/>
+      <stop offset=".08" stop-opacity="0"/>
+      <stop offset=".21" stop-opacity=".18"/>
+      <stop offset=".33" stop-opacity=".75"/>
+      <stop offset=".46"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#mist)" d="M0 0h48v12H0z"/>
+  <path opacity=".12" d="M0 8h1v1H0zM2 5h1v1H2zM4 2h1v1H4zM4 10h1v1H4zM5 6h1v1H5zM6 1h1v1H6zM7 7h1v1H7zM8 3h1v1H8zM8 9h2v1H8z"/>
+  <path opacity=".23" d="M3 7h1v1H3zM6 4h1v1H6zM6 9h1v1H6zM8 1h1v1H8zM8 5h1v1H8zM8 11h1v1H8zM9 7h2v1H9zM10 2h1v2h-1zM11 10h2v2h-2zM12 5h1v1h-1z"/>
+  <path opacity=".45" d="M7 10h1v1H7zM9 4h1v1H9zM10 0h1v1h-1zM10 6h1v1h-1zM11 8h1v1h-1zM12 1h2v2h-2zM12 6h2v1h-2zM13 9h1v2h-1zM14 4h1v1h-1zM15 7h2v1h-2zM16 11h1v1h-1z"/>
+  <path opacity=".78" d="M10 10h1v1h-1zM11 4h1v1h-1zM13 0h1v1h-1zM13 7h1v1h-1zM14 5h2v1h-2zM14 11h2v1h-2zM15 1h1v2h-1zM15 9h2v1h-2zM17 3h2v2h-2zM17 6h1v1h-1zM18 8h1v1h-1zM18 0h2v1h-2z"/>
+</svg>

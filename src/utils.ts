@@ -10,6 +10,20 @@ export const formatBytes = (bytes: number): string => {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 };
 
+// Some file pickers (including WebKit on Windows) omit WebP and AVIF MIME types.
+// Supply a hint for format selection without overriding an explicit type.
+export const imageAccept = 'image/*,.png,.jpg,.jpeg,.webp,.avif';
+
+export function withImageType(file: File): File {
+  if (file.type && file.type !== 'application/octet-stream') return file;
+  const ext = /\.(png|jpe?g|webp|avif)$/i.exec(file.name)?.[1].toLowerCase();
+  if (!ext) return file;
+  return new File([file], file.name, {
+    type: 'image/' + (ext === 'jpg' ? 'jpeg' : ext),
+    lastModified: file.lastModified,
+  });
+}
+
 export interface ImageMeta {
   width: number;
   height: number;

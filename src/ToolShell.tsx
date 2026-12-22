@@ -1,8 +1,8 @@
+import CommandPalette from './components/CommandPalette';
 import { type ReactNode, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTheme } from './ThemeContext';
-import KbdShortcut from './components/KbdShortcut';
 import PerfectByteAiIcon from './components/PerfectByteAiIcon';
 import StudioWorkspaceHeader from './components/StudioWorkspaceHeader';
 import {
@@ -61,9 +61,9 @@ const TOOL_AMBIENT_TINTS: Record<string, string> = {
   '/target-size': 'radial-gradient(65% 55% at 92% 6%, rgba(86, 104, 255, 0.08) 0%, transparent 72%)',
   '/bulk-compress': 'radial-gradient(65% 55% at 92% 6%, rgba(13, 148, 136, 0.08) 0%, transparent 72%)',
   '/pdf-tools': 'radial-gradient(65% 55% at 92% 6%, rgba(234, 88, 12, 0.07) 0%, transparent 72%)',
-  '/resize': 'radial-gradient(65% 55% at 92% 6%, rgba(225, 29, 72, 0.07) 0%, transparent 72%)',
+  '/resize': 'radial-gradient(65% 55% at 92% 6%, rgba(145, 99, 255, 0.12) 0%, transparent 72%)',
   '/convert': 'radial-gradient(65% 55% at 92% 6%, rgba(2, 132, 199, 0.08) 0%, transparent 72%)',
-  '/assistant': 'radial-gradient(65% 55% at 92% 6%, rgba(6, 182, 212, 0.075) 0%, rgba(75, 94, 255, 0.06) 38%, transparent 72%)',
+  '/assistant': 'radial-gradient(65% 55% at 92% 6%, rgba(235, 182, 78, .16), transparent 72%)',
 };
 
 export default function ToolShell({
@@ -71,7 +71,7 @@ export default function ToolShell({
   inspector,
   title,
   badgeText = 'Exact size limit',
-  privacyText = '100% Private · Processed on your device',
+  privacyText = 'Files processed on this device',
   aiDrawer,
   onToggleAiDrawer,
 }: ToolShellProps) {
@@ -84,7 +84,7 @@ export default function ToolShell({
   // Global ⌘J shortcut listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+      if (!document.querySelector('dialog[open]') && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
         e.preventDefault();
         if (onToggleAiDrawer) {
           onToggleAiDrawer();
@@ -98,7 +98,7 @@ export default function ToolShell({
   }, [onToggleAiDrawer, navigate, location.pathname]);
 
   return (
-    <div className="min-h-screen pb-24 md:pb-8 relative flex flex-col bg-[#F7F8FC] dark:bg-[#080A12] text-[#2D325A] dark:text-[#F8FAFC] selection:bg-[#5668FF] selection:text-white transition-colors duration-300 w-full max-w-[100vw] overflow-x-hidden mx-auto box-border">
+    <div data-tool={normalizedRoute} className="pb-studio min-h-screen relative flex flex-col bg-[#F7F8FC] dark:bg-[#080A12] text-[#2D325A] dark:text-[#F8FAFC] selection:bg-[#5668FF] selection:text-white transition-colors duration-300 w-full max-w-[100vw] overflow-x-clip mx-auto box-border">
       {/* ─── Subtle Ambient Spectrum & Architectural Dot Matrix ─── */}
       <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[95vw] max-w-[1400px] h-[520px] bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(86,104,255,0.08),transparent)] dark:bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(86,104,255,0.16),transparent)]" />
@@ -109,14 +109,15 @@ export default function ToolShell({
 
       {/* ─── Unified Collision-Free Top Navigation Header ─── */}
       <header
-        className="pwa-header sticky top-0 z-40 w-full h-14 bg-[#FFFFFF]/88 dark:bg-[#0D101B]/92 backdrop-blur-2xl border-b border-[#E4E7F2] dark:border-white/[0.08] transition-colors box-border"
+        className="pwa-header sticky top-0 z-40 w-full h-14 bg-white/[.94] dark:bg-[#0D101B]/[.94] backdrop-blur-2xl border-b border-[#E4E7F2] dark:border-white/[0.08] transition-colors box-border"
         style={{ boxShadow: 'inset 0 1px 0 0 var(--pb-specular)' }}
       >
-        <div className="max-w-[1360px] h-full mx-auto px-3.5 sm:px-6 flex items-center justify-between gap-2 box-border">
+        <div className="max-w-[1360px] h-full mx-auto px-3 sm:px-6 grid grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-2 box-border">
           {/* Left: Compact Chromatic PB Anchor + Back Chevron */}
           <div className="flex items-center gap-2 shrink-0 min-w-0">
             <Link
               to="/"
+              state={{ returnCard: normalizedRoute }}
               aria-label="Back to Home"
               title="Back to Home"
               className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full pb-btn-secondary shrink-0"
@@ -134,10 +135,10 @@ export default function ToolShell({
             </Link>
           </div>
 
-          {/* Center: Apple/Raycast Segmented Tool Switcher Pill Dock */}
+          <h1 className="text-center text-[13px] sm:text-base font-bold tracking-tight leading-tight lg:hidden">{title}</h1>
           <nav
             aria-label="Studio Tools Dock"
-            className="hidden md:flex items-center p-1 rounded-full bg-[#F4F6FA] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] backdrop-blur-xl shadow-inner shrink-0"
+            className="hidden lg:flex items-center p-1 rounded-full bg-[#F4F6FA] dark:bg-[#131726] border border-[#E4E7F2] dark:border-white/[0.08] backdrop-blur-xl shadow-inner shrink-0"
           >
             {TOOL_TABS.map((tab) => {
               const isActive = normalizedRoute === tab.path;
@@ -146,6 +147,8 @@ export default function ToolShell({
                 <Link
                   key={tab.path}
                   to={tab.path}
+                  aria-current={isActive ? 'page' : undefined}
+                  title={tab.path === '/assistant' ? 'AI Command (Ctrl / ⌘ J)' : undefined}
                   className={`relative px-2 lg:px-3 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                     isActive
                       ? 'text-[#2D325A] dark:text-white font-semibold'
@@ -168,39 +171,12 @@ export default function ToolShell({
             })}
           </nav>
 
-          {/* Right: AI Drawer Trigger + History + Theme Toggle */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* AI Trigger (weightless ceramic porcelain capsule) */}
-            <button
-              type="button"
-              onClick={() => {
-                if (onToggleAiDrawer) {
-                  onToggleAiDrawer();
-                } else if (location.pathname !== '/assistant') {
-                  navigate('/assistant');
-                }
-              }}
-              title="AI Command"
-              aria-current={normalizedRoute === '/assistant' ? 'page' : undefined}
-              className={`hidden md:inline-flex items-center font-sans pb-ai-trigger cursor-pointer ${
-                normalizedRoute === '/assistant' ? 'pb-ai-trigger-active' : ''
-              }`}
-            >
-              <PerfectByteAiIcon size={15} />
-              <span
-                className="text-[13px] font-semibold tracking-[-0.01em]"
-                style={{ color: 'var(--ink-primary)' }}
-              >
-                AI
-              </span>
-              <KbdShortcut keys={['mod', 'J']} className="hidden sm:inline-flex" />
-            </button>
-
-            {/* History Shortcut */}
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+            <CommandPalette />
             <Link
               to="/history"
               aria-label="View History"
-              className="w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1 rounded-full pb-btn-secondary text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0"
+              className="w-10 h-10 sm:w-auto sm:h-auto sm:px-3 sm:py-1 rounded-full pb-btn-secondary text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0"
             >
               <HistoryIcon className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-300" />
               <span className="hidden sm:inline">History</span>
@@ -210,7 +186,8 @@ export default function ToolShell({
             <button
               onClick={toggleTheme}
               aria-label="Toggle Theme"
-              className="w-8 h-8 rounded-full pb-btn-secondary flex items-center justify-center cursor-pointer shrink-0"
+              aria-pressed={isDark}
+              className="w-10 h-10 rounded-full pb-btn-secondary flex items-center justify-center cursor-pointer shrink-0"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-amber-400" />
@@ -223,9 +200,9 @@ export default function ToolShell({
       </header>
 
       {/* ─── Main Studio Stage (Centered 12-Column Glassmorphic Bento Frame) ─── */}
-      <main className="flex-1 w-full max-w-[1360px] mx-auto px-3.5 sm:px-5 md:px-8 py-3 sm:py-6 flex flex-col pb-28 md:pb-8 box-border overflow-x-hidden">
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-6 flex flex-col pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8 box-border">
         <div
-          className="w-full flex-1 rounded-2xl md:rounded-3xl border-0 md:border border-[#E4E7F2] dark:border-white/[0.08] bg-transparent md:bg-white/95 md:dark:bg-[#0D101B]/95 shadow-none md:shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:md:shadow-[0_24px_80px_-15px_rgba(4,6,18,0.68),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-2xl relative overflow-hidden flex flex-col"
+          className="w-full rounded-2xl md:rounded-3xl border-0 md:border border-[#E4E7F2] dark:border-white/[0.08] bg-transparent md:bg-white/95 md:dark:bg-[#0D101B]/95 shadow-none md:shadow-[0_12px_40px_-14px_rgba(45,50,90,0.08)] dark:md:shadow-[0_24px_80px_-15px_rgba(4,6,18,0.68),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-2xl relative overflow-clip flex flex-col"
         >
           {/* Subtle Per-Tool Pastel Wash Matching Homepage Card Identity */}
           <div className="hidden md:block absolute inset-0 pointer-events-none" style={{ background: ambientBackground }} />
@@ -240,7 +217,7 @@ export default function ToolShell({
           />
 
           {/* 12-Column Studio Bento Grid */}
-          <div className="relative z-10 p-3 sm:p-4 md:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 flex-1 items-stretch">
+          <div className="relative z-10 md:p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 flex-1 items-stretch">
             {/* Left 7 Columns: Interactive Canvas / Stage */}
             <section className="lg:col-span-7 flex flex-col w-full min-w-0" aria-label="Interactive Canvas">
               {canvas}

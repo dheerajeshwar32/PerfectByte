@@ -19,6 +19,7 @@ export type WorkerJobRequest =
       targetBytes: number;
       outputFormat: TargetOutputFormat;
       strictFormat: boolean;
+      preserveDimensions?: boolean;
     }
   | {
       jobId: number;
@@ -82,6 +83,7 @@ self.addEventListener('message', async (event: MessageEvent<WorkerControlMessage
         {
           outputFormat: payload.outputFormat,
           strictFormat: payload.strictFormat,
+          preserveDimensions: payload.preserveDimensions,
           fileName: payload.fileName,
           signal: controller.signal,
           onProgress: (message, pass) => {

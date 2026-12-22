@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 export default function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-4 select-none w-fit hover:opacity-80 transition-opacity">
+    <Link to="/" aria-label="PerfectByte home" className="pb-logo flex items-center gap-4 select-none w-fit hover:opacity-80 transition-opacity">
       {/* Glitch Monogram - font-semibold for a bolder, more solid fill */}
       <span 
         className="text-[46px] font-semibold text-[#5668FF] dark:text-[#818EFF] leading-none"

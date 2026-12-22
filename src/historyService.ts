@@ -1,4 +1,4 @@
-export type HistoryTool = 'Target Size' | 'Bulk' | 'PDF' | 'Convert' | 'Resizer';
+export type HistoryTool = 'Target Size' | 'Bulk' | 'PDF' | 'Convert' | 'Resizer' | 'Workflow';
 
 export interface HistoryEntry {
   id: string;

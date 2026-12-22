@@ -1,26 +1,30 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft, Clock3, Moon, Sun } from 'lucide-react';
+import CommandPalette from './components/CommandPalette';
+import Logo from './Logo';
+import { useTheme } from './ThemeContext';
 
 export default function Navbar() {
+  const { pathname } = useLocation();
+  const { isDark, toggleTheme } = useTheme();
+  const home = pathname === '/';
   return (
-    <nav aria-label="Navigation">
-      <Link
-        to="/"
-        aria-label="Back to Home"
-        title="Back to Studio"
-        className="group fixed top-3 left-3 sm:top-4 sm:left-4 md:top-6 md:left-10 z-[60] inline-flex items-center gap-2 px-3 py-1.5 rounded-full pb-btn-secondary backdrop-blur-xl shadow-sm shrink-0"
-      >
-        <ArrowLeft className="w-3.5 h-3.5 text-[#5A628A] dark:text-slate-300 transition-transform duration-200 group-hover:-translate-x-0.5" />
-        <span
-          className="text-sm font-extrabold tracking-tighter leading-none text-[#5668FF] dark:text-[#818EFF]"
-          style={{
-            fontFamily: "'Montserrat', var(--font-sans)",
-            textShadow: '-1px 0px 0px #00FFFF, 1px 0px 0px #FF00FF',
-          }}
-        >
-          PB
-        </span>
-      </Link>
+    <nav className="pb-navbar" aria-label={home ? 'Home' : 'Navigation'}>
+      {home ? <Logo /> : (
+        <Link to="/" aria-label="Back to Home" className="pb-nav-home">
+          <ArrowLeft size={16} /> <span className="pb-wordmark">PB</span>
+        </Link>
+      )}
+      <div className="pb-nav-actions">
+        <CommandPalette />
+        <Link to="/history" aria-label="History" title="History" aria-current={pathname === '/history' ? 'page' : undefined}>
+          <Clock3 size={16} /> <span>History</span>
+        </Link>
+        <button type="button" aria-label="Toggle Dark Mode" aria-pressed={isDark}
+          title={isDark ? 'Use light theme' : 'Use dark theme'} onClick={toggleTheme}>
+          {isDark ? <Sun size={17} className="text-amber-300" /> : <Moon size={17} className="text-indigo-600" />}
+        </button>
+      </div>
     </nav>
   );
 }

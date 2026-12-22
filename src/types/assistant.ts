@@ -36,11 +36,8 @@ export interface ResizeImageArgs {
   maintainAspect?: boolean;
 }
 
-export interface RemoveBlankPagesArgs {
-  threshold?: number;
-}
-
 export type AssistantToolName =
+  | 'image_workflow'
   | 'compress_to_target'
   | 'compress_pdf_to_target'
   | 'bulk_compress'
@@ -49,6 +46,7 @@ export type AssistantToolName =
   | 'remove_blank_pages';
 
 export const ASSISTANT_TOOL_NAMES: readonly AssistantToolName[] = [
+  'image_workflow',
   'compress_to_target',
   'compress_pdf_to_target',
   'bulk_compress',
