@@ -426,7 +426,7 @@ export default function TargetCompressor() {
             value={targetKB}
             onChange={setTargetKB}
             onPresetSelect={(label) => {
-              if (label === 'Govt Portal' || label === 'Strict Portal') {
+              if (label === 'Photo / Sign' || label === 'Govt Portal' || label === 'ID / Scanned Doc') {
                 setOutputFormat('jpeg');
               }
             }}

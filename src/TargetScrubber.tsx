@@ -1,9 +1,9 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { haptic } from './usePWA';
 import {
+  Camera,
   Landmark,
-  FileCheck,
-  MessageCircle,
+  FileText,
   GraduationCap,
   Briefcase,
   Mail,
@@ -34,11 +34,11 @@ const DETENTS = [
 ];
 
 const PRESETS = [
+  { label: 'Photo / Sign', sub: 'Under 50 KB', icon: Camera, kb: 50 },
   { label: 'Govt Portal', sub: 'Under 100 KB', icon: Landmark, kb: 100 },
-  { label: 'Strict Portal', sub: 'Under 200 KB', icon: FileCheck, kb: 200 },
-  { label: 'WhatsApp', sub: 'Under 50 KB', icon: MessageCircle, kb: 50 },
-  { label: 'University', sub: 'Under 500 KB', icon: GraduationCap, kb: 500 },
-  { label: 'LinkedIn', sub: 'Under 2 MB', icon: Briefcase, kb: 2000 },
+  { label: 'ID / Scanned Doc', sub: 'Under 200 KB', icon: FileText, kb: 200 },
+  { label: 'University PDF', sub: 'Under 500 KB', icon: GraduationCap, kb: 500 },
+  { label: 'Resume / LinkedIn', sub: 'Under 2 MB', icon: Briefcase, kb: 2000 },
   { label: 'Email Safe', sub: 'Under 5 MB', icon: Mail, kb: 5000 },
 ];
 

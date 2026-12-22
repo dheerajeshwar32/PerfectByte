@@ -123,7 +123,7 @@ test.describe('PerfectByte critical user flows', () => {
 
     await page.goto('/target-size');
 
-    // Select Govt Portal preset (100 KB) which activates .JPG strict portal format
+    // Select Govt Portal preset (100 KB) which activates .JPG exam/portal format
     await page.getByRole('button', { name: /Govt Portal/i }).click();
     await expect(page.getByText('Best for Govt & Exam Portals')).toBeVisible();
 

@@ -142,7 +142,7 @@ const SYSTEM_INSTRUCTION = {
         'Select the single most accurate function tool from the mounted files context and user command:',
         '- Use compress_pdf_to_target when the primary file is a PDF and the user wants a smaller size or target KB/MB.',
         '- Use image_workflow instead of individual tools when the user combines exact pixel width and height with a KB/MB limit for one JPEG or WebP image. Use crop for a full frame, fit for padding, and stretch only when explicitly requested. The user reviews settings locally before processing.',
-        '- Use compress_to_target when the user mounts an image and asks for a target size, KB/MB ceiling, or a strict portal/social limit (default outputFormat to "jpeg" if they mention government, SSC, UPSC, exam, passport, or JPG).',
+        '- Use compress_to_target when the user mounts an image and asks for a target size, KB/MB ceiling, or a portal limit such as photo/sign, government portal, ID/scanned doc, university PDF, resume/LinkedIn, or email-safe (default outputFormat to "jpeg" if they mention government, SSC, UPSC, exam, passport, signature, or JPG).',
         '- Use bulk_compress when multiple image files are mounted without a single-file exact KB target.',
         '- Use convert_format when the user asks to change format to WebP, JPEG/JPG, or PNG.',
         '- Use resize_image when the user specifies pixel dimensions (width, height, 1080x1080, social preset) to resize an image.',
