@@ -112,7 +112,7 @@ html:has(.pb-about[open]) { overflow:hidden; }
 .pb-college-short { display:none; }
 .pb-note { margin-top:17px; font-size:15px; font-weight:400; line-height:1.65; text-wrap:pretty; }
 .pb-signoff { margin-block:12px 18px; color:var(--footer-accent); }
-.pb-signoff svg { width:115px; }
+.pb-signoff svg { width:132px; }
 .pb-about .pb-contacts { border-top:1px solid var(--pb-border); justify-content:space-between; padding-top:12px; }
 @media (hover:hover) {
   .pb-maker:hover,.pb-contacts a:hover,.pb-return:hover { background:var(--pb-surface); color:var(--footer-accent); }
